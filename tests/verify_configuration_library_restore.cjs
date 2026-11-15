@@ -24,6 +24,7 @@ const context = {
   renderTarget: (t) => rendered.push(["target", t]),
   render: (c) => rendered.push(["characters", c]),
   syncConfigurationMode() {},
+  syncBatchStatisticsOptions() {},
   refreshDefaultStyles() {},
   window: {
     PlayerLibraries: {

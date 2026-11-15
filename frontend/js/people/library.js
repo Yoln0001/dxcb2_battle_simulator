@@ -95,6 +95,7 @@
     for (const update of subscribers) update();
     return v;
   }
+  window.ConfigurationFilters?.register("people", { search, filter }, drawList);
   function drawList() {
     if (!sidebar.children.length) {
       const add = el("button", "＋ 新增人物");

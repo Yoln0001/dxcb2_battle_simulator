@@ -115,8 +115,8 @@
     picker = el("select"),
     info = el("p");
   const summary = el("div");
-  summary.className = "target-grid";
-  summary.setAttribute("aria-label", "Boss详细信息");
+  summary.className = "target-skills";
+  summary.setAttribute("aria-label", "Boss专属技能组");
   document.querySelector("#target-panel")?.append(summary);
   picker.setAttribute("aria-label", "从Boss库选择");
   host.append(picker, info);
@@ -168,53 +168,16 @@
       summary.replaceChildren();
       summary.hidden = !chosen;
       if (chosen) {
-        const displayed = new Set([
-          "hitPoint",
-          "armor",
-          "resistance",
-          "speed",
-          "dodgeRate",
-          "physicalReduction",
-          "magicReduction",
-          "dotReduction",
-          "allyLifestealReduction",
-          "allyHealingReduction",
-          "allyRegenerationReduction",
-        ]);
-        const detail = (label, value, type = "text") => {
-          const row = el("label");
-          row.className = "field";
-          const input = el("input");
-          input.type = type;
-          input.value = value;
-          input.readOnly = true;
-          input.setAttribute("aria-label", "Boss" + label);
-          row.append(el("span", label.replace(/ %$/, "")), input);
-          if (label.endsWith("%")) row.append(el("span", "%"));
-          summary.append(row);
-        };
-        for (const [key, label] of attrs)
-          if (!displayed.has(key)) detail(label, chosen.attributes?.[key] ?? 0, "number");
-        if (chosen.partyWipe?.enabled) {
-          detail("击杀间隔", chosen.partyWipe.time + " 秒");
-          detail(
-            "击杀策略",
-            {
-              random: "随机",
-              lowestHp: "当前血量最低",
-              highestHp: "当前血量最高",
-              all: "全体角色",
-            }[chosen.partyWipe.strategy || "all"],
-          );
-        }
         const heading = el("h4", "Boss专属技能组：" + (chosen.skillGroup?.name || "未设置"));
-        heading.setAttribute("style", "grid-column:1 / -1");
         summary.append(heading);
-        for (const skill of chosen.skillGroup?.skills || [])
-          detail(
-            skill.name,
-            "冷却 " + skill.cooldown + " 秒 · " + (skill.targeting === "all" ? "全体" : "单体"),
-          );
+        const skills = chosen.skillGroup?.skills || [];
+        if (skills.length) {
+          const list = el("ul");
+          for (const skill of skills)
+            list.append(el("li", skill.name + " · 冷却 " + skill.cooldown + " 秒 · " +
+              (skill.targeting === "all" ? "全体" : "单体")));
+          summary.append(list);
+        }
       }
     },
     setMode(special) {
@@ -260,6 +223,7 @@
     window.BossLibrary.refreshTarget();
     return data;
   }
+  window.ConfigurationFilters?.register("bosses", { search }, drawList);
   function drawList() {
     list.replaceChildren();
     for (const item of items.filter((i) =>

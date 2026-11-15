@@ -99,6 +99,7 @@
     for (const update of subscribers) update();
     return v;
   }
+  window.ConfigurationFilters?.register("imprints", { search, filter }, drawList);
   function drawList() {
     if (!sidebar.children.length) sidebar.append(search, filter, list);
     list.replaceChildren();

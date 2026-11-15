@@ -107,11 +107,29 @@ def simulate(payload: dict, request: Request):
     summary="启动批量模拟并返回任务编号；所选Boss有技能组时包含Boss攻击",
 )
 def start_batch(payload: dict, request: Request):
+    return _start_batch(payload, request)
+
+
+@router.post("/simulate-group-pass", summary="启动分组通关模拟，按配置的每组场次运行")
+def start_group_pass(payload: dict, request: Request):
+    battle = payload.get("battle")
+    group_count = battle.get("groupCount") if isinstance(battle, dict) else None
+    if type(group_count) is not int or group_count < 2:
+        raise SkillError("分组通关模拟至少需要2组")
+    return _start_batch(payload, request, group_count)
+
+
+def _start_batch(payload, request, group_count=None):
     equipment, skills, groups = battle_libraries(request, payload)
     with configuration_errors():
         payload = prepare_configuration(payload, list(equipment.values()))
         return request.app.state.batch_jobs.start(
-            payload, equipment, skills, groups, boss_attacks=has_boss_attacks(payload)
+            payload,
+            equipment,
+            skills,
+            groups,
+            boss_attacks=has_boss_attacks(payload),
+            group_count=group_count,
         )
 
 

@@ -81,6 +81,7 @@
         category.append(option);
       }
       category.value = old;
+      window.ConfigurationFilters?.ready("unclassifiedEquipment");
       info.textContent =
         "共 " +
         items.length +
@@ -95,6 +96,10 @@
     }
   }
   search.oninput = category.onchange = render;
+  window.ConfigurationFilters?.register(
+    "unclassifiedEquipment", { search, category }, render,
+    { deferred: true, defaults: { category: "" } },
+  );
   refresh.onclick = () => load(true);
   document.querySelector("#open-unclassified-equipment").addEventListener("click", () => {
     dialog.showModal();

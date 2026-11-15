@@ -211,12 +211,8 @@ const walk = (n) => [n, ...n.children.flatMap(walk)];
   picker.onchange();
   assert.equal(applied.attributes.magic, 1200);
   assert.equal(targetPanel.children[0].tag, "div");
-  assert.equal(targetPanel.children[0].className, "target-grid");
-  assert(
-    walk(targetPanel).some((n) => n.attrs["aria-label"] === "Boss魔力" && Number(n.value) === 1200),
-  );
-  assert(!walk(targetPanel).some((n) => n.tag === "summary"));
-  assert(!walk(targetPanel).some((n) => n.attrs["aria-label"] === "Boss血量"));
+  assert.equal(targetPanel.children[0].className, "target-skills");
+  assert(walk(targetPanel).some((n) => n.textContent === "Boss专属技能组：专属技能组"));
   assert.equal(applied.attributes.hitPoint, 1235);
   assert.equal(applied.hasSkills, true);
   assert.equal(applied.partyWipe.time, 123.5);

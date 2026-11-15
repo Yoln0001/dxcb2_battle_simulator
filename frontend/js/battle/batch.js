@@ -51,10 +51,23 @@
   xlsxButton.title = "导出战斗结果 XLSX";
   xlsxButton.setAttribute("aria-label", "导出战斗结果 XLSX");
   xlsxButton.hidden = true;
-  controls.append(exportButton, xlsxButton, minimize, close);
-  head.append(E("h2", "批量模拟结果"), controls);
+  const saveRecord = E("button", undefined, "batch-export-button");
+  const recordIcon = exportIcon.cloneNode(true);
+  recordIcon.querySelector("path").setAttribute("d", "M6 3h11l3 3v15H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v6h8V3m-8 18v-7h8v7");
+  saveRecord.append(recordIcon);
+  saveRecord.title = "保存到战斗记录";
+  saveRecord.setAttribute("aria-label", saveRecord.title);
+  saveRecord.type = "button";
+  saveRecord.hidden = true;
+  controls.append(saveRecord, exportButton, xlsxButton, minimize, close);
+  const title = E("h2", "批量模拟结果");
+  head.append(title, controls);
   let exportResult = null,
-    exportConfig = null;
+    exportConfig = null,
+    recordConfigName = "";
+  saveRecord.addEventListener("click", () => {
+    if (exportResult) window.BattleRecords?.save(exportResult, exportConfig, recordConfigName);
+  });
   exportButton.addEventListener("click", async () => {
     if (!exportResult) return;
     exportButton.disabled = true;
@@ -134,12 +147,147 @@
   };
   const row = () => E("div", undefined, "batch-stat-row");
   const dataMode = (data) => (data.boss_attacks ? "包含Boss攻击 · " : "");
+  function killTimeChart({ kills, deadline, undefeated, details }, onSelect) {
+    const chart = E("details", undefined, "kill-time-chart");
+    chart.append(E("summary", "查看击杀时间分布"));
+    chart.addEventListener("toggle", () => {
+      if (!chart.open || chart.children.length > 1) return;
+      const buckets = new Map(kills);
+      if (undefeated && !buckets.has(deadline)) buckets.set(deadline, 0);
+      const times = [...buckets].sort((a, b) => a[0] - b[0]);
+      const maximumPerTime = times.reduce((max, [time, wins]) =>
+        Math.max(max, wins + (time === deadline ? undefeated : 0)), 1);
+      const axis = E("div", undefined, "kill-time-axis");
+      const scroll = E("div", undefined, "kill-time-scroll");
+      const bars = E("div", undefined, "kill-time-bars");
+      const scalePicker = E("select");
+      for (const [value, text] of [["linear", "线性刻度"], ["log", "对数刻度"]]) {
+        const option = E("option", text);
+        option.value = value;
+        scalePicker.append(option);
+      }
+      scalePicker.value = "linear";
+      const scaleLabel = E("label", "纵轴刻度 ");
+      scaleLabel.append(scalePicker);
+      const cumulativePicker = E("input");
+      cumulativePicker.type = "checkbox";
+      const cumulativeLabel = E("label");
+      cumulativeLabel.append(cumulativePicker, E("span", "累计场次"));
+      const controls = E("div", undefined, "kill-time-controls");
+      controls.append(scaleLabel, cumulativeLabel);
+      const columns = [];
+      const byTime = new Map((details || []).map((bucket) => [bucket.time, bucket]));
+      let cumulativeWins = 0;
+      let cumulativeCount = 0;
+      let selected;
+      const labelEvery = Math.max(3, Math.ceil(times.length / 10));
+      times.forEach(([time, wins], index) => {
+        const misses = time === deadline ? undefeated : 0;
+        cumulativeWins += wins;
+        cumulativeCount += wins + misses;
+        const summary = byTime.get(time) ?? {
+          time, count: wins + misses,
+          cumulative_wins: cumulativeWins, cumulative_count: cumulativeCount,
+        };
+        const column = E("button", undefined, "kill-time-column");
+        column.type = "button";
+        const bar = E("span", undefined, "kill-time-bar");
+        const timeLabel = String(time);
+        column.setAttribute("aria-pressed", "false");
+        column.addEventListener("click", () => {
+          const next = selected === column ? null : column;
+          selected?.setAttribute("aria-pressed", "false");
+          selected = next;
+          selected?.setAttribute("aria-pressed", "true");
+          onSelect(selected ? summary : null);
+        });
+        const won = E("span", undefined, "kill-time-won");
+        const missed = E("span", undefined, "kill-time-missed");
+        if (cumulativeWins) bar.append(won);
+        if (cumulativeCount > cumulativeWins) bar.append(missed);
+        columns.push({
+          column, timeLabel, wins, misses, won, missed,
+          cumulativeWins, cumulativeMisses: cumulativeCount - cumulativeWins,
+        });
+        const label = index === 0 || (index % labelEvery === 0 && index <= times.length - 3) || index === times.length - 1;
+        column.append(bar, E("span", label ? timeLabel : "", "kill-time-tick"));
+        bars.append(column);
+      });
+      function updatePlot() {
+        const cumulative = cumulativePicker.checked;
+        const maximum = cumulative ? Math.max(cumulativeCount, 1) : maximumPerTime;
+        const logarithmic = scalePicker.value === "log";
+        // Use a positive baseline so the smallest nonzero count remains visible.
+        const scale = logarithmic
+          ? (count) => (count > 0 ? Math.log10(count * 2) / Math.log10(maximum * 2) * 200 : 0)
+          : (count) => count / maximum * 200;
+        const ticks = [];
+        if (logarithmic) {
+          for (let tick = 1; tick <= maximum; tick *= 10) ticks.push(tick);
+        } else {
+          for (let i = 0; i <= 4; i++) ticks.push(Math.floor(maximum * i / 4));
+        }
+        axis.replaceChildren();
+        for (const tick of new Set(ticks)) {
+          const label = E("span", format(tick));
+          label.setAttribute("style", "bottom:" + scale(tick) + "px");
+          axis.append(label);
+        }
+        for (const entry of columns) {
+          const { column, timeLabel, won, missed } = entry;
+          const wins = cumulative ? entry.cumulativeWins : entry.wins;
+          const misses = cumulative ? entry.cumulativeMisses : entry.misses;
+          const winsHeight = scale(wins);
+          won.setAttribute("style", "height:" + winsHeight + "px");
+          missed.setAttribute("style", "height:" + (scale(wins + misses) - winsHeight) + "px");
+          column.title = timeLabel + " 秒 · " + (cumulative ? "累计击败 " : "击败 ") +
+            format(wins) + " 场" + (misses ? " · 未击败 " + format(misses) + " 场" : "");
+          column.setAttribute("aria-label", column.title);
+        }
+      }
+      scalePicker.addEventListener("change", updatePlot);
+      cumulativePicker.addEventListener("change", updatePlot);
+      updatePlot();
+      scroll.append(bars);
+      const plot = E("div", undefined, "kill-time-plot");
+      plot.append(axis, scroll);
+      chart.append(
+        controls,
+        E("p", "纵轴：场次 · 横轴：战斗时间（秒，按有记录的时点排列）", "batch-help"),
+        plot,
+        E("p", "蓝色：击败 Boss · 灰色：未击败，统一计入设定结束时间。悬停查看场次，点击柱子查看截至该时刻的统计，再点一次取消。", "batch-help"),
+      );
+    });
+    return chart;
+  }
   function render(data, config, jobId) {
     exportResult = data;
     exportConfig = config;
     exportButton.hidden = false;
     xlsxButton.hidden = false;
+    saveRecord.hidden = !window.BattleRecords;
     content.replaceChildren();
+    const group = data.group_pass;
+    if (group) {
+      const grouped = row();
+      const singlePassRate = data.passed_battles / data.total_battles;
+      const theoreticalRate = -Math.expm1(group.size * Math.log1p(-singlePassRate)) * 100;
+      grouped.append(
+        metric("总组数", format(group.total)),
+        metric("通过组数", format(group.passed)),
+        metric("实测组通过率", format(group.rate) + "%"),
+        metric("理论组通过率", format(theoreticalRate) + "%"),
+      );
+      content.append(
+        grouped,
+        E(
+          "p",
+          "每组 " + format(group.size) +
+            " 场，至少通关 1 场即算该组通过。理论值按各场独立且通过率相同计算：1 − (1 − 单场通过率)^每组场次。下方为单场统计。",
+          "batch-help",
+        ),
+      );
+    }
     const counts = row();
     counts.append(
       metric("总战斗次数", format(data.total_battles)),
@@ -148,6 +296,49 @@
       metric("模拟用时", format(data.elapsed_seconds) + " 秒"),
     );
     content.append(counts);
+    const timeSummary = E("div");
+    timeSummary.setAttribute("aria-live", "polite");
+    const comparisons = [];
+    let selectedTime = null;
+    function compareAtTime(host, read) {
+      const detail = E("div", undefined, "batch-time-comparison");
+      detail.hidden = true;
+      host.append(detail);
+      comparisons.push(() => {
+        const value = selectedTime?.characters ? read(selectedTime) : null;
+        detail.hidden = value == null;
+        detail.textContent = detail.hidden ? "" : "截至该时刻 " + value;
+      });
+    }
+    if (data.kill_time_distribution) {
+      content.append(
+        killTimeChart(data.kill_time_distribution, (bucket) => {
+          selectedTime = bucket;
+          timeSummary.replaceChildren();
+          if (bucket) {
+            const rate = bucket.cumulative_wins / data.total_battles;
+            const stats = row();
+            stats.append(
+              metric("截至 " + format(bucket.time) + " 秒的单场通过率", format(rate * 100) + "%"),
+              metric("本柱场次", format(bucket.count)),
+              metric("累计样本场次", format(bucket.cumulative_count)),
+            );
+            if (group) {
+              const theory = -Math.expm1(group.size * Math.log1p(-rate)) * 100;
+              stats.append(metric("截至该时刻的理论组通过率", format(theory) + "%"));
+            }
+            timeSummary.append(
+              stats,
+              E("p", bucket.characters
+                ? "下方对照全场统计与截至该时刻的场均值。未击败场次在结束时刻计入。"
+                : "本次未统计时间柱的角色对照。", "batch-help"),
+            );
+          }
+          for (const update of comparisons) update();
+        }),
+        timeSummary,
+      );
+    }
     if (typeof data.all_alive_rate === "number") {
       const survival = row();
       survival.append(
@@ -176,62 +367,66 @@
           "batch-help",
         ),
       );
-    const damage = row();
-    damage.append(
-      metric("期望伤害", format(data.expected_damage)),
-      metric("最高伤害", format(data.max_damage)),
-      metric("最低伤害", format(data.min_damage)),
-    );
-    content.append(damage);
-    const quantiles = row();
-    for (const percent of ["1", "5", "10"])
-      quantiles.append(metric(percent + "% 分位", format(data.percentiles[percent])));
-    const custom = E("label", undefined, "batch-custom"),
-      input = E("input");
-    input.type = "number";
-    input.min = "0";
-    input.max = "100";
-    input.step = "any";
-    input.value = data.custom_percentile;
-    input.setAttribute("aria-label", "自定义分位数百分比");
-    const value = E("strong", format(data.custom_percentile_damage));
-    custom.append(E("span", "自定义分位"), input, E("span", "%"), value);
-    quantiles.append(custom);
-    content.append(quantiles);
-    let percentileRequest = 0;
-    input.addEventListener("input", async () => {
-      if (input.value === "" || !input.checkValidity()) return;
-      const percent = Number(input.value);
-      if (!Number.isFinite(percent) || percent < 0 || percent > 100) return;
-      if (!Array.isArray(data.sorted_damage)) {
-        // 场次很多时完整伤害列表留在服务端，由服务端用同一份数据精确计算。
-        const request = ++percentileRequest;
-        try {
-          const response = await (window.AppRequests?.fetch || fetch)(
-            "/api/battle/batch/" +
-              encodeURIComponent(jobId) +
-              "/percentile?percent=" +
-              encodeURIComponent(percent),
-          );
-          const answer = await response.json();
-          if (!response.ok) throw Error(answer.error || "分位数计算失败");
-          if (request === percentileRequest) value.textContent = format(answer.damage);
-        } catch (error) {
-          if (request === percentileRequest) window.showToast(error.message);
-        }
-        return;
-      }
-      const pos = ((data.sorted_damage.length - 1) * (100 - percent)) / 100,
-        lo = Math.floor(pos),
-        hi = Math.ceil(pos);
-      value.textContent = format(
-        data.sorted_damage[lo] + (data.sorted_damage[hi] - data.sorted_damage[lo]) * (pos - lo),
+    if (typeof data.expected_damage === "number") {
+      const damage = row();
+      damage.append(
+        metric("期望伤害", format(data.expected_damage)),
+        metric("最高伤害", format(data.max_damage)),
+        metric("最低伤害", format(data.min_damage)),
       );
-    });
+      content.append(damage);
+    }
+    if (data.percentiles) {
+      const quantiles = row();
+      for (const percent of ["1", "5", "10"])
+        quantiles.append(metric(percent + "% 分位", format(data.percentiles[percent])));
+      const custom = E("label", undefined, "batch-custom"),
+        input = E("input");
+      input.type = "number";
+      input.min = "0";
+      input.max = "100";
+      input.step = "any";
+      input.value = data.custom_percentile;
+      input.setAttribute("aria-label", "自定义分位数百分比");
+      const value = E("strong", format(data.custom_percentile_damage));
+      custom.append(E("span", "自定义分位"), input, E("span", "%"), value);
+      quantiles.append(custom);
+      content.append(quantiles);
+      let percentileRequest = 0;
+      input.addEventListener("input", async () => {
+        if (input.value === "" || !input.checkValidity()) return;
+        const percent = Number(input.value);
+        if (!Number.isFinite(percent) || percent < 0 || percent > 100) return;
+        if (!Array.isArray(data.sorted_damage)) {
+          // 场次很多时完整伤害列表留在服务端，由服务端用同一份数据精确计算。
+          const request = ++percentileRequest;
+          try {
+            const response = await (window.AppRequests?.fetch || fetch)(
+              "/api/battle/batch/" +
+                encodeURIComponent(jobId) +
+                "/percentile?percent=" +
+                encodeURIComponent(percent),
+            );
+            const answer = await response.json();
+            if (!response.ok) throw Error(answer.error || "分位数计算失败");
+            if (request === percentileRequest) value.textContent = format(answer.damage);
+          } catch (error) {
+            if (request === percentileRequest) window.showToast(error.message);
+          }
+          return;
+        }
+        const pos = ((data.sorted_damage.length - 1) * (100 - percent)) / 100,
+          lo = Math.floor(pos),
+          hi = Math.ceil(pos);
+        value.textContent = format(
+          data.sorted_damage[lo] + (data.sorted_damage[hi] - data.sorted_damage[lo]) * (pos - lo),
+        );
+      });
+    }
     content.append(
       E(
         "p",
-        "达标：" + data.qualification + "。分位数：" + data.quantile_method + "。",
+        "达标：" + data.qualification + "。" + (data.percentiles ? "分位数：" + data.quantile_method + "。" : ""),
         "batch-help",
       ),
     );
@@ -250,39 +445,116 @@
               "存活 " + format(c.survived_battles) + " / " + format(data.total_battles) + " 场",
             ),
           );
+        if (c.enabled)
+          compareAtTime(card, (bucket) => format(bucket.characters[c.index - 1].survival_rate) + "%");
         survivalCards.append(card);
       }
       content.append(survivalCards);
     }
-    content.append(E("h3", "角色期望伤害"));
-    const characters = E("div", undefined, "batch-character-means");
-    for (const c of data.characters)
-      characters.append(
-        metric(
+    if (data.statistics?.characterDamage !== false) {
+      content.append(E("h3", "角色期望伤害"));
+      const characters = E("div", undefined, "batch-character-means");
+      for (const c of data.characters) {
+        const card = metric(
           "角色" + c.index + " · " + (c.job || "未选职业") + (c.enabled ? "" : "（未参战）"),
           format(c.expected_damage),
-        ),
-      );
-    content.append(characters);
-    content.append(E("h3", "装备特效平均触发次数"));
-    for (const c of data.characters) {
-      const section = E("section", undefined, "batch-effects");
-      section.append(E("h4", "角色" + c.index + " · " + (c.job || "未选职业")));
-      if (!c.effects.length)
-        section.append(E("p", c.enabled ? "没有启用的装备触发特效" : "未参战"));
-      else {
-        const list = E("div", undefined, "batch-effect-list");
-        for (const effect of c.effects) {
-          const item = E("div", undefined, "batch-effect");
-          item.append(
-            E("span", slots[effect.slot] + " · " + effect.equipment_name + " · " + effect.name),
-            E("strong", format(effect.mean_count) + " 次/场"),
-          );
-          list.append(item);
-        }
-        section.append(list);
+        );
+        if (c.enabled)
+          compareAtTime(card, (bucket) => format(bucket.characters[c.index - 1].expected_damage));
+        characters.append(card);
       }
-      content.append(section);
+      content.append(characters);
+    }
+    if (data.statistics?.effects !== false || data.statistics?.attacks !== false) {
+      content.append(
+        E("h3", "装备特效平均触发次数"),
+        E("p", "未命中和特效括号内的百分比均以总攻击次数为分母。", "batch-help"),
+      );
+      const perBattle = (mean) => format(mean) + " 次/场";
+      const perBattleWithRate = (mean, attacksPerBattle) =>
+        perBattle(mean) + (attacksPerBattle > 0 ? "（" + format(mean / attacksPerBattle * 100) + "%）" : "（—）");
+      for (const c of data.characters) {
+        const section = E("section", undefined, "batch-effects");
+        section.append(E("h4", "角色" + c.index + " · " + (c.job || "未选职业")));
+        if (!c.enabled) {
+          section.append(E("p", "未参战"));
+        } else {
+          const list = E("div", undefined, "batch-effect-list");
+          function appendStat(label, totalValue, timeValue) {
+            const item = E("div", undefined, "batch-effect");
+            const values = E("div");
+            values.append(E("strong", totalValue));
+            compareAtTime(values, timeValue);
+            item.append(E("span", label), values);
+            list.append(item);
+          }
+          const totalAttacks = c.hits + c.misses;
+          const attackTotal = (stats) => stats.hits + stats.misses;
+          if (Number.isFinite(totalAttacks)) {
+            appendStat(
+              "总攻击次数",
+              perBattle(totalAttacks / data.total_battles),
+              (bucket) => perBattle(attackTotal(bucket.characters[c.index - 1]) / bucket.cumulative_count),
+            );
+            appendStat(
+              "攻击未命中",
+              perBattleWithRate(c.misses / data.total_battles, totalAttacks / data.total_battles),
+              (bucket) => {
+                const stats = bucket.characters[c.index - 1];
+                return perBattleWithRate(
+                  stats.misses / bucket.cumulative_count,
+                  attackTotal(stats) / bucket.cumulative_count,
+                );
+              },
+            );
+          }
+          c.effects.forEach((effect, index) => {
+            appendStat(
+              slots[effect.slot] + " · " + effect.equipment_name + " · " + effect.name,
+              Number.isFinite(totalAttacks)
+                ? perBattleWithRate(effect.mean_count, totalAttacks / data.total_battles)
+                : perBattle(effect.mean_count),
+              (bucket) => {
+                const stats = bucket.characters[c.index - 1];
+                return perBattleWithRate(stats.effect_means[index], attackTotal(stats) / bucket.cumulative_count);
+              },
+            );
+          });
+          if (data.statistics?.effects !== false && !c.effects.length)
+            section.append(E("p", "没有启用的装备触发特效"));
+          section.append(list);
+        }
+        content.append(section);
+      }
+    }
+    if (data.statistics?.buffCoverage) {
+      content.append(E("h3", "持续装备 Buff 覆盖"));
+      if (!data.buff_coverage?.length) {
+        content.append(E("p", "参战角色没有符合条件的持续装备 Buff。", "batch-help"));
+      } else {
+        content.append(E("p", "按受益角色的累计存活时间计算占比。战斗结束或角色死亡后停止计时。", "batch-help"));
+        const layerValue = (buff, layer) =>
+          format(buff.mean_seconds[layer]) + " 秒/场（" + format(buff.share[layer]) + "%）";
+        for (const [buffIndex, buff] of data.buff_coverage.entries()) {
+          const details = E("details", undefined, "batch-buff-coverage");
+          const recipient = buff.target === buff.source ? "" : " → 角色" + (buff.target + 1);
+          details.append(E("summary", "角色" + (buff.source + 1) + recipient + " · " + buff.equipment_name + " · " + buff.name));
+          const layers = row();
+          buff.mean_seconds.forEach((_, layer) => {
+            const item = E("div", undefined, "batch-metric");
+            const values = E("div");
+            values.append(E("strong", layerValue(buff, layer)));
+            item.append(E("span", layer + " 层"), values);
+            compareAtTime(values, (bucket) => {
+              const coverage = bucket.buff_coverage?.[buffIndex];
+              return coverage ? layerValue(coverage, layer) : null;
+            });
+            layers.append(item);
+          });
+          details.append(layers);
+          content.append(details);
+        }
+      }
     }
     for (const warning of data.warnings) content.append(E("p", warning, "batch-warning"));
   }
@@ -299,12 +571,17 @@
       if (activeTask) return;
       const sourceConfig = window.getTeamConfiguration();
       if (!sourceConfig) return;
+      const groupCount = sourceConfig.battle?.groupCount ?? 1;
+      const grouped = groupCount > 1;
       const config = JSON.parse(JSON.stringify(sourceConfig));
+      recordConfigName = window.ConfigurationLibrary?.currentName?.();
       exportResult = null;
       exportConfig = null;
       exportButton.hidden = true;
       xlsxButton.hidden = true;
+      saveRecord.hidden = true;
       button.disabled = true;
+      title.textContent = grouped ? "分组通关模拟结果" : "批量模拟结果";
       const current = { id: null, cancelled: false };
       activeTask = current;
       minimized = false;
@@ -314,7 +591,8 @@
       progress.textContent = "正在准备批量计算内核，首次运行需要加载或编译…";
       dialog.showModal();
       try {
-        const response = await (window.AppRequests?.fetch || fetch)("/api/battle/simulate-batch", {
+        const url = grouped ? "/api/battle/simulate-group-pass" : "/api/battle/simulate-batch";
+        const response = await (window.AppRequests?.fetch || fetch)(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(config),
@@ -336,25 +614,23 @@
           const job = await response.json();
           if (!response.ok) throw Error(job.error || "读取模拟进度失败");
           if (current.cancelled || job.status === "cancelled") break;
+          const completed = grouped
+            ? Math.floor(job.completed / config.battle.simulations)
+            : job.completed;
+          const total = grouped ? groupCount : job.total;
+          const progressCount = format(completed) + " / " + format(total) + (grouped ? " 组" : " 场");
           progress.textContent =
             job.status === "running" && !job.completed
               ? "正在准备计算内核（首次运行需编译，约30～60秒，之后无需等待）· 已等待 " +
                 format(job.elapsed_seconds) +
                 " 秒"
-              : "已完成 " +
-                format(job.completed) +
-                " / " +
-                format(job.total) +
-                " 场 · 用时 " +
-                format(job.elapsed_seconds) +
-                " 秒";
-          restore.textContent =
-            "查看模拟进度 · " + format(job.completed) + " / " + format(job.total);
+              : "已完成 " + progressCount + " · 用时 " + format(job.elapsed_seconds) + " 秒";
+          restore.textContent = "查看模拟进度 · " + progressCount;
           if (job.status === "failed") throw Error(job.error || "批量模拟失败");
           if (job.status === "complete") {
             render(job.result, config, task.job_id);
-            progress.textContent = dataMode(job.result) + "模拟完成";
-            restore.textContent = "模拟完成 · 查看结果";
+            progress.textContent = dataMode(job.result) + (grouped ? "已完成 " + progressCount : "模拟完成");
+            restore.textContent = grouped ? "已完成 " + progressCount + " · 查看结果" : "模拟完成 · 查看结果";
             if (!dialog.open && !minimized) dialog.showModal();
             break;
           }

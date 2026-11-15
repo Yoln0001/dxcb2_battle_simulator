@@ -3,9 +3,14 @@
 from threading import Lock, Thread
 from multiprocessing import get_context
 from engine.runtime.cancellation import SimulationCancelled
+from engine.runtime.batch_stats import options
 from time import perf_counter
 from uuid import uuid4
-from engine.runtime.batch import simulate_batch, batch_parameters, percentile
+from engine.runtime.batch import (
+    batch_parameters,
+    percentile,
+    simulate_batch,
+)
 from engine.runtime.simulation import SingleBattle
 from engine.runtime.initialization import BattleConfigurationError
 
@@ -18,8 +23,19 @@ class BatchJobs:
         self.lock = Lock()
         self.jobs = {}
 
-    def start(self, config, equipment, skills, groups, *, boss_attacks=False):
+    def start(self, config, equipment, skills, groups, *, boss_attacks=False, group_count=None):
+        options(config)
         count, _ = batch_parameters(config)
+        group_size = None
+        if group_count is not None:
+            if type(group_count) is not int or not 2 <= group_count <= 10_000:
+                raise BattleConfigurationError("分组数量应为2到10000的整数")
+            group_size = count
+            count = group_count * group_size
+            config = {
+                **config,
+                "battle": {**config["battle"], "simulations": count},
+            }
         battle_class = SingleBattle
         if boss_attacks:
             from engine.runtime.boss_simulation import BossBattle
@@ -57,6 +73,7 @@ class BatchJobs:
                     progress=update,
                     cancel_event=self.jobs[key]["cancel_event"],
                     boss_attacks=boss_attacks,
+                    group_size=group_size,
                 )
                 with self.lock:
                     if self.jobs[key]["cancel_event"].is_set():
@@ -95,7 +112,7 @@ class BatchJobs:
             value = {k: v for k, v in job.items() if k not in ("started", "cancel_event")}
             value["elapsed_seconds"] = job.get("elapsed_seconds", perf_counter() - job["started"])
             result = value.get("result")
-            if result and len(result["sorted_damage"]) > SORTED_DAMAGE_LIMIT:
+            if result and len(result.get("sorted_damage", ())) > SORTED_DAMAGE_LIMIT:
                 # 完整伤害列表留在服务端，自定义分位数用percentile()按同一份数据精确计算。
                 value["result"] = {k: v for k, v in result.items() if k != "sorted_damage"}
                 value["result"]["sorted_damage_omitted"] = True
@@ -109,7 +126,9 @@ class BatchJobs:
                 raise BattleConfigurationError("批量任务不存在，服务重启会清除任务记录")
             if job["status"] != "complete":
                 raise BattleConfigurationError("批量任务尚未完成")
-            damage = job["result"]["sorted_damage"]
+            damage = job["result"].get("sorted_damage")
+            if damage is None:
+                raise BattleConfigurationError("本次模拟未统计伤害分位数")
         return {"percent": percent, "damage": percentile(damage, percent)}
 
     def cancel(self, key):

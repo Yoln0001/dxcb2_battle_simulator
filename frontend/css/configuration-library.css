@@ -205,8 +205,7 @@
   padding: 9px;
 }
 #trophy-library .trophy-layout > div > input,
-#trophy-library .trophy-layout > div > select,
-#trophy-library .trophy-filter-field > select {
+#trophy-library .trophy-layout > div > select {
   width: 100%;
   box-sizing: border-box;
   padding: 9px;
@@ -668,11 +667,6 @@
   background: var(--teal);
   color: white;
   border-color: var(--teal);
-}
-.configuration-mode-help {
-  margin: 12px 3px 0;
-  color: #6b818b;
-  font-size: 12px;
 }
 #boss-target-picker[hidden] {
   display: none;
@@ -1605,3 +1599,23 @@ body .field:has(input[readonly], input:disabled, select:disabled) > .field-unit 
   margin-top: 18px;
 }
 
+
+.local-item-icon {
+  align-self: center;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-inline: 4px;
+}
+.created-skill-item > .local-item-icon {
+  float: left;
+}
+
+.character-choice.stone-picker-row {
+  display: flex;
+  align-items: center;
+}
+.stone-picker-row > select {
+  flex: 1;
+  min-width: 0;
+}

@@ -36,3 +36,6 @@ Thumbs.db
 
 # Test runner output
 /tests/_results/
+
+# Local unpacked assets and source archives
+/temp/

@@ -249,6 +249,7 @@
     fields.gain.value = item.gain;
     describe();
   }
+  window.ConfigurationFilters?.register("rings", { search, filter }, drawList);
   function drawList() {
     list.replaceChildren();
     for (const item of library.filter(
@@ -258,6 +259,7 @@
       button.type = "button";
       button.onclick = () => load(item);
       list.append(button);
+      window.LocalItemIcons?.show(button, "ring", item);
     }
     if (!list.children.length) list.append(E("p", "暂无域之环", "skill-help"));
   }
@@ -346,9 +348,11 @@
         if (chosen && !library.some((i) => i.id === chosen.id))
           wear.append(O(chosen.id, chosen.name + "（配置保存）"));
         wear.value = chosen?.id || "";
+        window.LocalItemIcons?.show(row, "ring", chosen);
       }
       wear.onchange = () => {
         card.selectedRing = structuredClone(library.find((i) => i.id === wear.value) || null);
+        window.LocalItemIcons?.show(row, "ring", card.selectedRing);
         if (card.specialSources)
           card.specialSources.selectedRing = structuredClone(card.selectedRing);
         card.refreshSpecial?.();

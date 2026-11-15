@@ -286,6 +286,10 @@
     renderList();
   });
   jobFilter.addEventListener("change", renderList);
+  window.ConfigurationFilters?.register(
+    "skills", { search: $("#skill-search"), profession: professionFilter, job: jobFilter },
+    renderList, { afterSet: { profession: updateJobFilter } },
+  );
   function renderList() {
     window.onSkillLibraryChange?.(library);
     const list = $("#created-skill-list");

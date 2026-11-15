@@ -55,7 +55,7 @@ const context = vm.createContext({ $: () => container, dirty: () => dirtyCount++
 vm.runInContext(
   source.slice(
     source.indexOf("function updateCardPositions()"),
-    source.indexOf("function updateCount()"),
+    source.indexOf("function updateCharacterStates()"),
   ),
   context,
 );

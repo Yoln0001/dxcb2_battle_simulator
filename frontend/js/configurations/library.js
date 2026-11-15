@@ -313,6 +313,7 @@
     pending = null;
     render();
   });
+  window.ConfigurationFilters?.register("configurations", { search }, render);
   search.addEventListener("input", () => {
     const typed = name.value;
     render();
@@ -530,6 +531,7 @@
     }),
   );
   window.ConfigurationLibrary = {
+    currentName: () => items.find((item) => item.id === active)?.name,
     selectType(type) {
       category.value = type;
       active = items.some((i) => i.id === activeByType[type]) ? activeByType[type] : "";

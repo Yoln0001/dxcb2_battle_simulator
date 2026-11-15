@@ -1,0 +1,165 @@
+.trophy-rating-dialog {
+  width: min(960px, 96vw);
+  max-height: 90vh;
+}
+.trophy-rating-board {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--line);
+}
+.trophy-rating-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  min-height: 62px;
+  background: #f8fafb;
+}
+.trophy-rating-label {
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.trophy-rating-record-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.trophy-rating-record-controls input,
+.trophy-rating-record-controls select {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.trophy-rating-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  padding: 8px;
+}
+.trophy-rating-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 8px;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+.trophy-rating-card[aria-pressed="true"] {
+  background: #e6f6f2;
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.trophy-rating-pool {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.trophy-rating-pool-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.trophy-rating-pool-header h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.trophy-rating-pool-header input {
+  flex: 1 1 170px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.trophy-rating-pool-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.trophy-rating-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.trophy-rating-pool-filters select {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: inherit;
+  background: white;
+}
+.trophy-rating-card small {
+  color: #526d7b;
+}
+.trophy-rating-pool > .trophy-rating-items {
+  min-height: 58px;
+  max-height: 215px;
+  overflow: auto;
+}
+.trophy-rating-status {
+  min-height: 1.5em;
+  margin: 6px 0;
+}
+
+.trophy-attribute-picker {
+  position: relative;
+  min-width: 0;
+}
+.trophy-attribute-picker summary {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+.trophy-attribute-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 3;
+  width: max(100%, 142px);
+  max-height: 210px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  box-shadow: 0 5px 16px #16354520;
+}
+.trophy-attribute-options p {
+  margin: 0 0 6px;
+}
+.trophy-attribute-options label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+#trophy-library .trophy-attribute-options {
+  position: static;
+  width: auto;
+  max-height: min(175px, 25vh);
+  box-shadow: none;
+}

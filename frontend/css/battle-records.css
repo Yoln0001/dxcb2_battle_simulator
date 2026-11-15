@@ -1,0 +1,155 @@
+.battle-records-dialog {
+  width: min(1180px, 96vw);
+  max-height: 90vh;
+}
+.battle-records-body {
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 14px;
+}
+.battle-records-list {
+  max-height: 64vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.battle-records-list h3,
+.battle-records-list > p {
+  margin: 10px;
+}
+.battle-record-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.battle-record-entry-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.battle-record-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 5px;
+}
+.battle-record-roles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.battle-record-entry small {
+  display: block;
+  color: #526d7b;
+}
+.battle-record-actions {
+  display: grid;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.battle-record-entry button {
+  padding: 2px 7px;
+}
+.battle-records-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.battle-records-options label {
+  font-size: 13px;
+}
+.battle-records-options select,
+.battle-records-options input {
+  margin-left: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.battle-records-options input {
+  width: 100px;
+}
+.battle-records-plot {
+  margin-top: 10px;
+}
+.battle-records-plot svg {
+  width: 100%;
+  display: block;
+}
+.battle-records-plot svg text {
+  fill: #526d7b;
+  font-size: 12px;
+}
+.battle-record-grid {
+  stroke: var(--line);
+}
+.battle-record-zero {
+  stroke: #81949d;
+  stroke-dasharray: 5 3;
+}
+.battle-record-cursor {
+  stroke: #617785;
+  stroke-dasharray: 3 3;
+}
+.battle-records-plot > input {
+  width: calc(100% - 11%);
+  margin: 0 0 10px 8%;
+}
+.battle-records-difference-label {
+  font-weight: 600;
+}
+.battle-records-values p {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.battle-records-note {
+  color: #7a5c2a;
+}
+@media (max-width: 720px) {
+  .batch-dialog .dialog-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .batch-dialog .batch-window-controls {
+    flex-wrap: wrap;
+  }
+  .battle-records-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .battle-records-list {
+    max-height: 30vh;
+  }
+}
+
+.people-export-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+  gap: 6px 10px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.people-export-fields label {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.battle-record-export {
+  width: min(440px, 92vw);
+}
+.battle-record-export-choices {
+  display: grid;
+  gap: 8px;
+  max-height: 45vh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.battle-record-export-choices label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}

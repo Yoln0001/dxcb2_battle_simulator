@@ -1023,6 +1023,10 @@
     group.skills = group.skills.filter((n) => n.id !== nodeId);
     repairRemoved(new Set([nodeId]));
   }
+  window.ConfigurationFilters?.register(
+    "skillGroups", { profession: filterFamily, job: filterJob },
+    renderLibrary, { afterSet: { profession: updateFilterJobs } },
+  );
   function renderLibrary() {
     saved.replaceChildren(option("", "请选择已保存技能组"));
     groups

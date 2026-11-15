@@ -94,6 +94,18 @@ function renderTarget(target) {
   window.BossLibrary?.syncTarget(targetBossInfo);
   const grid = $("#target-fields");
   grid.replaceChildren();
+  const makeColumn = (title) => {
+    const column = document.createElement("div");
+    column.className = "target-column";
+    const heading = document.createElement("h4");
+    heading.textContent = title;
+    column.append(heading);
+    return column;
+  };
+  const base = makeColumn("基础属性");
+  const defense = makeColumn("种族与战斗属性");
+  const effects = makeColumn("对己方附加的负面效果");
+  const boss = configurationType === "special" ? targetBossInfo.selectedBoss : null;
   targetSpeedAuto = target.speedAuto ?? target.speed === target.hitPoint / 4000;
   const race = document.createElement("label");
   race.className = "field";
@@ -112,14 +124,8 @@ function renderTarget(target) {
   });
   select.value = target.race;
   race.append(label, select);
-  grid.append(race);
+  const numberFields = {};
   for (const [k, title, defaultValue] of targetNumbers) {
-    if (k === "allyLifestealReduction") {
-      const heading = document.createElement("h4");
-      heading.textContent = "对己方附加 debuff";
-      heading.style.gridColumn = "1 / -1";
-      grid.append(heading);
-    }
     const field = makeField("target-" + k, title, target[k] ?? defaultValue);
     field.querySelector("input").setAttribute("aria-label", "目标" + title);
     if (
@@ -135,8 +141,25 @@ function renderTarget(target) {
       ].includes(k)
     )
       field.querySelector("input").max = "100";
-    grid.append(field);
+    numberFields[k] = field;
   }
+  const bossAttribute = (key) => {
+    const [, title] = fields.find(([name]) => name === key);
+    return makeField("", title, targetBossInfo.attributes[key] ?? boss.attributes?.[key] ?? 0);
+  };
+  if (boss) base.append(...["strength", "magic", "technique"].map(bossAttribute));
+  base.append(numberFields.speed);
+  if (boss) base.append(bossAttribute("constitution"));
+  base.append(numberFields.armor, numberFields.resistance, numberFields.hitPoint);
+  defense.append(race, numberFields.dodgeRate);
+  if (boss) defense.append(...["ignoreArmor", "ignoreResistance"].map(bossAttribute));
+  defense.append(numberFields.physicalReduction, numberFields.magicReduction, numberFields.dotReduction);
+  effects.append(
+    numberFields.allyLifestealReduction,
+    numberFields.allyHealingReduction,
+    numberFields.allyRegenerationReduction,
+  );
+  grid.append(base, defense, effects);
   const hp = grid.querySelector('[name="target-hitPoint"]'),
     speed = grid.querySelector('[name="target-speed"]');
   speed.title = "默认速度＝目标血量÷4000，可手动修改";
@@ -160,19 +183,29 @@ function renderTarget(target) {
   const options = document.createElement("div");
   options.className = "target-immunity-options";
   dropdown.append(options);
+  const readOnlyImmunities = configurationType === "special";
   const immunityInput = (k) => options.querySelector('[name="target-' + k + '"]');
   const individualKeys = targetImmunities
     .map(([k]) => k)
     .filter((k) => k !== "immuneNegativeEffects");
   const update = () => {
     const names = targetImmunities
-      .filter(([k]) => immunityInput(k).checked)
+      .filter(([k]) => k !== "immuneNegativeEffects" && immunityInput(k).checked)
       .map(([, title]) => title);
     selected.textContent = immunityInput("immuneNegativeEffects").checked
       ? "全部负面"
-      : names.length
-        ? names.join("、")
-        : "请选择（可多选）";
+      : names.join("、") || (readOnlyImmunities ? "无免疫负面" : "请选择（可多选）");
+    selected.title = selected.textContent;
+    if (readOnlyImmunities) {
+      const list = document.createElement("ul");
+      list.className = "target-immunity-list";
+      for (const name of names.length ? names : ["无免疫负面"]) {
+        const item = document.createElement("li");
+        item.textContent = name;
+        list.append(item);
+      }
+      options.append(list);
+    }
   };
   const syncImmunities = (changed) => {
     if (changed === "immuneNegativeEffects") {
@@ -187,11 +220,17 @@ function renderTarget(target) {
     update();
   };
   for (const [k, title] of targetImmunities) {
-    const row = document.createElement("label");
     const input = document.createElement("input");
     input.type = "checkbox";
     input.name = "target-" + k;
     input.checked = target[k];
+    if (readOnlyImmunities) {
+      input.hidden = true;
+      input.disabled = true;
+      options.append(input);
+      continue;
+    }
+    const row = document.createElement("label");
     const text = document.createElement("span");
     text.textContent = title;
     row.append(input, text);
@@ -203,7 +242,20 @@ function renderTarget(target) {
       immunityInput(k).checked = true;
     });
   syncImmunities();
-  grid.append(dropdown);
+  defense.append(dropdown);
+  if (boss && targetBossInfo.partyWipe.enabled) {
+    const { time, strategy } = targetBossInfo.partyWipe;
+    const strategies = {
+      random: "随机",
+      lowestHp: "当前血量最低",
+      highestHp: "当前血量最高",
+      all: "全体角色",
+    };
+    effects.append(
+      makeField("", "击杀间隔", time + " 秒", "text"),
+      makeField("", "击杀策略", strategies[strategy || "all"], "text"),
+    );
+  }
   dropdown.addEventListener("keydown", (event) => {
     if (event.key === "Escape") dropdown.open = false;
   });
@@ -435,6 +487,11 @@ function fillEquipmentOptions(select, card, value = select.value) {
     }
   }
   select.value = value || "";
+  updateEquipmentIcon(select);
+}
+function updateEquipmentIcon(select) {
+  window.LocalItemIcons?.show(select.parentNode, "equipment",
+    teamEquipmentLibrary.find((item) => item.id === select.value));
 }
 function updateEquipmentOptions(card) {
   const group = card.querySelector('[name="skillGroup"]');
@@ -588,7 +645,7 @@ function render(characters) {
         event.target.checked = false;
         toast("最多4名角色参战，请先取消其他角色参战");
       }
-      updateCount();
+      updateCharacterStates();
     });
     if (characters.length > 4) {
       const remove = document.createElement("button");
@@ -688,6 +745,7 @@ function render(characters) {
       select.setAttribute("aria-label", l);
       row.append(caption, select);
       equipment.append(row);
+      select.addEventListener("change", () => updateEquipmentIcon(select));
       fillEquipmentOptions(select, card, c.equipment[k]);
     });
     const contract = document.createElement("div");
@@ -763,7 +821,7 @@ function render(characters) {
     if (configurationType === "special") arrangeCharacterChoices(card);
   });
   updateCardPositions();
-  updateCount();
+  updateCharacterStates();
   if (configurationType === "special")
     document.querySelectorAll(".character").forEach((card) => card.refreshSpecial?.());
 }
@@ -800,24 +858,27 @@ function moveCharacterCard(card, direction) {
   dirty();
   finishAnimation?.();
 }
-function updateCount() {
-  let active = 0;
+function updateCharacterStates() {
   document.querySelectorAll(".character").forEach((c) => {
-    const enabled = c.querySelector("[name=enabled]").checked;
-    c.classList.toggle("disabled", !enabled);
-    if (enabled) active++;
+    c.classList.toggle("disabled", !c.querySelector("[name=enabled]").checked);
   });
-  $("#active-count").textContent = active;
 }
 function collect() {
   return {
     schemaVersion: 1,
     configurationType,
     librarySelections: structuredClone(window.PlayerLibraries?.current || {}),
+    libraryFilters: window.ConfigurationFilters?.collect() || {},
     target: collectTarget(),
     battle: {
       duration: Number($("#duration").value),
       simulations: Number($("#simulations").value),
+      groupCount: Number($("#simulation-groups")?.value ?? 100),
+      statistics: Object.fromEntries(
+        [...document.querySelectorAll("input[data-batch-stat]")].map((input) => [
+          input.dataset.batchStat, input.checked,
+        ]),
+      ),
     },
     characters: [...document.querySelectorAll(".character")].map((card, i) => {
       const val = (k) => card.querySelector(`[name="${k}"]`).value;
@@ -874,8 +935,11 @@ function normalize(data) {
   )
     throw new Error("配置需要包含版本号和1至100个角色");
   validateNumber(data.battle?.duration, "战斗时长", 0.1);
-  validateNumber(data.battle?.simulations, "模拟次数", 1, 1000000);
-  if (!Number.isInteger(data.battle.simulations)) throw new Error("模拟次数必须是整数");
+  validateNumber(data.battle?.simulations, "每组场次", 1, 1000000);
+  if (!Number.isInteger(data.battle.simulations)) throw new Error("每组场次必须是整数");
+  const groupCount = data.battle.groupCount ?? 100;
+  validateNumber(groupCount, "模拟组数", 1, 10000);
+  if (!Number.isInteger(groupCount)) throw Error("模拟组数必须是整数");
   const characters = data.characters.map((c, i) => {
     if (!c || typeof c !== "object") throw new Error("角色格式无效");
     const out = blank(i);
@@ -911,8 +975,9 @@ function normalize(data) {
     ...(data.librarySelections
       ? { librarySelections: structuredClone(data.librarySelections) }
       : {}),
+    ...(data.libraryFilters ? { libraryFilters: structuredClone(data.libraryFilters) } : {}),
     target: normalizeTarget(data.target),
-    battle: { ...data.battle },
+    battle: { ...data.battle, groupCount },
     characters,
   };
 }
@@ -935,12 +1000,20 @@ async function apply(data, { changedLibrariesOnly = false } = {}) {
     if (configurationType === "special") window.BossLibrary?.refreshTarget?.();
     $("#duration").value = clean.battle.duration;
     $("#simulations").value = clean.battle.simulations;
+    const groups = $("#simulation-groups");
+    if (groups) groups.value = clean.battle.groupCount;
+    const statistics = clean.battle.statistics ?? {};
+    const statControls = [...document.querySelectorAll("input[data-batch-stat]")];
+    for (const input of statControls)
+      input.checked = statistics[input.dataset.batchStat] ?? input.defaultChecked;
+    syncBatchStatisticsOptions();
     render(clean.characters);
     if (configurationType === "special")
       document
         .querySelectorAll(".character .stats input")
         .forEach((input) => (input.readOnly = true));
     syncConfigurationMode();
+    window.ConfigurationFilters?.restore(clean.libraryFilters);
     refreshDefaultStyles();
   } finally {
     configurationLoading = false;
@@ -1010,6 +1083,7 @@ function getValid() {
 }
 function refreshDefaultStyles() {
   const defaults = {
+    "simulation-groups": 100,
     duration: 200,
     simulations: 100,
     contract: "不激活",
@@ -1041,9 +1115,12 @@ function refreshDefaultStyles() {
       ),
     );
 }
+window.markConfigurationFiltersChanged = () => {
+  if (!configurationLoading) $("#save-state").textContent = "有未保存的修改";
+};
 function dirty() {
   refreshDefaultStyles();
-  updateCount();
+  updateCharacterStates();
   $("#save-state").textContent = "有未保存的修改";
 }
 $("#team-form").addEventListener("input", dirty);
@@ -1101,7 +1178,13 @@ $("#add-character").addEventListener("click", () => {
   dirty();
 });
 
+function syncBatchStatisticsOptions() {
+  const times = document.querySelector('[data-batch-stat="killTimes"]');
+  const comparison = document.querySelector('[data-batch-stat="timeComparison"]');
+  if (times && comparison) comparison.disabled = !times.checked;
+}
 $("#team-form").addEventListener("change", (event) => {
+  if (event.target.dataset?.batchStat === "killTimes") syncBatchStatisticsOptions();
   if (event.target.name === "enabled" && configurationType === "special")
     document.querySelectorAll(".character").forEach((card) => card.refreshSpecial?.());
   dirty();
@@ -1123,6 +1206,29 @@ window.getTeamConfiguration = () => {
   return data;
 };
 window.getTeamConfigurationForSave = getForSave;
+window.getPartyPanelsForExport = () => {
+  if (configurationLoading) {
+    toast("正在加载配置，请稍后导出人物信息。");
+    return null;
+  }
+  const attributes = [...fields, ...(window.SpecialConfiguration?.extras || [])]
+    .map(([key, label]) => [key, label]);
+  const people = [];
+  document.querySelectorAll(".character").forEach((card, index) => {
+    if (!card.querySelector("[name=enabled]").checked) return;
+    const person = card.specialSources?.selectedPerson?.name;
+    const job = card.querySelector('[name="job"]').value;
+    const name = ["角色 " + (index + 1), person, job].filter(Boolean).join(" · ");
+    const stats = Object.fromEntries(attributes.map(([key]) => {
+      const input = card.querySelector('.stats [name="' + key + '"]');
+      const value = input?.value;
+      const numeric = value ? Number(value) : null;
+      return [key, Number.isFinite(numeric) ? numeric : null];
+    }));
+    people.push({ name, stats });
+  });
+  return { attributes, people };
+};
 
 window.applyTeamConfiguration = apply;
 window.newTeamConfiguration = (type = "regular") => ({
@@ -1187,11 +1293,6 @@ function syncConfigurationMode() {
       button.setAttribute("aria-pressed", String(configurationType === type));
     }
   }
-  const help = $("#configuration-mode-help");
-  if (help)
-    help.textContent = special
-      ? "选择Boss和出战人物，依次搭配装备、契约、魔石、域之环、战利品和技能组；点击展示详情查看角色面板。"
-      : "手动填写敌方目标和己方角色的面板属性。";
   const picker = $("#boss-target-picker");
   if (picker) picker.hidden = !special;
   for (const input of $("#target-fields").querySelectorAll("input,select")) {

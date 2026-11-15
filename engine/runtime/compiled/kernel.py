@@ -84,6 +84,8 @@ def apply_buff(
     ebase,
     counter,
     forced_target=-1,
+    owners=None,
+    owner_id=-1,
 ):
     meta = emeta[eid]
     name = int(meta[1])
@@ -107,6 +109,8 @@ def apply_buff(
                 stats[c, a] += delta[c, name, a]
             counter += 1
             active[c, name] = 1
+            if owners is not None and owners.size:
+                owners[c, name] = owner_id
             order[c, name] = counter
             generation[c, name] += 1
             expiry[c, name] = add_time(time, meta[4]) if meta[4] > 0 else math.inf
@@ -258,6 +262,25 @@ def next_event_step(
 
 
 @njit(cache=True)
+def record_coverage(coverage, durations, alive, active, layers, expiry, owners, regen, regen_owners, previous_time, time):
+    for i in range(len(coverage)):
+        c, name, owner_id, cap, is_regen = coverage[i]
+        if not alive[c]:
+            continue
+        if is_regen:
+            elapsed = 0.0
+            if regen_owners[c, name] == owner_id:
+                elapsed = max(0.0, min(time, regen[c, name, 2]) - previous_time)
+            durations[i, 1] += elapsed
+            durations[i, 0] += time - previous_time - elapsed
+        else:
+            level = 0
+            if active[c, name] and owners[c, name] == owner_id and expiry[c, name] != math.inf:
+                level = min(layers[c, name], cap)
+            durations[i, level] += time - previous_time
+
+
+@njit(cache=True)
 def battle(
     initial,
     enabled,
@@ -282,6 +305,9 @@ def battle(
     initial_rings,
     rng,
     boss_data=None,
+    counters=15,
+    coverage=None,
+    coverage_width=0,
 ):
     regen = initial_regen.copy()
     rings = initial_rings.copy()
@@ -311,8 +337,14 @@ def battle(
     operating = np.full(4, -1.0)
     operation_target = np.full(4, -1)
     totals = target[15:19].copy()
-    counts = np.zeros(len(proc), np.int64)
     total = np.sum(totals)
+    counts = np.zeros(len(proc) if counters & 2 else 0, np.int64)
+    attacks = np.zeros((4 if counters & 4 else 0, 2), np.int64)
+    coverage_rows = 0 if coverage is None else len(coverage)
+    durations = np.zeros((coverage_rows, coverage_width))
+    owners = np.full((4, active.shape[1] if coverage_rows else 0), -1, np.int64)
+    regen_owners = owners.copy()
+    previous_time = 0.0
     target_hp = target[14]
     kill_next = settings[8]
     kill_strategy = int(settings[12])
@@ -331,17 +363,21 @@ def battle(
     step = 0
     next_step = 1
     while next_step <= last_step:
-        step = next_step
-        next_step = step + 1
         if target_hp <= 0:
             break
+        step = next_step
+        next_step = step + 1
         time = step / 10.0
+        if coverage is not None:
+            record_coverage(coverage, durations, alive, active, layers, expiry, owners, regen, regen_owners, previous_time, time)
+            previous_time = time
         refresh_rings(stats, alive, hp, maximum, rings, target_hp)
         if step % 10 == 0:
             for pos in range(13, len(settings), 2):
                 value = settings[pos + 1]
                 total += value
-                totals[int(settings[pos])] += value
+                if counters & 1:
+                    totals[int(settings[pos])] += value
                 target_hp = max(0.0, target_hp - value)
         for dot_kind in (0, 7):
             if (
@@ -351,7 +387,8 @@ def battle(
             ):
                 value = boss[dot_kind, 5]
                 total += value
-                totals[int(boss[dot_kind, 1])] += value
+                if counters & 1:
+                    totals[int(boss[dot_kind, 1])] += value
                 target_hp = max(0.0, target_hp - value)
                 boss[dot_kind, 3] = add_time(boss[dot_kind, 3], 1)
                 if boss[dot_kind, 2] <= time:
@@ -365,7 +402,7 @@ def battle(
             if owner >= 0 and not alive[owner]:
                 contract_active = False
         if kill_next >= 0 and time >= kill_next:
-            if kill_strategy == 0 and not survival_captured:
+            if counters & 8 and kill_strategy == 0 and not survival_captured:
                 survival_at_all_kill = alive.copy()
                 survival_captured = True
             chosen = -1
@@ -504,7 +541,8 @@ def battle(
                 if boss[index, 0] and boss[index, 4] == events[e, 2] and boss[index, 3] <= time:
                     value = boss[index, 5]
                     total += value
-                    totals[int(boss[index, 1])] += value
+                    if counters & 1:
+                        totals[int(boss[index, 1])] += value
                     target_hp = max(0.0, target_hp - value)
                     boss[index, 3] = add_time(boss[index, 3], 1)
                     if boss[index, 2] <= time:
@@ -564,7 +602,8 @@ def battle(
                     * (1 - target[8 + dtype] / 100),
                 )
                 total += value
-                totals[owner] += value
+                if counters & 1:
+                    totals[owner] += value
                 target_hp = max(0.0, target_hp - value)
                 contract_ticks += 1
                 contract_next = add_time(contract_next, settings[9])
@@ -593,7 +632,7 @@ def battle(
                         if not alive[c] or not hits[c]:
                             continue
                         trigger = int(received_triggers[c])
-                        if trigger >= 0:
+                        if counters & 2 and trigger >= 0:
                             counts[trigger] += 1
                         if trigger < 0:
                             continue
@@ -622,13 +661,16 @@ def battle(
                                 econ,
                                 ebase,
                                 counter,
+                                owners=owners,
+                                owner_id=int(proc[trigger, 3]),
                             )
                         elif ek == 3 or ek == 4:
                             value = damage(
                                 dot(snap, elinear[eid]), snap, target, ek - 3, 1.0, 1.0, False
                             )
                             total += value
-                            totals[c] += value
+                            if counters & 1:
+                                totals[c] += value
                             target_hp = max(0.0, target_hp - value)
                         elif ek == 8:
                             name = int(emeta[eid, 1])
@@ -647,6 +689,8 @@ def battle(
                                         else math.inf
                                     )
                                     regen[recipient, name, 3] = 1
+                                    if coverage_rows:
+                                        regen_owners[recipient, name] = int(proc[trigger, 3])
                         elif ek == 5:
                             forced[c] = add_time(time, 0.5)
                         elif ek == 6:
@@ -802,7 +846,8 @@ def battle(
                     for p in range(ranges[c, 0], ranges[c, 1]):
                         if int(proc[p, 0]) == dtype and uniform(rng) < proc[p, 1] / 100:
                             trigger = p
-                            counts[p] += 1
+                            if counters & 2:
+                                counts[p] += 1
                             break
                     eid = int(proc[trigger, 2]) if trigger >= 0 else -1
                     snap = stats[c].copy()
@@ -837,6 +882,8 @@ def battle(
                             ),
                         )
                         hit = uniform(rng) < chance
+                        if counters & 4:
+                            attacks[c, 0 if hit else 1] += 1
                         if hit:
                             critical = uniform(rng) < min(
                                 1.0, (smeta[skill, 3] + snap[7] + snap[2] / 20) / 100
@@ -852,7 +899,8 @@ def battle(
                                 True,
                             )
                             total += value
-                            totals[c] += value
+                            if counters & 1:
+                                totals[c] += value
                             target_hp = max(0.0, target_hp - value)
                             lifesteal = (
                                 snap[23 + dtype + 2 * int(smeta[skill, 7])] + smeta[skill, 9]
@@ -889,6 +937,8 @@ def battle(
                             econ,
                             ebase,
                             counter,
+                            owners=owners,
+                            owner_id=int(proc[trigger, 3]),
                         )
                     if eid >= 0 and emeta[eid, 0] == 8:
                         name = int(emeta[eid, 1])
@@ -905,6 +955,8 @@ def battle(
                                     add_time(time, emeta[eid, 4]) if emeta[eid, 4] > 0 else math.inf
                                 )
                                 regen[recipient, name, 3] = 1
+                                if coverage_rows:
+                                    regen_owners[recipient, name] = int(proc[trigger, 3])
                     buff_target = skill_target if smeta[skill, 10] else c
                     if smeta[skill, 11]:
                         candidates = alive.copy()
@@ -933,6 +985,7 @@ def battle(
                                     ebase,
                                     counter,
                                     buff_target,
+                                    owners,
                                 )
                         elif emeta[skill_effect, 0] == 8:
                             if uniform(rng) < emeta[skill_effect, 6] / 100 and (
@@ -956,6 +1009,8 @@ def battle(
                                             else math.inf
                                         )
                                         regen[recipient, name, 3] = 1
+                                        if coverage_rows:
+                                            regen_owners[recipient, name] = -1
                         elif emeta[skill_effect, 0] == 6 and hit:
                             boss_serial = apply_debuff(
                                 skill_effect,
@@ -979,7 +1034,8 @@ def battle(
                                 dot(snap, elinear[eid]), snap, target, ek - 3, 1.0, 1.0, False
                             )
                             total += value
-                            totals[c] += value
+                            if counters & 1:
+                                totals[c] += value
                             target_hp = max(0.0, target_hp - value)
                         elif ek == 7:
                             value = (
@@ -1044,9 +1100,12 @@ def battle(
                 cooldown,
                 stats,
             )
-    if not survival_captured:
+    if coverage is not None and target_hp > 0 and np.any(alive) and step < last_step:
+        # Account for the idle tail skipped by the event scheduler.
+        record_coverage(coverage, durations, alive, active, layers, expiry, owners, regen, regen_owners, previous_time, last_step / 10.0)
+    if counters & 8 and not survival_captured:
         survival_at_all_kill = alive.copy()
-    return total, target_hp <= 0, totals, counts, stats, hp, alive, survival_at_all_kill
+    return total, target_hp <= 0, totals, counts, stats, hp, alive, survival_at_all_kill, step, attacks, durations
 
 
 @njit(cache=True, parallel=True, nogil=True)
@@ -1082,8 +1141,10 @@ def chunk(
     character_alive = np.zeros((n, 4), np.int64)
     characters = np.zeros((n, 4))
     counts = np.zeros((n, len(proc)), np.int64)
+    end_steps = np.zeros(n, np.int64)
+    attack_counts = np.zeros((n, 4, 2), np.int64)
     for i in prange(n):
-        total, success, values, procs, _, _, _, survivors = battle(
+        total, success, values, procs, _, _, _, survivors, end_step, attacks, _ = battle(
             initial,
             enabled,
             health,
@@ -1114,7 +1175,9 @@ def chunk(
         counts[i] = procs
         all_alive[i] = np.all(survivors)
         character_alive[i] = survivors
-    return damage_out, passed, characters, counts, all_alive, character_alive
+        end_steps[i] = end_step
+        attack_counts[i] = attacks
+    return damage_out, passed, characters, counts, all_alive, character_alive, end_steps, attack_counts
 
 
 @njit(cache=True, parallel=True, nogil=True)
@@ -1142,17 +1205,24 @@ def chunk_seeded(
     initial_rings,
     seeds,
     boss_data=None,
+    counters=15,
+    coverage=None,
+    coverage_width=0,
 ):
-    # seeds为int64数组；每场的随机数状态在各自线程里由种子生成，结果与chunk逐场相同。
+    # 每场的随机数状态在各自线程里由种子生成。
     n = len(seeds)
     damage_out = np.zeros(n)
     passed = np.zeros(n, np.int64)
     all_alive = np.zeros(n, np.int64)
     character_alive = np.zeros((n, 4), np.int64)
     characters = np.zeros((n, 4))
-    counts = np.zeros((n, len(proc)), np.int64)
+    counts = np.zeros((n, len(proc) if counters & 2 else 0), np.int64)
+    end_steps = np.zeros(n, np.int64)
+    attack_counts = np.zeros((n, 4 if counters & 4 else 0, 2), np.int64)
+    coverage_rows = 0 if coverage is None else len(coverage)
+    coverage_totals = np.zeros((n, coverage_rows, coverage_width))
     for i in prange(n):
-        total, success, values, procs, _, _, _, survivors = battle(
+        total, success, values, procs, _, _, _, survivors, end_step, attacks, durations = battle(
             initial,
             enabled,
             health,
@@ -1176,11 +1246,19 @@ def chunk_seeded(
             initial_rings,
             seeded_state(seeds[i]),
             boss_data,
+            counters,
+            coverage,
+            coverage_width,
         )
         damage_out[i] = total
         passed[i] = success
         characters[i] = values
         counts[i] = procs
-        all_alive[i] = np.all(survivors)
-        character_alive[i] = survivors
-    return damage_out, passed, characters, counts, all_alive, character_alive
+        if counters & 8:
+            all_alive[i] = np.all(survivors)
+            character_alive[i] = survivors
+        end_steps[i] = end_step
+        attack_counts[i] = attacks
+        if coverage_rows:
+            coverage_totals[i] = durations
+    return damage_out, passed, characters, counts, all_alive, character_alive, end_steps, attack_counts, coverage_totals

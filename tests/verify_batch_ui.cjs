@@ -16,7 +16,10 @@ class Node {
   replaceChildren(...v) {
     this.children = v;
   }
-  setAttribute() {}
+  setAttribute(name, value) {
+    this.attributes ??= {};
+    this.attributes[name] = value;
+  }
   cloneNode() {
     const n = new Node(this.tag);
     n.children = this.children.map((c) => c.cloneNode());
@@ -46,6 +49,7 @@ const data = {
   all_alive_rate: 30,
   total_battles: 10,
   passed_battles: 5,
+  kill_time_distribution: { kills: [[1.5, 2], [3, 3]], deadline: 3, undefeated: 5 },
   pass_rate: 50,
   elapsed_seconds: 2.5,
   expected_damage: 50,
@@ -69,7 +73,10 @@ const data = {
   warnings: [],
 };
 let urls = [],
-  exported;
+  runningJob,
+  runningOutput,
+  exported,
+  savedRecord;
 const config = { characters: [{ stats: { speed: 1318 } }] };
 const context = {
   document: {
@@ -80,6 +87,12 @@ const context = {
   },
   window: {
     getTeamConfiguration: () => config,
+    ConfigurationLibrary: { currentName: () => "测试配装" },
+    BattleRecords: {
+      save(result, snapshot, name) {
+        savedRecord = { result, snapshot, name };
+      },
+    },
     BatchResultExport: {
       download: async (result, snapshot) => {
         exported = { result, snapshot };
@@ -92,16 +105,32 @@ const context = {
     },
     showToast: () => {},
   },
+  setTimeout: (resolve) => {
+    runningOutput = text(body);
+    resolve();
+  },
   fetch: async (url) => {
     urls.push(url);
+    const isStatus = url === "/api/battle/batch/test";
+    if (isStatus && runningJob) {
+      const job = runningJob;
+      runningJob = null;
+      return { ok: true, json: async () => job };
+    }
     return {
       ok: true,
       json: async () =>
         url.includes("/percentile")
           ? { percent: 25, damage: 4321 }
-          : url.includes("simulate-batch")
+          : url.includes("simulate-batch") || url.includes("simulate-group-pass")
             ? { job_id: "test" }
-            : { status: "complete", completed: 10, total: 10, elapsed_seconds: 2.5, result: data },
+            : {
+                status: "complete",
+                completed: data.group_pass ? config.battle.simulations * config.battle.groupCount : 10,
+                total: data.total_battles,
+                elapsed_seconds: 2.5,
+                result: data,
+              },
     };
   },
   console,
@@ -113,6 +142,36 @@ vm.runInContext(
 );
 (async () => {
   await button.handlers.click();
+  const chart = nodes.find((n) => n.className === "kill-time-chart");
+  chart.open = true;
+  chart.handlers.toggle();
+  const bars = nodes.filter((n) => n.className === "kill-time-bar");
+  assert.equal(bars.length, 2);
+  const columns = nodes.filter((n) => n.className === "kill-time-column");
+  assert(columns[0].title.includes("1.5 秒 · 击败 2 场"));
+  assert(columns[1].title.includes("3 秒 · 击败 3 场 · 未击败 5 场"));
+  assert.equal(bars[1].children.length, 2);
+  const scalePicker = nodes.find((n) => n.tag === "select" && n.value === "linear");
+  const cumulativePicker = nodes.find((n) => n.tag === "input" && n.type === "checkbox");
+  const axis = nodes.find((n) => n.className === "kill-time-axis");
+  assert.ok(scalePicker);
+  assert(!cumulativePicker.checked);
+  assert.equal(axis.children[0].textContent, "0");
+  assert.equal(axis.children.at(-1).textContent, "8");
+  assert.equal(bars[1].children[0].attributes.style, "height:75px");
+  cumulativePicker.checked = true;
+  cumulativePicker.handlers.change();
+  assert.equal(axis.children.at(-1).textContent, "10");
+  assert.equal(bars[1].children[0].attributes.style, "height:100px");
+  assert(columns[1].title.includes("累计击败 5 场 · 未击败 5 场"));
+  scalePicker.value = "log";
+  scalePicker.handlers.change();
+  assert.equal(axis.children[0].textContent, "1");
+  assert.equal(axis.children.at(-1).textContent, "10");
+  cumulativePicker.checked = false;
+  cumulativePicker.handlers.change();
+  assert(columns[1].title.includes("击败 3 场 · 未击败 5 场"));
+  assert.equal(axis.children.at(-1).textContent, "1");
   const output = text(body);
   assert(output.indexOf("总战斗次数") < output.indexOf("达标次数"));
   for (const label of [
@@ -129,7 +188,7 @@ vm.runInContext(
     "次/场",
   ])
     assert(output.includes(label), label);
-  const input = nodes.find((n) => n.tag === "input");
+  const input = nodes.find((n) => n.tag === "input" && n.type !== "checkbox");
   input.value = "5";
   input.handlers.input();
   const custom = nodes.find((n) => n.className === "batch-custom");
@@ -158,7 +217,16 @@ vm.runInContext(
   assert(!urls.some((url) => url.includes("with-boss")));
   assert.equal(button.disabled, false);
   config.characters[0].stats.speed = 9999;
-  const exportButton = nodes.find((n) => n.className === "batch-export-button");
+  const saveRecord = nodes.find((n) => n.title === "保存到战斗记录");
+  assert.equal(saveRecord.hidden, false);
+  assert.equal(saveRecord.textContent, undefined);
+  assert.equal(saveRecord.children[0].tag, "svg");
+  assert.equal(saveRecord.attributes["aria-label"], "保存到战斗记录");
+  saveRecord.handlers.click();
+  assert.equal(savedRecord.name, "测试配装");
+  assert.equal(savedRecord.snapshot.characters[0].stats.speed, 1318);
+  assert.equal(savedRecord.result.kill_time_distribution.deadline, 3);
+  const exportButton = nodes.find((n) => n.title === "导出战斗结果 PNG");
   assert.equal(exportButton.hidden, false);
   assert.equal(exportButton.textContent, undefined);
   assert.equal(exportButton.children[0].tag, "svg");
@@ -183,6 +251,68 @@ vm.runInContext(
   assert(urls.includes("/api/battle/batch/test/percentile?percent=25"));
   const remoteCustom = nodes.filter((n) => n.className === "batch-custom").at(-1);
   assert.equal(remoteCustom.children.at(-1).textContent, "4,321");
+  data.group_pass = { size: 25, total: 3, passed: 2, rate: 100 * 2 / 3 };
+  config.battle = { groupCount: 3, simulations: 25 };
+  data.passed_battles = 3;
+  data.total_battles = 75;
+  data.pass_rate = 4;
+  runningJob = { status: "running", completed: 49, total: 75, elapsed_seconds: 1 };
+  await button.handlers.click();
+  assert(runningOutput.includes("已完成 1 / 3 组"));
+  assert(runningOutput.includes("查看模拟进度 · 1 / 3 组"));
+  assert(text(body).includes("已完成 3 / 3 组"));
+  assert(urls.includes("/api/battle/simulate-group-pass"));
+  assert(text(body).includes("分组通关模拟结果"));
+  assert(text(body).includes("每组 25 场"));
+  assert(text(body).includes("通过组数 2"));
+  assert(text(body).includes("实测组通过率 66.67%"));
+  assert(text(body).includes("理论组通过率 63.96%"));
+  data.statistics = { ...data.statistics, buffCoverage: true };
+  data.buff_coverage = [{
+    source: 0, target: 0, equipment_name: "黑暗面具", name: "黑暗之舞",
+    mean_seconds: [3, 1], share: [75, 25],
+  }];
+  data.kill_time_distribution.details = [{
+    time: 1.5, count: 2, cumulative_wins: 2, cumulative_count: 4,
+    buff_coverage: [{ mean_seconds: [1, 0.5], share: [200 / 3, 100 / 3] }],
+    characters: data.characters.map(() => ({
+      survival_rate: 50, expected_damage: 8, hits: 4, misses: 2, effect_means: [1],
+    })),
+  }];
+  for (const character of data.characters) {
+    character.hits = 150;
+    character.misses = 75;
+  }
+  await button.handlers.click();
+  const groupChart = nodes.filter((n) => n.className === "kill-time-chart").at(-1);
+  groupChart.open = true;
+  groupChart.handlers.toggle();
+  const selectedColumn = nodes.filter((n) => n.className === "kill-time-column").at(-2);
+  selectedColumn.handlers.click();
+  assert(text(body).includes("截至 1.5 秒的单场通过率 2.67%"));
+  assert(text(body).includes("截至该时刻的理论组通过率"));
+  assert(text(body).includes("截至该时刻 50%"));
+  assert(text(body).includes("截至该时刻 8"));
+  const effectText = text(body).replace(/\s+/g, " ");
+  assert(effectText.includes("攻击未命中 1 次/场（33.33%）"));
+  assert(!text(body).includes("攻击未命中（共"));
+  assert(effectText.includes("总攻击次数 3 次/场"));
+  assert(!text(body).includes("总攻击次数（共"));
+  assert(!text(body).includes("攻击命中（"));
+  assert(text(body).includes("截至该时刻 0.5 次/场（33.33%）"));
+  assert(text(body).includes("截至该时刻 1 次/场（66.67%）"));
+  assert(text(body).includes("累计样本场次 4"));
+  assert(text(body).includes("3 秒/场（75%）"));
+  assert(text(body).includes("截至该时刻 1 秒/场（66.67%）"));
+  assert(text(body).includes("截至该时刻 0.5 秒/场（33.33%）"));
+  selectedColumn.handlers.click();
+  assert(!text(body).includes("截至 1.5 秒的单场通过率"));
+  assert(!text(body).includes("截至该时刻 1 秒/场（66.67%）"));
+  assert(text(body).includes("3 秒/场（75%）"));
+
+  config.battle = { groupCount: 3, simulations: 400_000 };
+  await button.handlers.click();
+  assert.equal(urls.at(-2), "/api/battle/simulate-group-pass");
   console.log(
     "PASS: single batch endpoint with backend-decided Boss mode; requested statistics layout, elapsed, four roles, effect means and live custom percentile",
   );

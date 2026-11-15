@@ -53,7 +53,7 @@
     text("达标场次：" + format(data.passed_battles), 40, 182, 16, "#607781");
     if (typeof data.all_alive_rate === "number")
       text("全员存活场次：" + format(data.all_alive_battles), 820, 182, 16, "#607781");
-    text("队伍期望伤害：" + format(data.expected_damage), 40, 221, 22, "#008f83", true);
+    text("队伍期望伤害：" + (typeof data.expected_damage === "number" ? format(data.expected_damage) : "未统计"), 40, 221, 22, "#008f83", true);
     for (let i = 0; i < 4; i++) {
       const c = data.characters.find((row) => row.index === i + 1) || {},
         source = config.characters?.[i] || {},
@@ -75,7 +75,7 @@
       );
       text(c.enabled ? "参战" : "未参战", x + 16, y + 64, 15, "#607781");
       text("期望伤害", x + 16, y + 101, 16, "#607781");
-      text(integer(c.expected_damage), x + 16, y + 133, 24, "#008f83", true);
+      text(typeof c.expected_damage === "number" ? integer(c.expected_damage) : "未统计", x + 16, y + 133, 24, "#008f83", true);
       if (typeof c.survival_rate === "number" && c.enabled)
         text("存活率：" + format(c.survival_rate) + "%", x + 16, y + 82, 14, "#607781");
       text("面板属性 · 开战前数值", x + 16, y + 169, 15, "#607781");

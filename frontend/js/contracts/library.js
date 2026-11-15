@@ -248,6 +248,7 @@
       window.showToast("此类契约等待补充");
     }
   };
+  window.ConfigurationFilters?.register("contracts", { search, filter }, renderList);
   function renderList() {
     list.replaceChildren();
     for (const item of library.filter(
@@ -257,6 +258,7 @@
       b.type = "button";
       b.onclick = () => load(item);
       list.append(b);
+      window.LocalItemIcons?.show(b, "contract", item);
     }
     if (!list.children.length) list.append(E("p", "此分类尚无契约，等待补充。", "skill-help"));
   }
@@ -373,6 +375,7 @@
         if (chosen && !library.some((i) => i.id === chosen.id))
           wear.append(option(chosen.id, chosen.name + "（配置保存）"));
         wear.value = chosen?.id || "";
+        window.LocalItemIcons?.show(wearRow, "contract", chosen);
         const was = active.value;
         active.replaceChildren(option("不激活", "不激活"));
         if (!card.specialSources && !chosen) {

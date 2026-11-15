@@ -27,6 +27,7 @@ from .api.trophies import TrophyStore, router as trophy_router
 from .api.unclassified_equipment import router as unclassified_router
 from .api.wiki_equipment import router as wiki_router
 from .batch_jobs import BatchJobs
+from . import local_icons
 from .configurations.store import ConfigurationStore
 from .contracts.store import ContractStore
 from .equipment.store import EquipmentStore
@@ -190,5 +191,6 @@ def create_app(
     def index():
         return FileResponse(ROOT / "frontend" / "index.html")
 
+    local_icons.install(app, ROOT)
     app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")
     return app

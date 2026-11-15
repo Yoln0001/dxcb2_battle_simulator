@@ -21,6 +21,9 @@ class N {
   addEventListener(type, callback) {
     this["on" + type] = callback;
   }
+  dispatchEvent(event) {
+    if (event.type !== "change") this["on" + event.type]?.(event);
+  }
   focus() {}
   showModal() {
     this.open = true;
@@ -41,6 +44,7 @@ const context = {
   ],
   SpecialConfiguration: { extras: [], five: ["magic"] },
   structuredClone,
+  Event,
   confirm: () => true,
   window: { showToast: (m) => messages.push(m) },
   fetch: async (path, opt) => {
@@ -65,9 +69,10 @@ const walk = (n) => [n, ...n.children.flatMap(walk)];
   name.oninput();
   const picker = walk(form).find((n) => n.attrs["aria-label"] === "战利品属性");
   picker.value = "magic";
-  walk(form)
-    .find((n) => n.textContent === "＋ 添加属性")
-    .onclick();
+  picker.onchange();
+  assert(!walk(form).some((n) => n.textContent === "＋ 添加属性"));
+  const remaining = walk(form).find((n) => n.attrs["aria-label"] === "战利品属性");
+  assert(!remaining.children.some((n) => n.value === "magic"));
   const input = walk(form).find((n) => n.attrs["aria-label"] === "魔力");
   input.value = "5";
   input.oninput();
@@ -87,6 +92,25 @@ const walk = (n) => [n, ...n.children.flatMap(walk)];
   assert.equal(items[1].attributes.magic, 8);
   const search = walk(dialog).find((n) => n.attrs["aria-label"] === "搜索战利品名称"),
     filter = walk(dialog).find((n) => n.attrs["aria-label"] === "按属性筛选战利品");
+  const magicFilter = walk(filter).find((n) => n.tag === "label" && n.children[1].textContent === "魔力");
+  const hitFilter = walk(filter).find((n) => n.tag === "label" && n.children[1].textContent === "命中率");
+  for (const label of [magicFilter, hitFilter]) {
+    label.children[0].checked = true;
+    label.children[0].onchange();
+  }
+  assert.equal(filter.value, "magic,hitRate");
+  assert.ok(walk(dialog).some((n) => n.textContent === "没有匹配的战利品"));
+  const fixtures = [
+    { name: "甲", relicId: 1, attributes: { magic: 8, hitRate: 10 } },
+    { name: "乙", relicId: 2, attributes: { magic: 8, hitRate: 12 } },
+    { name: "丙", relicId: 3, attributes: { magic: 8 } },
+    { name: "丁", relicId: 4, attributes: { magic: 6, hitRate: 20 } },
+  ];
+  const sortBy = (filter) => Array.from(context.window.TrophyLibrary.filterAndSort(fixtures, {
+    query: "", filter, sort: "magic,hitRate", direction: "desc",
+  }), (item) => item.name);
+  assert.deepEqual(sortBy("magic,hitRate"), ["乙", "甲", "丁"]);
+  assert.deepEqual(sortBy("magic"), ["乙", "甲", "丙", "丁"]);
   search.value = "不存在";
   search.oninput();
   assert.ok(walk(dialog).some((n) => n.textContent === "没有匹配的战利品"));
@@ -132,9 +156,8 @@ const walk = (n) => [n, ...n.children.flatMap(walk)];
   search.oninput();
   options.children[0].onclick();
   assert.equal(pickerDetails.open, false);
-  walk(host)
-    .find((n) => n.textContent === "＋ 选入战利品")
-    .onclick();
+  assert(!walk(host).some((n) => n.textContent === "＋ 选入战利品"));
+  assert.equal(changes.length, 1);
   assert.equal(sources.selectedTrophies[0].attributes.magic, 5);
   items[0].attributes.magic = 9;
   items[0].name = "寄宿孢球";

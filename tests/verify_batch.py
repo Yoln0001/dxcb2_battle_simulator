@@ -83,12 +83,33 @@ compact = SingleBattle(cfg, equipment, skills, groups, seed=seed, record_timelin
 for key in ["total_damage", "end_reason", "character_damage", "effect_counts"]:
     assert single[key] == compact[key]
 assert compact["timeline"] == [] and compact["final_state"] is None
+expected_times = {"kills": [(single["duration"], 10)], "deadline": 3, "undefeated": 0}
+assert r["characters"][0]["hits"] == 20 and r["characters"][0]["misses"] == 0
+distribution = r["kill_time_distribution"]
+assert {k: distribution[k] for k in expected_times} == expected_times
+bucket, = distribution["details"]
+assert bucket["count"] == bucket["cumulative_wins"] == 10
+assert bucket["characters"][0]["hits"] == 20
+assert bucket["characters"][0]["effect_means"] == [2]
+assert bucket["characters"][0]["expected_damage"] == 400
+assert simulate_batch(cfg, equipment, skills, groups, engine="python")["kill_time_distribution"] == distribution
 cfg["target"]["hitPoint"] = 500
-assert simulate_batch(cfg, equipment, skills, groups)["passed_battles"] == 0
+misses = simulate_batch(cfg, equipment, skills, groups)
+assert misses["passed_battles"] == 0
+assert misses["kill_time_distribution"]["undefeated"] == 10
+assert misses["kill_time_distribution"]["details"][0]["time"] == 3
+assert misses["kill_time_distribution"]["details"][0]["count"] == 10
 item["triggerEffects"][0]["probability"] = 0
 r = simulate_batch(cfg, equipment, skills, groups)
 assert r["characters"][0]["effects"][0]["mean_count"] == 0
 assert sum(c["expected_damage"] for c in r["characters"]) == r["expected_damage"]
+cfg["characters"][0]["stats"]["hitRate"] = 0
+for engine in ("python", "numba"):
+    missed = simulate_batch(cfg, equipment, skills, groups, engine=engine)
+    assert missed["characters"][0]["hits"] == 0
+    assert missed["characters"][0]["misses"] == 20
+    assert missed["kill_time_distribution"]["details"][0]["characters"][0]["misses"] == 20
+
 print(
     "PASS: count/pass rate, mean/extrema/linear quantiles, per-character totals, zero-inclusive proc means, elapsed and engine equivalence"
 )

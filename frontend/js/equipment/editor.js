@@ -949,6 +949,7 @@ window.createEquipmentLibraryEditor = (options = {}) => {
     C("triggerEnabled").checked = item.triggerEnabled;
     editingId = item.id;
     S("name", item.name);
+    window.LocalItemIcons?.show(title, "equipment", item);
     S("category", item.category);
     S("weaponJob", item.weaponJob);
     if (item.weaponJob && !C("weaponJob").value) {
@@ -1095,6 +1096,7 @@ window.createEquipmentLibraryEditor = (options = {}) => {
           ),
         );
       list.append(b);
+      window.LocalItemIcons?.show(b, "equipment", item);
     }
   }
   async function request(path, method = "GET", body, itemOnly = false) {
@@ -1203,6 +1205,11 @@ window.createEquipmentLibraryEditor = (options = {}) => {
   });
   search.addEventListener("input", renderList);
   categoryFilter.addEventListener("change", renderList);
+  window.ConfigurationFilters?.register(
+    options.wiki ? "wikiEquipment" : "equipment",
+    { search, category: categoryFilter, ...(options.wiki ? { status: wikiStatus, job: wikiJob } : {}) },
+    renderList,
+  );
   if (options.openButton !== false)
     document
       .querySelector(options.openButton || "#open-equipment-editor")

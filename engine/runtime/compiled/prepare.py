@@ -95,7 +95,7 @@ class UnsupportedConfiguration(ValueError):
     pass
 
 
-def prepare(config, equipment, skills, groups, *, boss_attacks=False):
+def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(), coverage_table=None):
     battle_class = SingleBattle
     if boss_attacks:
         from ..boss_simulation import BossBattle
@@ -208,7 +208,7 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False):
                     proc_map.setdefault(
                         (i, "name", item["name"], row_index, row.get("name", "")), len(proc)
                     )
-                    proc.append([dtype, row["probability"], eid])
+                    proc.append([dtype, row["probability"], eid, i * 5 + ("weapon", "armor", "accessory1", "accessory2", "stone").index(slot)])
                     proc_keys.append(
                         (
                             i,
@@ -428,6 +428,13 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False):
             c.ring_next_tick,
             battle.state.target.get("enemyCount", 1),
         ]
+    if coverage_table is not None:
+        slots = ("weapon", "armor", "accessory1", "accessory2", "stone")
+        for row in coverage:
+            owner = row["source"] * len(slots) + slots.index(row["slot"])
+            coverage_table.append((
+                row["target"], name_id(row["name"]), owner, row["max_stacks"], int(row["regeneration"])
+            ))
     # Opening buffs may share names; replacements subtract all recorded deltas.
     if not names:
         name_id("__empty__")
@@ -558,7 +565,7 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False):
         table(scoef, len(ATTRS)),
         np.array(nodes, dtype=np.float64).reshape((-1, 19)),
         entries,
-        table(proc, 3),
+        table(proc, 4),
         ranges,
         table(emeta, 9),
         np.array(econ, dtype=np.float64).reshape((-1, len(ATTRS), len(ATTRS))),

@@ -87,7 +87,7 @@
         ? cell(data.all_alive_rate, percentStyle(data.all_alive_rate))
         : "未统计",
     );
-    row("队伍期望伤害", cell(data.expected_damage, 3));
+    row("队伍期望伤害", typeof data.expected_damage === "number" ? cell(data.expected_damage, 3) : "未统计");
     row();
     const characters = Array.from({ length: 4 }, (_, i) => ({
       result: data.characters.find((c) => c.index === i + 1) || {},
@@ -118,7 +118,7 @@
             : "未统计",
       ),
     );
-    row("角色期望伤害", ...characters.map((c) => cell(c.result.expected_damage, 2)));
+    row("角色期望伤害", ...characters.map((c) => typeof c.result.expected_damage === "number" ? cell(c.result.expected_damage, 2) : "未统计"));
     const rounded = new Set([
         "strength",
         "magic",
@@ -163,6 +163,27 @@
         ? "四名队员均参战且存活至全体定时击杀前的场次 / 总场次；未触发则按战斗结束状态"
         : "未统计",
     );
+    return workbook(rows, {
+      name: "战斗结果",
+      frozenRows: 11,
+      widths: [26, 25, 25, 25, 25],
+      merges: ["A1:E1", "B2:E2", "B28:E28", "B29:E29"],
+    });
+  }
+
+  function columnName(index) {
+    let name = "";
+    for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26))
+      name = String.fromCharCode(65 + (n - 1) % 26) + name;
+    return name;
+  }
+
+  function workbook(rows, { name, frozenRows, widths, merges = [] }) {
+    const columns = widths.map((width, i) =>
+      '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + width + '" customWidth="1"/>'
+    ).join("");
+    const mergedCells = merges.length ? '<mergeCells count="' + merges.length + '">' +
+      merges.map((ref) => '<mergeCell ref="' + ref + '"/>').join("") + "</mergeCells>" : "";
     const sheetRows = rows
       .map(
         (values, i) =>
@@ -171,7 +192,8 @@
           '" ht="25" customHeight="1">' +
           values
             .map((c, j) => {
-              const ref = String.fromCharCode(65 + j) + (i + 1);
+              if (c === null) return "";
+              const ref = columnName(j) + (i + 1);
               if (typeof c.value === "number" && Number.isFinite(c.value))
                 return '<c r="' + ref + '" s="' + c.style + '"><v>' + c.value + "</v></c>";
               return (
@@ -196,26 +218,26 @@
       "xl/workbook.xml":
         '<workbook xmlns="' +
         ns +
-        '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="战斗结果" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + xml(name) + '" sheetId="1" r:id="rId1"/></sheets></workbook>',
       "xl/_rels/workbook.xml.rels":
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
       "xl/styles.xml":
         '<styleSheet xmlns="' +
         ns +
-        '"><numFmts count="3"><numFmt numFmtId="164" formatCode="General"/><numFmt numFmtId="165" formatCode="0.###############&quot;%&quot;"/><numFmt numFmtId="166" formatCode="0&quot;%&quot;"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Microsoft YaHei"/><color rgb="FF284553"/></font><font><b/><sz val="12"/><name val="Microsoft YaHei"/><color rgb="FFFFFFFF"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF008F83"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+        '"><numFmts count="5"><numFmt numFmtId="164" formatCode="General"/><numFmt numFmtId="165" formatCode="0.###############&quot;%&quot;"/><numFmt numFmtId="166" formatCode="0&quot;%&quot;"/><numFmt numFmtId="167" formatCode="0.0"/><numFmt numFmtId="168" formatCode="0.00######%"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Microsoft YaHei"/><color rgb="FF284553"/></font><font><b/><sz val="12"/><name val="Microsoft YaHei"/><color rgb="FFFFFFFF"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF008F83"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="168" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
       "xl/worksheets/sheet1.xml":
         '<worksheet xmlns="' +
         ns +
-        '"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="11" topLeftCell="A12" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="5" width="25" customWidth="1"/></cols><sheetData>' +
-        sheetRows +
-        '</sheetData><mergeCells count="4"><mergeCell ref="A1:E1"/><mergeCell ref="B2:E2"/><mergeCell ref="B28:E28"/><mergeCell ref="B29:E29"/></mergeCells></worksheet>',
+        '"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="' + frozenRows + '" topLeftCell="A' + (frozenRows + 1) +
+        '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+        columns + "</cols><sheetData>" + sheetRows + "</sheetData>" + mergedCells + "</worksheet>",
     });
   }
-  async function download(data, config) {
-    const url = URL.createObjectURL(build(data, config)),
+  function saveWorkbook(blob, filename) {
+    const url = URL.createObjectURL(blob),
       link = document.createElement("a");
     link.href = url;
-    link.download = "战斗结果-" + data.total_battles + "场-" + (data.seed ?? Date.now()) + ".xlsx";
+    link.download = filename;
     document.body.append(link);
     try {
       link.click();
@@ -224,5 +246,42 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   }
-  window.BatchResultXlsx = { build, download };
+  function download(data, config) {
+    saveWorkbook(build(data, config), "战斗结果-" + data.total_battles + "场-" + (data.seed ?? Date.now()) + ".xlsx");
+  }
+
+  function buildRecords(headers, samples, sheetName) {
+    const rows = [headers.map((value) => ({ value, style: 1 }))];
+    for (const [time, ...rates] of samples) {
+      rows.push([{ value: time, style: 6 }, ...rates.map((value) =>
+        value === null ? null : { value, style: 7 },
+      )]);
+    }
+    return workbook(rows, {
+      name: sheetName, frozenRows: 1,
+      widths: [14, ...headers.slice(1).map((title) => Math.max(20, Math.min(45, title.length * 2 + 4)))],
+    });
+  }
+
+  function downloadRecords(headers, samples, sheetName) {
+    saveWorkbook(buildRecords(headers, samples, sheetName), "战斗记录-" + sheetName + ".xlsx");
+  }
+
+  function downloadPeople(headers, samples, percentColumns) {
+    const percentages = new Set(percentColumns);
+    const rows = [
+      headers.map((value) => ({ value, style: 1 })),
+      ...samples.map((row) => row.map((value, index) => {
+        if (value === null) return null;
+        return percentages.has(index) ? { value: value / 100, style: 7 } : { value, style: 0 };
+      })),
+    ];
+    const blob = workbook(rows, {
+      name: "人物信息", frozenRows: 1,
+      widths: headers.map((title, index) => index === 0 ? 34 : Math.max(14, title.length * 2 + 4)),
+    });
+    saveWorkbook(blob, "人物信息.xlsx");
+  }
+
+  window.BatchResultXlsx = { build, download, buildRecords, downloadRecords, downloadPeople };
 })();

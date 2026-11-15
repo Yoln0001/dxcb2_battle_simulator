@@ -12,6 +12,7 @@ from .cooldowns import (
     action_ready_now,
     current_action_deadline,
 )
+from .batch_stats import ALL_COUNTERS, ATTACKS, CHAR_DAMAGE, EFFECTS, SURVIVAL
 from .buffs import apply_named_buff, _remove
 from .amplification import attack_snapshot
 from .contracts import process_sacrifice_ticks, resolve_contract_tick
@@ -246,10 +247,15 @@ class SkillSequence:
 
 class SingleBattle:
     def __init__(
-        self, config, equipment, skills, groups, *, seed=None, rules=None, record_timeline=True
+        self, config, equipment, skills, groups, *, seed=None, rules=None, record_timeline=True,
+        counters=ALL_COUNTERS, coverage=(),
     ):
         self.boss_attacks = False
         self.record_timeline = record_timeline
+        self.counters = counters
+        self.coverage = coverage
+        self.coverage_regen = {}
+        self.coverage_seconds = [[0.0] * (row["max_stacks"] + 1) for row in coverage]
         self.duration = nonnegative(config.get("battle", {}).get("duration", 200), "战斗时长")
         if self.duration > 3600 or self.duration < 0.1:
             raise BattleConfigurationError("单次模拟时长应为0.1到3600秒")
@@ -369,6 +375,7 @@ class SingleBattle:
             for i in range(1, 5)
         ]
         self.effect_counts = [{} for _ in range(4)]
+        self.attack_counts = [[0, 0] for _ in range(4)]
 
     def refresh_target_attributes(self):
         attributes = deepcopy(self.target_base_attributes)
@@ -391,6 +398,11 @@ class SingleBattle:
         ]
 
     def emit(self, event_type, **values):
+        if not self.record_timeline:
+            if event_type == "equipment_triggered" and not self.counters & EFFECTS:
+                return
+            if event_type in ("skill_damage", "equipment_damage", "dot_damage", "contract_damage") and not self.counters & CHAR_DAMAGE:
+                return
         self.state.events.append({"time": self.state.time, "type": event_type, **values})
 
     def snapshot(self):
@@ -481,6 +493,9 @@ class SingleBattle:
             )
             for index in targets:
                 target = self.state.characters[index - 1]
+                if self.coverage:
+                    expires = add_time(self.state.time, effect["duration"]) if effect.get("duration") else None
+                    self.coverage_regen[index, name] = (c.index, item["id"] if item else "", slot, expires)
                 target.regeneration_buffs = [
                     b for b in target.regeneration_buffs if b["name"] != name
                 ]
@@ -765,6 +780,8 @@ class SingleBattle:
             probability = hit_details["probability"]
             roll = self.rng.random()
             hit = roll < probability
+            if self.counters & ATTACKS:
+                self.attack_counts[index - 1][0 if hit else 1] += 1
             if hit:
                 details = calculate_damage(stats, skill, self.state.target, rng=self.rng)
                 self.deal_damage(details["final_damage"])
@@ -1002,6 +1019,29 @@ class SingleBattle:
             except StopIteration as result:
                 return result.value
 
+    def record_coverage(self, until):
+        now = self.state.time
+        elapsed = until - now
+        for row, durations in zip(self.coverage, self.coverage_seconds):
+            target = self.state.characters[row["target"]]
+            if not target.alive:
+                continue
+            if row["regeneration"]:
+                source, item, slot, expires = self.coverage_regen.get((target.index, row["name"]), (None,) * 4)
+                covered = 0.0
+                if (source, item, slot) == (row["source"] + 1, row["item_id"], row["slot"]) and expires is not None:
+                    covered = max(0.0, min(until, expires) - now)
+                durations[1] += covered
+                durations[0] += elapsed - covered
+            else:
+                layers = max((
+                    buff.stacks for buff in target.buffs
+                    if buff.name == row["name"] and buff.source_character == row["source"] + 1
+                    and buff.source_equipment_id == row["item_id"] and buff.source_slot == row["slot"]
+                    and buff.expires_at is not None
+                ), default=0)
+                durations[min(layers, row["max_stacks"])] += elapsed
+
     def iter_run(self, cancel_event=None):
         self.emit("battle_started")
         mark_deaths(self.state)
@@ -1017,6 +1057,8 @@ class SingleBattle:
                 from .cancellation import check_cancelled
 
                 check_cancelled(cancel_event)
+            if self.coverage:
+                self.record_coverage(step / 10)
             self.state.time = step / 10
             offset = len(self.state.events)
             refresh_rings(self.state)
@@ -1064,7 +1106,7 @@ class SingleBattle:
             if self.boss_attacks:
                 self.boss_periodic()
             if self.party_wipe_at is not None and self.state.time >= self.party_wipe_at:
-                if self.kill_strategy == "all" and self.survival_at_all_kill is None:
+                if self.counters & SURVIVAL and self.kill_strategy == "all" and self.survival_at_all_kill is None:
                     self.survival_at_all_kill = [
                         c.enabled and c.alive for c in self.state.characters
                     ]
@@ -1298,6 +1340,8 @@ class SingleBattle:
             "timeline": self.frames,
             "final_state": self.snapshot() if self.record_timeline else None,
             "character_damage": self.character_damage,
+            "attack_counts": self.attack_counts,
+            **({"buff_coverage": self.coverage_seconds} if self.coverage else {}),
             "effect_counts": [
                 [
                     {

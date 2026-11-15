@@ -44,9 +44,20 @@ def validate_config(config):
         raise SkillError("战斗及目标配置无效")
     if number(battle.get("duration"), "战斗时长", 3600) < 0.1:
         raise SkillError("战斗时长至少0.1秒")
-    count = number(battle.get("simulations"), "模拟次数", 1000000)
+    count = number(battle.get("simulations"), "每组场次", 1000000)
     if count < 1 or int(count) != count:
-        raise SkillError("模拟次数必须为正整数")
+        raise SkillError("每组场次必须为正整数")
+    if "statistics" in battle:
+        from engine.runtime.batch_stats import options
+        from engine.runtime.initialization import BattleConfigurationError
+
+        try:
+            options(config)
+        except BattleConfigurationError as error:
+            raise SkillError(str(error)) from error
+    group_count = battle.get("groupCount", 1)
+    if type(group_count) is not int or not 1 <= group_count <= 10_000:
+        raise SkillError("模拟组数应为1到10000的整数")
     for value in target.values():
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             number(value, "目标属性")

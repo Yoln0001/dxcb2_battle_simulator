@@ -95,6 +95,7 @@
     for (const update of subscribers) update();
     return v;
   }
+  window.ConfigurationFilters?.register("stones", { search, filter }, drawList);
   function drawList() {
     if (!sidebar.children.length) {
       const add = el("button", "＋ 新增魔石");
@@ -121,6 +122,7 @@
         drawForm();
       };
       list.append(b);
+      window.LocalItemIcons?.show(b, "magicstone", item);
     }
     if (!matching.length) list.append(el("p", "没有匹配的魔石"));
   }
@@ -230,6 +232,7 @@
     attach(host, s, onChange) {
       const picker = el("select");
       picker.setAttribute("aria-label", "从魔石库选择");
+      host.className += " stone-picker-row";
       host.append(picker);
       function render(sync = false) {
         if (sync && loaded && s.selectedStone) {
@@ -257,11 +260,13 @@
           picker.append(o);
         }
         picker.value = s.selectedStone?.id || "";
+        window.LocalItemIcons?.show(host, "magicstone", s.selectedStone);
       }
       picker.onchange = () => {
         const item = items.find((i) => i.id === picker.value);
         s.selectedStone = item ? structuredClone(item) : null;
         s.stone = item ? structuredClone(item.attributes) : {};
+        window.LocalItemIcons?.show(host, "magicstone", item);
         onChange();
       };
       subscribers.add(() => render(true));

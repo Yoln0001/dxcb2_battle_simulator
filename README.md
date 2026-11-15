@@ -85,3 +85,21 @@ dxcb2_battle_simulator/
 - 战斗：`docs/战斗初始化说明.md`、`docs/单次模拟说明.md`、`docs/批量模拟说明.md`、`docs/tas.md`
 
 修改 `engine/equipment.py` 中的装备参数后应重新启动程序，让Numba重新读取。
+
+### 可选本地图包
+
+默认启动时，装备、域之环、契约、魔石和战利品以文字显示。需要在本机显示图片时，
+使用有权使用的 PNG 和对应表生成图包。图包必须放在仓库外。项目的 temp/ 已由 Git 忽略，可临时放置原始压缩包。
+以下是 PowerShell 示例：
+
+```powershell
+python tools/build_local_icons.py "D:\图包源\equipment-originals.zip" "D:\图包源\loot-originals.zip" "D:\模拟器本地图包"
+$env:DXCB2_LOCAL_ICONS = "D:\模拟器本地图包"
+python server.py
+```
+
+生成工具要求输出目录尚不存在。图包目录有一个 `catalog.json`，按 `trophy`、
+`equipment`、`ring`、`contract`、`magicstone` 分组，组内将条目名称或稳定编号映射到
+同目录下的 PNG 文件。无法唯一对应的图标可在本地图包的目录表中手工补齐。
+取消环境变量并重启即可切回纯文字模式。
+在 PyCharm 运行时，可在运行配置的环境变量中设置 `DXCB2_LOCAL_ICONS`。

@@ -82,12 +82,10 @@
   const search = el("input");
   search.placeholder = "搜索战利品名称";
   search.setAttribute("aria-label", "搜索战利品名称");
-  const filter = el("select");
-  filter.setAttribute("aria-label", "按属性筛选战利品");
-  filter.value = "";
+  const filter = attributePicker("按属性筛选战利品", "全部属性");
   const results = el("div");
   results.className = "trophy-list-results";
-  let filterReady = false;
+  let pickersReady = false;
   let composing = false;
   search.addEventListener("compositionstart", () => {
     composing = true;
@@ -100,9 +98,7 @@
     if (!composing) updateVisibleItems();
   };
   filter.onchange = updateVisibleItems;
-  const sort = el("select");
-  sort.setAttribute("aria-label", "按战利品属性排序");
-  sort.value = "";
+  const sort = attributePicker("按战利品属性排序", "默认顺序", true);
   const direction = el("select");
   direction.setAttribute("aria-label", "战利品排序方向");
   for (const [value, label] of [
@@ -114,21 +110,104 @@
     direction.append(o);
   }
   direction.value = "desc";
-  function orderItems(rows) {
-    const result = [...rows];
-    if (sort.value) {
-      const key = sort.value;
-      result.sort((a, b) => {
-        const av = a.attributes[key],
-          bv = b.attributes[key];
+  function keys(value) {
+    return String(value || "").split(",").filter(Boolean);
+  }
+
+  function attributePicker(label, placeholder, ordered = false) {
+    const control = el("details");
+    control.className = "trophy-attribute-picker";
+    control.setAttribute("aria-label", label);
+    const summary = el("summary", placeholder);
+    const panel = el("div");
+    panel.className = "trophy-attribute-options";
+    const clear = el("button", "清空");
+    clear.type = "button";
+    panel.append(el("p", ordered ? "按勾选顺序排序，同值时比较下一项。" : "显示同时拥有所选属性的战利品。"), clear);
+    control.append(summary, panel);
+    const choices = new Map();
+    let selected = [];
+
+    function redraw() {
+      selected = selected.filter((key) => choices.has(key));
+      for (const [key, { input, title, caption }] of choices) {
+        const position = selected.indexOf(key);
+        input.checked = position >= 0;
+        caption.textContent = ordered && input.checked ? (position + 1) + ". " + title : title;
+      }
+      const names = selected.map((key, index) => (ordered ? (index + 1) + ". " : "") + choices.get(key).title);
+      summary.textContent = names.join("、") || placeholder;
+      summary.title = summary.textContent;
+      clear.disabled = !selected.length;
+    }
+
+    Object.defineProperty(control, "value", {
+      get: () => selected.join(","),
+      set: (value) => {
+        selected = [...new Set(keys(value))];
+        if (choices.size) redraw();
+      },
+    });
+    const notify = () => {
+      control.onchange?.();
+      control.dispatchEvent(new Event("input"));
+    };
+    clear.onclick = () => {
+      control.value = "";
+      notify();
+    };
+    control.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && control.open) {
+        event.preventDefault();
+        event.stopPropagation();
+        control.open = false;
+        summary.focus();
+      }
+    });
+    control.setChoices = (rows) => {
+      for (const [key, label] of rows) {
+        const title = label.replace(/ %$/, "");
+        const row = el("label");
+        const input = el("input");
+        input.type = "checkbox";
+        const caption = el("span", title);
+        choices.set(key, { input, title, caption });
+        row.append(input, caption);
+        panel.append(row);
+        input.onchange = (event) => {
+          event?.stopPropagation();
+          if (input.checked) selected.push(key);
+          else selected = selected.filter((value) => value !== key);
+          redraw();
+          notify();
+        };
+      }
+      redraw();
+    };
+    return control;
+  }
+
+  function filterAndSort(rows, { query, filter, sort, direction }) {
+    const name = query.trim().toLocaleLowerCase();
+    const filters = keys(filter);
+    const priority = keys(sort);
+    const result = rows.filter((item) =>
+      item.name.toLocaleLowerCase().includes(name) &&
+      filters.every((key) => key === "firstStrike"
+        ? item.firstStrike === true
+        : Object.hasOwn(item.attributes, key)),
+    );
+    const number = (item) => item.relicId ?? Number.MAX_SAFE_INTEGER;
+    const sign = direction === "asc" ? 1 : -1;
+    result.sort((a, b) => {
+      for (const key of priority) {
+        const av = a.attributes[key], bv = b.attributes[key];
         if (av === undefined && bv !== undefined) return 1;
         if (bv === undefined && av !== undefined) return -1;
-        return ((av ?? 0) - (bv ?? 0)) * (direction.value === "asc" ? 1 : -1);
-      });
-    } else {
-      const number = (item) => item.relicId ?? Number.MAX_SAFE_INTEGER;
-      result.sort((a, b) => number(a) - number(b));
-    }
+        if (av !== bv) return (av - bv) * sign;
+      }
+      return number(a) - number(b);
+    });
     return result;
   }
   function updateVisibleItems() {
@@ -138,38 +217,19 @@
   sort.onchange = updateVisibleItems;
   direction.onchange = updateVisibleItems;
   function visibleItems() {
-    return orderItems(items.filter(
-      (item) =>
-        item.name.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()) &&
-        (!filter.value ||
-          (filter.value === "firstStrike"
-            ? item.firstStrike === true
-            : Object.hasOwn(item.attributes, filter.value))),
-    ));
+    return filterAndSort(items, {
+      query: search.value,
+      filter: filter.value,
+      sort: sort.value,
+      direction: direction.value,
+    });
   }
-  let sortReady = false;
   function drawList() {
-    if (!sortReady) {
-      const original = el("option", "默认顺序");
-      original.value = "";
-      sort.append(original);
-      for (const [k, l] of labels()) {
-        const o = el("option", l.replace(/ %$/, ""));
-        o.value = k;
-        sort.append(o);
-      }
-      sortReady = true;
-    }
-    if (!filterReady) {
-      const all = el("option", "全部属性");
-      all.value = "";
-      filter.append(all);
-      for (const [k, l] of [...labels(), ["firstStrike", "先发制人"]]) {
-        const o = el("option", l.replace(/ %$/, ""));
-        o.value = k;
-        filter.append(o);
-      }
-      filterReady = true;
+    if (!pickersReady) {
+      sort.setChoices(labels());
+      filter.setChoices([...labels(), ["firstStrike", "先发制人"]]);
+      pickersReady = true;
+      window.ConfigurationFilters?.ready("trophies");
     }
     if (!list.children.length) {
       const add = el("button", "＋ 新增战利品");
@@ -179,7 +239,7 @@
         draft = { name: "", attributes: {} };
         drawForm();
       };
-      const filterField = el("label");
+      const filterField = el("div");
       filterField.className = "trophy-filter-field";
       filterField.append(el("span", "筛选"), filter);
       list.append(add, search, filterField, sort, direction, results);
@@ -195,10 +255,11 @@
         drawForm();
       };
       results.append(b);
+      window.LocalItemIcons?.show(b, "trophy", item);
     }
     if (!matching.length) results.append(el("p", "没有匹配的战利品"));
   }
-  function drawForm() {
+  function drawForm(focusAttribute = "") {
     form.replaceChildren();
     form.append(el("h3", selected ? "编辑战利品" : "新增战利品"));
     const name = el("input");
@@ -222,20 +283,26 @@
     form.append(special);
     const picker = el("select");
     picker.setAttribute("aria-label", "战利品属性");
-    for (const [k, l] of labels()) {
+    const available = labels().filter(([key]) => !Object.hasOwn(draft.attributes, key));
+    const placeholder = el("option", available.length ? "请选择要添加的属性" : "已添加所有可选属性");
+    placeholder.value = "";
+    picker.append(placeholder);
+    picker.disabled = !available.length;
+    for (const [k, l] of available) {
       const o = el("option", l.replace(/ %$/, ""));
       o.value = k;
       picker.append(o);
     }
-    const add = el("button", "＋ 添加属性");
-    add.type = "button";
-    add.onclick = () => {
-      draft.attributes[picker.value] ??= 0;
-      drawForm();
+    let newAttribute;
+    picker.onchange = () => {
+      const key = picker.value;
+      if (!available.some(([option]) => option === key)) return;
+      draft.attributes[key] = 0;
+      drawForm(key);
     };
     const tools = el("div");
     tools.className = "trophy-property-tools";
-    tools.append(picker, add);
+    tools.append(picker);
     form.append(tools);
     const grid = el("div");
     grid.className = "special-source-grid";
@@ -255,6 +322,7 @@
       input.value = v;
       input.setAttribute("aria-label", l);
       input.oninput = () => (draft.attributes[k] = Number(input.value));
+      if (k === focusAttribute) newAttribute = input;
       field.append(caption, input);
       if (SpecialConfiguration.five.includes(k) || l.includes("%")) {
         const unit = el("span", "%");
@@ -311,6 +379,7 @@
       actions.append(del);
     }
     form.append(actions);
+    newAttribute?.focus();
     form.onsubmit = async (e) => {
       e.preventDefault();
       save.disabled = true;
@@ -341,7 +410,6 @@
     options.setAttribute("role", "group");
     options.setAttribute("aria-label", "从战利品库选择");
     picker.append(summary, options);
-    let candidate = "";
     picker.addEventListener("toggle", () => {
       if (picker.open) drawOptions(visibleItems());
       else options.replaceChildren();
@@ -356,10 +424,8 @@
     picker.addEventListener("focusout", (event) => {
       if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
     });
-    const add = el("button", "＋ 选入战利品");
-    add.type = "button";
     const chosen = el("div");
-    host.append(picker, add, chosen);
+    host.append(picker, chosen);
     function refresh(sync = false) {
       if (sync && loaded) {
         const latest = s.selectedTrophies
@@ -376,17 +442,12 @@
         draw();
       }
       const matching = visibleItems();
-      const current = matching.find((item) => item.id === candidate);
-      if (!current) candidate = "";
-      drawSummary(current, matching.length);
+      summary.textContent = !loaded
+        ? "正在读取战利品库"
+        : matching.length
+          ? "请选择库中战利品"
+          : "没有匹配的战利品";
       if (picker.open) drawOptions(matching);
-    }
-    function drawSummary(item, count) {
-      const caption = el(
-        "span",
-        item?.name || (!loaded ? "正在读取战利品库" : count ? "请选择库中战利品" : "没有匹配的战利品"),
-      );
-      summary.replaceChildren(caption);
     }
     function drawOptions(matching) {
       options.replaceChildren();
@@ -397,14 +458,19 @@
       for (const item of matching) {
         const option = el("button", item.name);
         option.type = "button";
-        option.setAttribute("aria-pressed", String(item.id === candidate));
         option.onclick = () => {
-          candidate = item.id;
-          drawSummary(item, matching.length);
-          summary.focus();
+          if (s.selectedTrophies.length >= 100) {
+            window.showToast("最多选择100件战利品");
+            return;
+          }
           picker.open = false;
+          summary.focus();
+          s.selectedTrophies.push(structuredClone(item));
+          draw();
+          onChange();
         };
         options.append(option);
+        window.LocalItemIcons?.show(option, "trophy", item);
       }
     }
     function draw() {
@@ -432,22 +498,9 @@
         };
         row.append(del);
         chosen.append(row);
+        window.LocalItemIcons?.show(row, "trophy", item);
       });
     }
-    add.onclick = () => {
-      const item = visibleItems().find((i) => i.id === candidate);
-      if (!item) {
-        window.showToast("请选择战利品");
-        return;
-      }
-      if (s.selectedTrophies.length >= 100) {
-        window.showToast("最多选择100件战利品");
-        return;
-      }
-      s.selectedTrophies.push(structuredClone(item));
-      draw();
-      onChange();
-    };
     subscribers.add(refresh);
     refresh();
     draw();
@@ -463,7 +516,17 @@
       drawForm();
     });
   }
-  window.TrophyLibrary = { attach };
+  window.ConfigurationFilters?.register(
+    "trophies", { search, filter, sort, direction }, updateVisibleItems,
+    { deferred: true, defaults: { filter: "", sort: "", direction: "desc" } },
+  );
+  window.TrophyLibrary = {
+    attach,
+    readItems: async () => (await request()).trophies,
+    attributeLabels: labels,
+    filterAndSort,
+    attributePicker,
+  };
   document.querySelector("#open-trophy-library").onclick = async () => {
     try {
       await request();
