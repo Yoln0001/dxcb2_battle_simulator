@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "people": [
+    {
+      "id": "people_efba044a-2a2f-4684-9882-262bc268594a",
+      "name": "1215-830",
+      "job": "岩浆法师",
+      "attributes": {
+        "strength": 130,
+        "magic": 1215,
+        "technique": 830,
+        "speed": 530,
+        "constitution": 560,
+        "armor": 24,
+        "resistance": 76
+      }
+    },
+    {
+      "id": "people_a2372200-d73c-441a-a8a1-e379d077e4d6",
+      "name": "1015",
+      "job": "毁灭者",
+      "attributes": {
+        "strength": 1015,
+        "magic": 100,
+        "technique": 600,
+        "speed": 750,
+        "constitution": 800,
+        "armor": 46,
+        "resistance": 27
+      }
+    },
+    {
+      "id": "people_5bf84392-99a9-461f-bc76-963365218677",
+      "name": "1015-850",
+      "job": "剑豪",
+      "attributes": {
+        "strength": 1015,
+        "magic": 160,
+        "technique": 630,
+        "speed": 620,
+        "constitution": 850,
+        "armor": 62,
+        "resistance": 36
+      }
+    },
+    {
+      "id": "people_2baf71ce-00cc-49ce-99dc-d537bfacf25a",
+      "name": "1080魂贤",
+      "job": "灵魂贤者",
+      "attributes": {
+        "strength": 120,
+        "magic": 1080,
+        "technique": 900,
+        "speed": 500,
+        "constitution": 565,
+        "armor": 20,
+        "resistance": 100
+      }
+    },
+    {
+      "id": "people_e43842ff-d9ef-4e29-8a87-add357003834",
+      "name": "1105冰法",
+      "job": "寒霜法师",
+      "attributes": {
+        "strength": 120,
+        "magic": 1105,
+        "technique": 850,
+        "speed": 500,
+        "constitution": 640,
+        "armor": 26,
+        "resistance": 74
+      }
+    },
+    {
+      "id": "people_903edf05-da61-453f-a809-e6dc4b2f5217",
+      "name": "1100血法",
+      "job": "血法师",
+      "attributes": {
+        "strength": 120,
+        "magic": 1100,
+        "technique": 685,
+        "speed": 500,
+        "constitution": 720,
+        "armor": 25,
+        "resistance": 75
+      }
+    },
+    {
+      "id": "people_23e1aeba-c875-4063-9cca-20c7782fab4b",
+      "name": "1105魂贤",
+      "job": "灵魂贤者",
+      "attributes": {
+        "strength": 120,
+        "magic": 1105,
+        "technique": 900,
+        "speed": 500,
+        "constitution": 565,
+        "armor": 20,
+        "resistance": 100
+      }
+    },
+    {
+      "id": "people_73ce7001-f830-4a48-ab22-5a76f9ebd721",
+      "name": "1090-600夜魇",
+      "job": "夜魇",
+      "attributes": {
+        "strength": 500,
+        "magic": 100,
+        "technique": 970,
+        "speed": 1090,
+        "constitution": 530,
+        "armor": 43,
+        "resistance": 33
+      }
+    },
+    {
+      "id": "people_97547e65-11b0-4826-b13e-25d860df932f",
+      "name": "1115-600",
+      "job": "夜魇",
+      "attributes": {
+        "strength": 500,
+        "magic": 100,
+        "technique": 970,
+        "speed": 1115,
+        "constitution": 530,
+        "armor": 43,
+        "resistance": 33
+      }
+    },
+    {
+      "id": "people_e1eeac60-d7cc-444d-a541-76449d5121ef",
+      "name": "1130冰法",
+      "job": "寒霜法师",
+      "attributes": {
+        "strength": 120,
+        "magic": 1130,
+        "technique": 850,
+        "speed": 500,
+        "constitution": 640,
+        "armor": 26,
+        "resistance": 74
+      }
+    },
+    {
+      "id": "people_8a8f824f-0841-4ecb-942a-1e06364ee680",
+      "name": "1125血法",
+      "job": "血法师",
+      "attributes": {
+        "strength": 120,
+        "magic": 1125,
+        "technique": 685,
+        "speed": 500,
+        "constitution": 720,
+        "armor": 25,
+        "resistance": 75
+      }
+    },
+    {
+      "id": "72a19440-7716-41da-982e-b513c10bec7f",
+      "name": "1235狂战",
+      "job": "狂战神",
+      "attributes": {
+        "strength": 1235,
+        "magic": 100,
+        "technique": 540,
+        "speed": 700,
+        "constitution": 770,
+        "armor": 46,
+        "resistance": 27
+      }
+    }
+  ]
+}

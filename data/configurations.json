@@ -8009,7 +8009,7 @@
     },
     {
       "id": "config_31b7a89e638d418280798af0fc3080ad",
-      "name": "圣者的幻影-保底",
+      "name": "圣者的幻影-保底-wiki",
       "configuration": {
         "schemaVersion": 1,
         "configurationType": "special",
@@ -8023,6 +8023,69 @@
           "rings": "89ccc6b2-a92f-49f0-9096-7a896540c2c0",
           "holies": "",
           "imprints": "461c1770-d534-4802-bfa7-c19636187297"
+        },
+        "libraryFilters": {
+          "stones": {
+            "search": "",
+            "filter": ""
+          },
+          "people": {
+            "search": "",
+            "filter": ""
+          },
+          "trophies": {
+            "search": "",
+            "filter": "",
+            "sort": "",
+            "direction": "desc"
+          },
+          "trophyRatings": {
+            "search": "",
+            "filter": "",
+            "sort": "",
+            "direction": "desc"
+          },
+          "imprints": {
+            "search": "",
+            "filter": ""
+          },
+          "rings": {
+            "search": "",
+            "filter": ""
+          },
+          "contracts": {
+            "search": "",
+            "filter": ""
+          },
+          "bosses": {
+            "search": ""
+          },
+          "configurations": {
+            "search": ""
+          },
+          "skills": {
+            "search": "",
+            "profession": "",
+            "job": ""
+          },
+          "equipment": {
+            "search": "",
+            "category": "all"
+          },
+          "wikiEquipment": {
+            "search": "",
+            "category": "all",
+            "status": "all",
+            "job": ""
+          },
+          "skillGroups": {
+            "profession": "",
+            "job": ""
+          },
+          "unclassifiedEquipment": {
+            "search": "",
+            "category": ""
+          }
         },
         "target": {
           "race": "人形",
@@ -8568,7 +8631,19 @@
         },
         "battle": {
           "duration": 180,
-          "simulations": 10000
+          "simulations": 1,
+          "groupCount": 10000,
+          "statistics": {
+            "damage": true,
+            "percentiles": true,
+            "survival": true,
+            "characterDamage": true,
+            "effects": true,
+            "attacks": true,
+            "killTimes": true,
+            "timeComparison": true,
+            "buffCoverage": false
+          }
         },
         "characters": [
           {
@@ -8581,18 +8656,18 @@
             "stats": {
               "weaponPower": 1731.0,
               "strength": 204.0,
-              "magic": 12495.022,
-              "technique": 5127.575,
-              "speed": 1234.5,
-              "constitution": 4543.32,
+              "magic": 11963.908,
+              "technique": 5244.025,
+              "speed": 1064.5,
+              "constitution": 4849.32,
               "criticalRate": 52,
               "hitRate": 44.5,
               "ignoreArmor": 300,
               "ignoreResistance": 2600,
               "abnormalBonus": 70,
-              "physicalDamage": 23.6,
+              "physicalDamage": 0,
               "finalPhysicalDamage": 0,
-              "magicDamage": 23.6,
+              "magicDamage": 0,
               "finalMagicDamage": 8,
               "dotDamage": 0,
               "finalDotDamage": 2,
@@ -8620,8 +8695,8 @@
               "stone": ""
             },
             "selectedRing": {
-              "id": "ring_2cbc141f-21d9-49b7-ab39-8f6a95b1e494",
-              "name": "23.6魔火",
+              "id": "ring_5d038fd4-ff48-4eca-844b-1a47b92f7d8f",
+              "name": "21.2魔火",
               "kind": "fire",
               "level": 50,
               "mainAttribute": "magic",
@@ -8630,24 +8705,27 @@
               "secondaryValue": 500,
               "restriction": "fragile",
               "gain": "physicalMagicDamage",
-              "gainValue": 23.6
+              "gainValue": 21.2
             },
             "selectedContract": {
-              "id": "contract_c4c67ca6-98f8-400e-aff3-b534ecc79248",
-              "name": "39魔力盲目饮命",
+              "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+              "name": "27魔盲目饮命",
               "category": "magic",
               "archetype": "饮命者（魔力）",
-              "baseBonus": 39,
-              "multiplier": 5.44,
+              "baseBonus": 27,
+              "multiplier": 4.76,
               "negativeEffect": "群体盲目"
             },
             "contract": "不激活",
             "negativeEffect": "群体盲目",
-            "skillMultiplier": 5.44,
+            "skillMultiplier": 4.76,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
             "specialSources": {
               "day10": {
                 "strength": 120,
-                "magic": 1100,
+                "magic": 1075,
                 "technique": 685,
                 "speed": 500,
                 "constitution": 720,
@@ -8656,10 +8734,10 @@
               },
               "stone": {
                 "strength": 0,
-                "magic": 90,
-                "technique": 35,
-                "speed": 20,
-                "constitution": 25,
+                "magic": 85,
+                "technique": 45,
+                "speed": 0,
+                "constitution": 50,
                 "hitRate": 15
               },
               "contract": {},
@@ -8688,8 +8766,8 @@
                 "accessory2": {}
               },
               "selectedRing": {
-                "id": "ring_2cbc141f-21d9-49b7-ab39-8f6a95b1e494",
-                "name": "23.6魔火",
+                "id": "ring_5d038fd4-ff48-4eca-844b-1a47b92f7d8f",
+                "name": "21.2魔火",
                 "kind": "fire",
                 "level": 50,
                 "mainAttribute": "magic",
@@ -8698,21 +8776,18 @@
                 "secondaryValue": 500,
                 "restriction": "fragile",
                 "gain": "physicalMagicDamage",
-                "gainValue": 23.6
+                "gainValue": 21.2
               },
               "selectedContract": {
-                "id": "contract_c4c67ca6-98f8-400e-aff3-b534ecc79248",
-                "name": "39魔力盲目饮命",
+                "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+                "name": "27魔盲目饮命",
                 "category": "magic",
                 "archetype": "饮命者（魔力）",
-                "baseBonus": 39,
-                "multiplier": 5.44,
+                "baseBonus": 27,
+                "multiplier": 4.76,
                 "negativeEffect": "群体盲目"
               },
-              "ringPanelBonuses": {
-                "physicalDamage": 23.6,
-                "magicDamage": 23.6
-              },
+              "ringPanelBonuses": {},
               "selectedTrophies": [
                 {
                   "id": "da0b141d-0e9c-4147-942e-2fe31dab4be8",
@@ -8782,12 +8857,12 @@
               "imprintCustom": true,
               "gearPercentEnabled": false,
               "selectedPerson": {
-                "id": "88b8c5e5-cd81-4c2a-9c78-e56bb5cf03f6",
-                "name": "1100血法",
+                "id": "1ada5353-623b-4b4b-8284-aa23e20572b9",
+                "name": "1075血法",
                 "job": "血法师",
                 "attributes": {
                   "strength": 120,
-                  "magic": 1100,
+                  "magic": 1075,
                   "technique": 685,
                   "speed": 500,
                   "constitution": 720,
@@ -8796,17 +8871,24 @@
                 }
               },
               "selectedStone": {
-                "id": "a66eb068-75ef-49b3-8613-92d87833f04c",
-                "name": "90-25-35魔",
-                "kind": "古精灵之石",
+                "id": "0b745956-504a-42df-ba6b-dba354e7b4e8",
+                "name": "新月石",
+                "kind": "唯一魔石",
                 "attributes": {
                   "strength": 0,
-                  "magic": 90,
-                  "technique": 35,
-                  "speed": 20,
-                  "constitution": 25,
+                  "magic": 85,
+                  "technique": 45,
+                  "speed": 0,
+                  "constitution": 50,
                   "hitRate": 15
                 }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.27,
+                "technique": 1.0,
+                "speed": 1.0,
+                "constitution": 1.0
               }
             }
           },
@@ -8820,18 +8902,18 @@
             "stats": {
               "weaponPower": 1792.5,
               "strength": 204.0,
-              "magic": 11372.9742,
-              "technique": 6571.55,
-              "speed": 1488.0,
-              "constitution": 3798.44,
+              "magic": 10813.6408,
+              "technique": 6288.3,
+              "speed": 1318.0,
+              "constitution": 4520.44,
               "criticalRate": 60,
               "hitRate": 54.3,
               "ignoreArmor": 0,
               "ignoreResistance": 2450,
               "abnormalBonus": 45,
-              "physicalDamage": 23.6,
+              "physicalDamage": 0,
               "finalPhysicalDamage": 0,
-              "magicDamage": 23.6,
+              "magicDamage": 0,
               "finalMagicDamage": 8,
               "dotDamage": 0,
               "finalDotDamage": 2,
@@ -8859,34 +8941,37 @@
               "stone": ""
             },
             "selectedRing": {
-              "id": "ring_2cbc141f-21d9-49b7-ab39-8f6a95b1e494",
-              "name": "23.6魔火",
+              "id": "ring_6d4fdee8-177b-4744-a21f-ad930cd381aa",
+              "name": "魔法之环",
               "kind": "fire",
-              "level": 50,
+              "level": 1,
               "mainAttribute": "magic",
-              "secondaryAttribute": "technique",
-              "mainValue": 750,
-              "secondaryValue": 500,
+              "secondaryAttribute": "constitution",
+              "mainValue": 800,
+              "secondaryValue": 450,
               "restriction": "fragile",
               "gain": "physicalMagicDamage",
-              "gainValue": 23.6
+              "gainValue": 20
             },
             "selectedContract": {
-              "id": "contract_c4c67ca6-98f8-400e-aff3-b534ecc79248",
-              "name": "39魔力盲目饮命",
+              "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+              "name": "27魔盲目饮命",
               "category": "magic",
               "archetype": "饮命者（魔力）",
-              "baseBonus": 39,
-              "multiplier": 5.44,
+              "baseBonus": 27,
+              "multiplier": 4.76,
               "negativeEffect": "群体盲目"
             },
-            "contract": "饮命者-魔",
+            "contract": "不激活",
             "negativeEffect": "群体盲目",
-            "skillMultiplier": 5.44,
+            "skillMultiplier": 4.76,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
             "specialSources": {
               "day10": {
                 "strength": 120,
-                "magic": 1105,
+                "magic": 1080,
                 "technique": 850,
                 "speed": 500,
                 "constitution": 640,
@@ -8895,10 +8980,10 @@
               },
               "stone": {
                 "strength": 0,
-                "magic": 90,
-                "technique": 35,
-                "speed": 20,
-                "constitution": 25,
+                "magic": 80,
+                "technique": 50,
+                "speed": 0,
+                "constitution": 50,
                 "hitRate": 15
               },
               "contract": {},
@@ -8927,31 +9012,28 @@
                 "accessory2": {}
               },
               "selectedRing": {
-                "id": "ring_2cbc141f-21d9-49b7-ab39-8f6a95b1e494",
-                "name": "23.6魔火",
+                "id": "ring_6d4fdee8-177b-4744-a21f-ad930cd381aa",
+                "name": "魔法之环",
                 "kind": "fire",
-                "level": 50,
+                "level": 1,
                 "mainAttribute": "magic",
-                "secondaryAttribute": "technique",
-                "mainValue": 750,
-                "secondaryValue": 500,
+                "secondaryAttribute": "constitution",
+                "mainValue": 800,
+                "secondaryValue": 450,
                 "restriction": "fragile",
                 "gain": "physicalMagicDamage",
-                "gainValue": 23.6
+                "gainValue": 20
               },
               "selectedContract": {
-                "id": "contract_c4c67ca6-98f8-400e-aff3-b534ecc79248",
-                "name": "39魔力盲目饮命",
+                "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+                "name": "27魔盲目饮命",
                 "category": "magic",
                 "archetype": "饮命者（魔力）",
-                "baseBonus": 39,
-                "multiplier": 5.44,
+                "baseBonus": 27,
+                "multiplier": 4.76,
                 "negativeEffect": "群体盲目"
               },
-              "ringPanelBonuses": {
-                "physicalDamage": 23.6,
-                "magicDamage": 23.6
-              },
+              "ringPanelBonuses": {},
               "selectedTrophies": [
                 {
                   "id": "2a7054be-32ea-4417-a52b-611c494c18f0",
@@ -9022,12 +9104,12 @@
               "imprintCustom": true,
               "gearPercentEnabled": false,
               "selectedPerson": {
-                "id": "89f835cb-5375-4f91-b80d-b2cf0251fddd",
-                "name": "1105冰法",
+                "id": "79c595ef-f272-4a40-8c98-668bc434ecee",
+                "name": "1080冰法",
                 "job": "寒霜法师",
                 "attributes": {
                   "strength": 120,
-                  "magic": 1105,
+                  "magic": 1080,
                   "technique": 850,
                   "speed": 500,
                   "constitution": 640,
@@ -9036,17 +9118,24 @@
                 }
               },
               "selectedStone": {
-                "id": "a66eb068-75ef-49b3-8613-92d87833f04c",
-                "name": "90-25-35魔",
-                "kind": "古精灵之石",
+                "id": "331da020-eb07-44bc-9303-1833b30aac30",
+                "name": "耀晶石",
+                "kind": "唯一魔石",
                 "attributes": {
                   "strength": 0,
-                  "magic": 90,
-                  "technique": 35,
-                  "speed": 20,
-                  "constitution": 25,
+                  "magic": 80,
+                  "technique": 50,
+                  "speed": 0,
+                  "constitution": 50,
                   "hitRate": 15
                 }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.22,
+                "technique": 1.0,
+                "speed": 1.0,
+                "constitution": 1.0
               }
             }
           },
@@ -9054,24 +9143,24 @@
             "name": "角色 3",
             "enabled": true,
             "job": "灵魂贤者",
-            "skillGroup": "group_488a5952-179c-4c8d-a318-e6bc72f91aac",
+            "skillGroup": "group_41999948-f187-48be-8078-e3ff5e8be708",
             "firstStrike": false,
             "lifetime": 180,
             "stats": {
               "weaponPower": 714.5,
               "strength": 204.0,
-              "magic": 10836.0996,
-              "technique": 6687.7568,
+              "magic": 10387.7528,
+              "technique": 6872.2828,
               "speed": 850.0,
-              "constitution": 3609.59,
+              "constitution": 3513.54,
               "criticalRate": 35,
               "hitRate": 54.5,
               "ignoreArmor": 200,
               "ignoreResistance": 2250,
               "abnormalBonus": 75,
-              "physicalDamage": 23.6,
+              "physicalDamage": 0,
               "finalPhysicalDamage": 0,
-              "magicDamage": 25.4,
+              "magicDamage": 1.8,
               "finalMagicDamage": 5,
               "dotDamage": 0,
               "finalDotDamage": 2,
@@ -9099,34 +9188,37 @@
               "stone": ""
             },
             "selectedRing": {
-              "id": "ring_2cbc141f-21d9-49b7-ab39-8f6a95b1e494",
-              "name": "23.6魔火",
+              "id": "ring_a3adb0f5-44b2-46f6-ab39-5e6e7a2b4def",
+              "name": "魔焰之环",
               "kind": "fire",
-              "level": 50,
+              "level": 1,
               "mainAttribute": "magic",
               "secondaryAttribute": "technique",
-              "mainValue": 750,
-              "secondaryValue": 500,
+              "mainValue": 800,
+              "secondaryValue": 450,
               "restriction": "fragile",
               "gain": "physicalMagicDamage",
-              "gainValue": 23.6
+              "gainValue": 20
             },
             "selectedContract": {
-              "id": "contract_c4c67ca6-98f8-400e-aff3-b534ecc79248",
-              "name": "39魔力盲目饮命",
+              "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+              "name": "27魔盲目饮命",
               "category": "magic",
               "archetype": "饮命者（魔力）",
-              "baseBonus": 39,
-              "multiplier": 5.44,
+              "baseBonus": 27,
+              "multiplier": 4.76,
               "negativeEffect": "群体盲目"
             },
             "contract": "不激活",
             "negativeEffect": "群体盲目",
-            "skillMultiplier": 5.44,
+            "skillMultiplier": 4.76,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
             "specialSources": {
               "day10": {
                 "strength": 120,
-                "magic": 1105,
+                "magic": 1080,
                 "technique": 900,
                 "speed": 500,
                 "constitution": 565,
@@ -9135,10 +9227,10 @@
               },
               "stone": {
                 "strength": 0,
-                "magic": 85,
-                "technique": 45,
+                "magic": 80,
+                "technique": 60,
                 "speed": 0,
-                "constitution": 50,
+                "constitution": 40,
                 "hitRate": 15
               },
               "contract": {},
@@ -9167,31 +9259,28 @@
                 "accessory2": {}
               },
               "selectedRing": {
-                "id": "ring_2cbc141f-21d9-49b7-ab39-8f6a95b1e494",
-                "name": "23.6魔火",
+                "id": "ring_a3adb0f5-44b2-46f6-ab39-5e6e7a2b4def",
+                "name": "魔焰之环",
                 "kind": "fire",
-                "level": 50,
+                "level": 1,
                 "mainAttribute": "magic",
                 "secondaryAttribute": "technique",
-                "mainValue": 750,
-                "secondaryValue": 500,
+                "mainValue": 800,
+                "secondaryValue": 450,
                 "restriction": "fragile",
                 "gain": "physicalMagicDamage",
-                "gainValue": 23.6
+                "gainValue": 20
               },
               "selectedContract": {
-                "id": "contract_c4c67ca6-98f8-400e-aff3-b534ecc79248",
-                "name": "39魔力盲目饮命",
+                "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+                "name": "27魔盲目饮命",
                 "category": "magic",
                 "archetype": "饮命者（魔力）",
-                "baseBonus": 39,
-                "multiplier": 5.44,
+                "baseBonus": 27,
+                "multiplier": 4.76,
                 "negativeEffect": "群体盲目"
               },
-              "ringPanelBonuses": {
-                "physicalDamage": 23.6,
-                "magicDamage": 23.6
-              },
+              "ringPanelBonuses": {},
               "selectedTrophies": [
                 {
                   "id": "bdd0ed5d-328b-4e5c-9fa5-04f1dab7f4db",
@@ -9264,12 +9353,12 @@
               "imprintCustom": true,
               "gearPercentEnabled": false,
               "selectedPerson": {
-                "id": "8c8c57d3-cf49-4243-b201-d34ffe023f9b",
-                "name": "1105魂贤",
+                "id": "80ad9220-af4c-49a1-9af8-69ec65c1bce4",
+                "name": "1080魂贤",
                 "job": "灵魂贤者",
                 "attributes": {
                   "strength": 120,
-                  "magic": 1105,
+                  "magic": 1080,
                   "technique": 900,
                   "speed": 500,
                   "constitution": 565,
@@ -9278,17 +9367,24 @@
                 }
               },
               "selectedStone": {
-                "id": "0b745956-504a-42df-ba6b-dba354e7b4e8",
-                "name": "新月石",
+                "id": "bf03a529-cd76-4cc8-b43b-7be324a9a132",
+                "name": "龙巫妖之石",
                 "kind": "唯一魔石",
                 "attributes": {
                   "strength": 0,
-                  "magic": 85,
-                  "technique": 45,
+                  "magic": 80,
+                  "technique": 60,
                   "speed": 0,
-                  "constitution": 50,
+                  "constitution": 40,
                   "hitRate": 15
                 }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.24,
+                "technique": 1.028,
+                "speed": 1.0,
+                "constitution": 1.0
               }
             }
           },
@@ -9302,18 +9398,18 @@
             "stats": {
               "weaponPower": 558.5,
               "strength": 2286.5,
-              "magic": 187.0,
-              "technique": 5725.13,
-              "speed": 10552.1826,
-              "constitution": 3426.51,
+              "magic": 170.0,
+              "technique": 5840.03,
+              "speed": 10107.5414,
+              "constitution": 3561.66,
               "criticalRate": 15,
               "hitRate": 52,
               "ignoreArmor": 2000,
               "ignoreResistance": 350,
               "abnormalBonus": 0,
-              "physicalDamage": 29.1,
+              "physicalDamage": 5.5,
               "finalPhysicalDamage": 7,
-              "magicDamage": 23.6,
+              "magicDamage": 0,
               "finalMagicDamage": 0,
               "dotDamage": 0,
               "finalDotDamage": 6,
@@ -9341,46 +9437,49 @@
               "stone": ""
             },
             "selectedRing": {
-              "id": "ring_55d7cccb-fabd-4545-8c6c-9072924655a1",
-              "name": "23.6速火",
+              "id": "ring_132a162d-0b0e-421f-8d1c-3eba1e8c021b",
+              "name": "冥火之环",
               "kind": "fire",
-              "level": 50,
+              "level": 1,
               "mainAttribute": "speed",
               "secondaryAttribute": "technique",
-              "mainValue": 750,
-              "secondaryValue": 500,
+              "mainValue": 800,
+              "secondaryValue": 450,
               "restriction": "fragile",
               "gain": "physicalMagicDamage",
-              "gainValue": 23.6
+              "gainValue": 20
             },
             "selectedContract": {
-              "id": "contract_826b5bae-78f7-47d1-8e52-135a4958ed66",
-              "name": "39速",
+              "id": "contract_1f6d405b-5f07-4692-ad22-d3b54dc4379a",
+              "name": "27盲目饮命速",
               "category": "speed",
               "archetype": "饮命者（速度）",
-              "baseBonus": 39,
-              "multiplier": 0,
+              "baseBonus": 27,
+              "multiplier": 2.38,
               "negativeEffect": "群体盲目"
             },
             "contract": "不激活",
             "negativeEffect": "群体盲目",
-            "skillMultiplier": 0,
+            "skillMultiplier": 2.38,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
             "specialSources": {
               "day10": {
                 "strength": 500,
                 "magic": 100,
                 "technique": 970,
-                "speed": 1090,
+                "speed": 1065,
                 "constitution": 530,
                 "armor": 43,
                 "resistance": 33
               },
               "stone": {
                 "strength": 15,
-                "magic": 10,
-                "technique": 20,
-                "speed": 90,
-                "constitution": 35,
+                "magic": 0,
+                "technique": 30,
+                "speed": 85,
+                "constitution": 50,
                 "hitRate": 15
               },
               "contract": {},
@@ -9409,31 +9508,28 @@
                 "accessory2": {}
               },
               "selectedRing": {
-                "id": "ring_55d7cccb-fabd-4545-8c6c-9072924655a1",
-                "name": "23.6速火",
+                "id": "ring_132a162d-0b0e-421f-8d1c-3eba1e8c021b",
+                "name": "冥火之环",
                 "kind": "fire",
-                "level": 50,
+                "level": 1,
                 "mainAttribute": "speed",
                 "secondaryAttribute": "technique",
-                "mainValue": 750,
-                "secondaryValue": 500,
+                "mainValue": 800,
+                "secondaryValue": 450,
                 "restriction": "fragile",
                 "gain": "physicalMagicDamage",
-                "gainValue": 23.6
+                "gainValue": 20
               },
               "selectedContract": {
-                "id": "contract_826b5bae-78f7-47d1-8e52-135a4958ed66",
-                "name": "39速",
+                "id": "contract_1f6d405b-5f07-4692-ad22-d3b54dc4379a",
+                "name": "27盲目饮命速",
                 "category": "speed",
                 "archetype": "饮命者（速度）",
-                "baseBonus": 39,
-                "multiplier": 0,
+                "baseBonus": 27,
+                "multiplier": 2.38,
                 "negativeEffect": "群体盲目"
               },
-              "ringPanelBonuses": {
-                "physicalDamage": 23.6,
-                "magicDamage": 23.6
-              },
+              "ringPanelBonuses": {},
               "selectedTrophies": [
                 {
                   "id": "cf106d4c-69b3-49a1-86a4-26c9d97f503d",
@@ -9503,31 +9599,38 @@
               "imprintCustom": true,
               "gearPercentEnabled": false,
               "selectedPerson": {
-                "id": "6a952dd0-49da-49f7-a328-44d87099dc3d",
-                "name": "1090-600夜魇",
+                "id": "8e01da9f-7c4f-4cb4-96f5-e88a7f94cf4b",
+                "name": "1065-600",
                 "job": "夜魇",
                 "attributes": {
                   "strength": 500,
                   "magic": 100,
                   "technique": 970,
-                  "speed": 1090,
+                  "speed": 1065,
                   "constitution": 530,
                   "armor": 43,
                   "resistance": 33
                 }
               },
               "selectedStone": {
-                "id": "c88da09c-189b-46ec-be07-61a02945e0a5",
-                "name": "90-15-20-35",
-                "kind": "猎神者之石",
+                "id": "ab571f51-eb2a-4cc1-bd8c-53149d06656e",
+                "name": "虚构石",
+                "kind": "唯一魔石",
                 "attributes": {
                   "strength": 15,
-                  "magic": 10,
-                  "technique": 20,
-                  "speed": 90,
-                  "constitution": 35,
+                  "magic": 0,
+                  "technique": 30,
+                  "speed": 85,
+                  "constitution": 50,
                   "hitRate": 15
                 }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.0,
+                "technique": 1.0,
+                "speed": 1.22,
+                "constitution": 1.0
               }
             }
           }
@@ -12654,6 +12757,69 @@
           "holies": "",
           "imprints": ""
         },
+        "libraryFilters": {
+          "stones": {
+            "search": "",
+            "filter": ""
+          },
+          "people": {
+            "search": "",
+            "filter": ""
+          },
+          "trophies": {
+            "search": "",
+            "filter": "magic",
+            "sort": "magic",
+            "direction": "desc"
+          },
+          "trophyRatings": {
+            "search": "",
+            "filter": "",
+            "sort": "",
+            "direction": "desc"
+          },
+          "imprints": {
+            "search": "",
+            "filter": ""
+          },
+          "rings": {
+            "search": "",
+            "filter": ""
+          },
+          "contracts": {
+            "search": "",
+            "filter": ""
+          },
+          "bosses": {
+            "search": ""
+          },
+          "configurations": {
+            "search": ""
+          },
+          "skills": {
+            "search": "",
+            "profession": "",
+            "job": ""
+          },
+          "equipment": {
+            "search": "猎食",
+            "category": "all"
+          },
+          "wikiEquipment": {
+            "search": "",
+            "category": "all",
+            "status": "all",
+            "job": ""
+          },
+          "skillGroups": {
+            "profession": "",
+            "job": ""
+          },
+          "unclassifiedEquipment": {
+            "search": "",
+            "category": ""
+          }
+        },
         "target": {
           "race": "傀儡",
           "hitPoint": 200000000,
@@ -12791,8 +12957,20 @@
           }
         },
         "battle": {
-          "duration": 165,
-          "simulations": 100000
+          "duration": 200,
+          "simulations": 150,
+          "groupCount": 1000,
+          "statistics": {
+            "damage": false,
+            "percentiles": false,
+            "survival": false,
+            "characterDamage": false,
+            "effects": false,
+            "attacks": false,
+            "killTimes": true,
+            "timeComparison": true,
+            "buffCoverage": false
+          }
         },
         "characters": [
           {
@@ -12801,14 +12979,14 @@
             "job": "狂战神",
             "skillGroup": "group_defd8fe1-5487-4529-8c0e-72c1203ed869",
             "firstStrike": false,
-            "lifetime": 165,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1899,
-              "strength": 13174.449013,
-              "magic": 722.6,
-              "technique": 2714.116,
+              "strength": 13267.159013,
+              "magic": 686.6,
+              "technique": 2706.116,
               "speed": 3424.938,
-              "constitution": 4640.64,
+              "constitution": 4714.64,
               "criticalRate": 40,
               "hitRate": 66,
               "ignoreArmor": 2550,
@@ -12828,8 +13006,8 @@
               "magicSingleLifesteal": 0,
               "physicalAreaLifesteal": 0,
               "magicAreaLifesteal": 0,
-              "armor": 712.4,
-              "resistance": 707.7,
+              "armor": 698.4,
+              "resistance": 654.7,
               "dodgeRate": 0,
               "dodge": 0,
               "load": 0,
@@ -12952,7 +13130,8 @@
                     "strength": 13.5,
                     "hitRate": 3,
                     "criticalMultiplier": 3
-                  }
+                  },
+                  "relicId": 548
                 },
                 {
                   "id": "c993b66a-d80f-4772-aeb9-44a30bf71e76",
@@ -12961,7 +13140,8 @@
                     "strength": 13.5,
                     "hitRate": 3,
                     "criticalMultiplier": 3
-                  }
+                  },
+                  "relicId": 548
                 }
               ],
               "selectedHoly": {
@@ -13049,22 +13229,22 @@
             "job": "血法师",
             "skillGroup": "group_f8758688-4f7b-4ba4-92b4-5b447a07b4de",
             "firstStrike": false,
-            "lifetime": 165,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1906,
               "strength": 197.2,
-              "magic": 13359.285956,
+              "magic": 13201.499114,
               "technique": 5543.182,
               "speed": 1144.576,
               "constitution": 3754.216,
               "criticalRate": 40,
-              "hitRate": 49.5,
+              "hitRate": 48.5,
               "ignoreArmor": 0,
               "ignoreResistance": 2700,
               "abnormalBonus": 20,
               "physicalDamage": 0,
               "finalPhysicalDamage": 0,
-              "magicDamage": 0,
+              "magicDamage": 1.8,
               "finalMagicDamage": 8,
               "dotDamage": 0,
               "finalDotDamage": 2,
@@ -13187,27 +13367,30 @@
               "ringPanelBonuses": {},
               "ringBattleMultipliers": {
                 "strength": 1.0,
-                "magic": 1.27,
+                "magic": 1.255,
                 "technique": 1.0,
                 "speed": 1.0,
                 "constitution": 1.0
               },
               "selectedTrophies": [
                 {
-                  "id": "2b4beaee-0e09-4bc0-9a6c-9ecf8572a03e",
-                  "name": "尤瑟之旗",
-                  "attributes": {
-                    "magic": 13,
-                    "hitRate": 2.5
-                  }
-                },
-                {
                   "id": "da0b141d-0e9c-4147-942e-2fe31dab4be8",
                   "name": "寄宿孢球",
                   "attributes": {
                     "magic": 14,
                     "hitRate": 2
-                  }
+                  },
+                  "relicId": 594
+                },
+                {
+                  "id": "24f551dc-212c-4edf-9f0e-652795002853",
+                  "name": "回魂香炉",
+                  "attributes": {
+                    "magic": 11.5,
+                    "magicDamage": 1.8,
+                    "hitRate": 1.5
+                  },
+                  "relicId": 522
                 }
               ],
               "selectedHoly": {
@@ -13295,7 +13478,7 @@
             "job": "夜魇",
             "skillGroup": "group_ced8d4cc-ab95-4741-83d5-da816adfa853",
             "firstStrike": false,
-            "lifetime": 165,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1494,
               "strength": 3278.328,
@@ -13446,7 +13629,8 @@
                     "speed": 10.8,
                     "hitRate": 1.5,
                     "criticalMultiplier": 7.5
-                  }
+                  },
+                  "relicId": 549
                 },
                 {
                   "id": "d1e0ea58-7344-4978-8da7-d8310bb9f528",
@@ -13455,7 +13639,8 @@
                     "speed": 11.6,
                     "hitRate": 1.5,
                     "criticalMultiplier": 6
-                  }
+                  },
+                  "relicId": 528
                 }
               ],
               "selectedHoly": {
@@ -13543,7 +13728,7 @@
             "job": "寒霜法师",
             "skillGroup": "group_0c86a059-4f69-4d9e-98c0-1b7ab8df4b42",
             "firstStrike": false,
-            "lifetime": 165,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1969,
               "strength": 229.5,
@@ -13693,7 +13878,8 @@
                   "attributes": {
                     "magic": 10,
                     "hitRate": 6.5
-                  }
+                  },
+                  "relicId": 622
                 },
                 {
                   "id": "699b7d83-04ff-47f7-b0eb-5eb1d3b3e283",
@@ -13701,7 +13887,8 @@
                   "attributes": {
                     "magic": 9,
                     "hitRate": 7
-                  }
+                  },
+                  "relicId": 459
                 }
               ],
               "selectedHoly": {
@@ -13803,6 +13990,69 @@
           "rings": "",
           "holies": "",
           "imprints": ""
+        },
+        "libraryFilters": {
+          "stones": {
+            "search": "",
+            "filter": ""
+          },
+          "people": {
+            "search": "",
+            "filter": ""
+          },
+          "trophies": {
+            "search": "",
+            "filter": "speed",
+            "sort": "criticalMultiplier",
+            "direction": "desc"
+          },
+          "trophyRatings": {
+            "search": "",
+            "filter": "magic",
+            "sort": "magic",
+            "direction": "desc"
+          },
+          "imprints": {
+            "search": "",
+            "filter": ""
+          },
+          "rings": {
+            "search": "",
+            "filter": ""
+          },
+          "contracts": {
+            "search": "",
+            "filter": ""
+          },
+          "bosses": {
+            "search": ""
+          },
+          "configurations": {
+            "search": ""
+          },
+          "skills": {
+            "search": "",
+            "profession": "",
+            "job": ""
+          },
+          "equipment": {
+            "search": "",
+            "category": "all"
+          },
+          "wikiEquipment": {
+            "search": "",
+            "category": "all",
+            "status": "all",
+            "job": ""
+          },
+          "skillGroups": {
+            "profession": "",
+            "job": ""
+          },
+          "unclassifiedEquipment": {
+            "search": "",
+            "category": ""
+          }
         },
         "target": {
           "race": "傀儡",
@@ -13941,8 +14191,20 @@
           }
         },
         "battle": {
-          "duration": 162,
-          "simulations": 100000
+          "duration": 200,
+          "simulations": 150,
+          "groupCount": 6000,
+          "statistics": {
+            "damage": false,
+            "percentiles": false,
+            "survival": false,
+            "characterDamage": false,
+            "effects": false,
+            "attacks": false,
+            "killTimes": true,
+            "timeComparison": true,
+            "buffCoverage": false
+          }
         },
         "characters": [
           {
@@ -13951,7 +14213,7 @@
             "job": "狂战神",
             "skillGroup": "group_defd8fe1-5487-4529-8c0e-72c1203ed869",
             "firstStrike": false,
-            "lifetime": 162,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1894.75,
               "strength": 13443.594525,
@@ -14102,7 +14364,8 @@
                     "strength": 13.5,
                     "hitRate": 3,
                     "criticalMultiplier": 3
-                  }
+                  },
+                  "relicId": 548
                 },
                 {
                   "id": "c993b66a-d80f-4772-aeb9-44a30bf71e76",
@@ -14111,7 +14374,8 @@
                     "strength": 13.5,
                     "hitRate": 3,
                     "criticalMultiplier": 3
-                  }
+                  },
+                  "relicId": 548
                 }
               ],
               "selectedHoly": {
@@ -14199,7 +14463,7 @@
             "job": "血法师",
             "skillGroup": "group_f8758688-4f7b-4ba4-92b4-5b447a07b4de",
             "firstStrike": false,
-            "lifetime": 162,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1856.5,
               "strength": 204.0,
@@ -14349,7 +14613,8 @@
                   "attributes": {
                     "magic": 14,
                     "hitRate": 2
-                  }
+                  },
+                  "relicId": 594
                 },
                 {
                   "id": "24f551dc-212c-4edf-9f0e-652795002853",
@@ -14358,7 +14623,8 @@
                     "magic": 11.5,
                     "magicDamage": 1.8,
                     "hitRate": 1.5
-                  }
+                  },
+                  "relicId": 522
                 }
               ],
               "selectedHoly": {
@@ -14446,7 +14712,7 @@
             "job": "夜魇",
             "skillGroup": "group_ced8d4cc-ab95-4741-83d5-da816adfa853",
             "firstStrike": false,
-            "lifetime": 162,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1385.25,
               "strength": 3167.5,
@@ -14597,7 +14863,8 @@
                     "speed": 10.8,
                     "hitRate": 1.5,
                     "criticalMultiplier": 7.5
-                  }
+                  },
+                  "relicId": 549
                 },
                 {
                   "id": "9912abfb-1629-4aaa-bfb2-9fad33878dee",
@@ -14606,7 +14873,8 @@
                     "speed": 10.8,
                     "hitRate": 1.5,
                     "criticalMultiplier": 7.5
-                  }
+                  },
+                  "relicId": 549
                 }
               ],
               "selectedHoly": {
@@ -14694,16 +14962,16 @@
             "job": "寒霜法师",
             "skillGroup": "group_0c86a059-4f69-4d9e-98c0-1b7ab8df4b42",
             "firstStrike": false,
-            "lifetime": 162,
+            "lifetime": 200,
             "stats": {
               "weaponPower": 1904.75,
               "strength": 204.0,
-              "magic": 12567.127875,
+              "magic": 12356.799375,
               "technique": 6632.25,
               "speed": 1020.0,
               "constitution": 3859.98,
               "criticalRate": 40,
-              "hitRate": 56.0,
+              "hitRate": 52.5,
               "ignoreArmor": 0,
               "ignoreResistance": 2750,
               "abnormalBonus": 20,
@@ -14716,7 +14984,7 @@
               "healingBonus": 0,
               "finalHealingBonus": 15,
               "unload": 300,
-              "criticalMultiplier": 30,
+              "criticalMultiplier": 37.5,
               "physicalSingleLifesteal": 0,
               "magicSingleLifesteal": 0,
               "physicalAreaLifesteal": 0,
@@ -14832,7 +15100,7 @@
               "ringPanelBonuses": {},
               "ringBattleMultipliers": {
                 "strength": 1.0,
-                "magic": 1.195,
+                "magic": 1.175,
                 "technique": 1.0,
                 "speed": 1.0,
                 "constitution": 1.0
@@ -14844,15 +15112,18 @@
                   "attributes": {
                     "magic": 10,
                     "hitRate": 6.5
-                  }
+                  },
+                  "relicId": 622
                 },
                 {
-                  "id": "d5f8a1a6-6c20-44e2-a81b-d0a23ae8797a",
-                  "name": "不灭油灯",
+                  "id": "b5cd25cd-a272-4eb0-bb5a-06f453fdbb48",
+                  "name": "腐化百合",
                   "attributes": {
-                    "magic": 9.5,
-                    "hitRate": 6.5
-                  }
+                    "magic": 7.5,
+                    "hitRate": 3,
+                    "criticalMultiplier": 7.5
+                  },
+                  "relicId": 554
                 }
               ],
               "selectedHoly": {
@@ -15399,9 +15670,2177 @@
         ]
       },
       "libraryId": "default_regular"
+    },
+    {
+      "id": "config_41f449519b2443f8a672be45488540d6",
+      "name": "顶配2e傀儡（常规）",
+      "configuration": {
+        "schemaVersion": 1,
+        "configurationType": "regular",
+        "librarySelections": {
+          "equipment": "de18e124-e66d-4c30-b4d0-5f6ae4d41e2c",
+          "stones": "9b1dea75-4811-4fca-9cc1-91da6797b213",
+          "people": "84090270-6b1c-4d7d-9fdc-f2840a909e08",
+          "trophies": "",
+          "bosses": "",
+          "contracts": "983402ef-a8d3-4eb3-8f11-02eedf6593ab",
+          "rings": "",
+          "holies": "",
+          "imprints": ""
+        },
+        "libraryFilters": {
+          "stones": {
+            "search": "",
+            "filter": ""
+          },
+          "people": {
+            "search": "",
+            "filter": ""
+          },
+          "trophies": {
+            "search": "",
+            "filter": "magic",
+            "sort": "criticalMultiplier,magic",
+            "direction": "desc"
+          },
+          "trophyRatings": {
+            "search": "",
+            "filter": "magic",
+            "sort": "magic",
+            "direction": "desc"
+          },
+          "imprints": {
+            "search": "",
+            "filter": ""
+          },
+          "rings": {
+            "search": "",
+            "filter": ""
+          },
+          "contracts": {
+            "search": "",
+            "filter": ""
+          },
+          "bosses": {
+            "search": ""
+          },
+          "configurations": {
+            "search": ""
+          },
+          "skills": {
+            "search": "",
+            "profession": "",
+            "job": ""
+          },
+          "equipment": {
+            "search": "",
+            "category": "all"
+          },
+          "wikiEquipment": {
+            "search": "",
+            "category": "all",
+            "status": "all",
+            "job": ""
+          },
+          "skillGroups": {
+            "profession": "",
+            "job": ""
+          },
+          "unclassifiedEquipment": {
+            "search": "",
+            "category": ""
+          }
+        },
+        "target": {
+          "race": "傀儡",
+          "hitPoint": 200000000,
+          "armor": 0,
+          "resistance": 0,
+          "speed": 50000,
+          "dodgeRate": 0,
+          "physicalReduction": 0,
+          "magicReduction": 0,
+          "dotReduction": 0,
+          "allyLifestealReduction": 0,
+          "allyHealingReduction": 0,
+          "allyRegenerationReduction": 0,
+          "speedAuto": false,
+          "immuneBleeding": false,
+          "immunePlague": false,
+          "immuneBurn": false,
+          "immuneSpeedReduction": false,
+          "immuneStun": false,
+          "immuneWeakness": false,
+          "immuneFear": false,
+          "immuneLifeLoss": false,
+          "immunePhysicalVulnerability": false,
+          "immuneMagicVulnerability": false,
+          "immuneNegativeEffects": false,
+          "name": "2e傀儡",
+          "skillGroup": {
+            "name": "",
+            "skills": [],
+            "entry": "",
+            "subgroups": []
+          },
+          "attributes": {
+            "weaponPower": 0,
+            "strength": 50000,
+            "magic": 50000,
+            "technique": 50000,
+            "speed": 50000,
+            "constitution": 20000000,
+            "hitPoint": 200000000,
+            "armor": 0,
+            "resistance": 0,
+            "criticalRate": 0,
+            "hitRate": 0,
+            "ignoreArmor": 0,
+            "ignoreResistance": 0,
+            "abnormalBonus": 0,
+            "physicalDamage": 0,
+            "finalPhysicalDamage": 0,
+            "magicDamage": 0,
+            "finalMagicDamage": 0,
+            "dotDamage": 0,
+            "finalDotDamage": 0,
+            "healingBonus": 0,
+            "finalHealingBonus": 0,
+            "unload": 0,
+            "criticalMultiplier": 0,
+            "physicalSingleLifesteal": 0,
+            "magicSingleLifesteal": 0,
+            "physicalAreaLifesteal": 0,
+            "magicAreaLifesteal": 0,
+            "dodgeRate": 0
+          },
+          "partyWipe": {
+            "enabled": true,
+            "time": 200,
+            "strategy": "all"
+          },
+          "selectedBoss": {
+            "id": "f4622a71-2361-4b61-9fda-96acdbc6ff38",
+            "name": "2e傀儡",
+            "race": "傀儡",
+            "hasSkills": true,
+            "partyWipe": {
+              "enabled": true,
+              "time": 200,
+              "strategy": "all"
+            },
+            "skillGroup": {
+              "name": "",
+              "skills": [],
+              "entry": "",
+              "subgroups": []
+            },
+            "attributes": {
+              "weaponPower": 0,
+              "strength": 50000,
+              "magic": 50000,
+              "technique": 50000,
+              "speed": 50000,
+              "constitution": 20000000,
+              "hitPoint": 200000000,
+              "armor": 0,
+              "resistance": 0,
+              "criticalRate": 0,
+              "hitRate": 0,
+              "ignoreArmor": 0,
+              "ignoreResistance": 0,
+              "abnormalBonus": 0,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 0,
+              "finalMagicDamage": 0,
+              "dotDamage": 0,
+              "finalDotDamage": 0,
+              "healingBonus": 0,
+              "finalHealingBonus": 0,
+              "unload": 0,
+              "criticalMultiplier": 0,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "dodgeRate": 0
+            },
+            "targetRules": {
+              "physicalReduction": 0,
+              "magicReduction": 0,
+              "dotReduction": 0,
+              "allyLifestealReduction": 0,
+              "allyHealingReduction": 0,
+              "allyRegenerationReduction": 0,
+              "immuneBleeding": false,
+              "immunePlague": false,
+              "immuneBurn": false,
+              "immuneSpeedReduction": false,
+              "immuneStun": false,
+              "immuneWeakness": false,
+              "immuneFear": false,
+              "immuneLifeLoss": false,
+              "immunePhysicalVulnerability": false,
+              "immuneMagicVulnerability": false,
+              "immuneNegativeEffects": false
+            }
+          }
+        },
+        "battle": {
+          "duration": 200,
+          "simulations": 150,
+          "groupCount": 6000,
+          "statistics": {
+            "damage": false,
+            "percentiles": false,
+            "survival": false,
+            "characterDamage": false,
+            "effects": false,
+            "attacks": false,
+            "killTimes": true,
+            "timeComparison": true,
+            "buffCoverage": false
+          }
+        },
+        "characters": [
+          {
+            "name": "角色 1",
+            "enabled": true,
+            "job": "狂战神",
+            "skillGroup": "group_defd8fe1-5487-4529-8c0e-72c1203ed869",
+            "firstStrike": false,
+            "lifetime": 200,
+            "stats": {
+              "weaponPower": 1894.75,
+              "strength": 13443.594525,
+              "magic": 658.3,
+              "technique": 2843.34,
+              "speed": 3547.2,
+              "constitution": 4856.41,
+              "criticalRate": 40,
+              "hitRate": 66,
+              "ignoreArmor": 2550,
+              "ignoreResistance": 300,
+              "abnormalBonus": 20,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 7,
+              "magicDamage": 0,
+              "finalMagicDamage": 0,
+              "dotDamage": 0,
+              "finalDotDamage": 2,
+              "healingBonus": 15,
+              "finalHealingBonus": 5,
+              "unload": 500,
+              "criticalMultiplier": 36,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 768.7,
+              "resistance": 730.4,
+              "dodgeRate": 0,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_97fb0b3c8937018cedce",
+              "armor": "wiki_3a9d6da0980d4cee341b",
+              "accessory1": "wiki_4642ae4801abf081c4bb",
+              "accessory2": "wiki_f9e7e32e1f9388f360cb",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "fire_0",
+              "name": "26力火",
+              "kind": "fire",
+              "level": 50,
+              "mainAttribute": "strength",
+              "secondaryAttribute": "technique",
+              "mainValue": 750,
+              "secondaryValue": 500,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 26
+            },
+            "selectedContract": null,
+            "contract": "不激活",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 11.04,
+            "ringPanelIncluded": true,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {
+              "strength": 1.27,
+              "magic": 1.0,
+              "technique": 1.0,
+              "speed": 1.0,
+              "constitution": 1.0
+            }
+          },
+          {
+            "name": "角色 2",
+            "enabled": true,
+            "job": "血法师",
+            "skillGroup": "group_f8758688-4f7b-4ba4-92b4-5b447a07b4de",
+            "firstStrike": false,
+            "lifetime": 200,
+            "stats": {
+              "weaponPower": 1856.5,
+              "strength": 204.0,
+              "magic": 13479.3118125,
+              "technique": 5551.38,
+              "speed": 1020.0,
+              "constitution": 3860.94,
+              "criticalRate": 40,
+              "hitRate": 48.5,
+              "ignoreArmor": 0,
+              "ignoreResistance": 2700,
+              "abnormalBonus": 20,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 1.8,
+              "finalMagicDamage": 8,
+              "dotDamage": 0,
+              "finalDotDamage": 2,
+              "healingBonus": 0,
+              "finalHealingBonus": 15,
+              "unload": 300,
+              "criticalMultiplier": 30,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 582.0,
+              "resistance": 667.0,
+              "dodgeRate": 0,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_dc60324ad393419225e6",
+              "armor": "wiki_cd70629c5dc6d535b576",
+              "accessory1": "wiki_8a652d52bbfb029493d5",
+              "accessory2": "wiki_47b9ee63bf20d6d6f263",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_58fb35dc-fd15-4460-b9b6-4067fcf18761",
+              "name": "26魔火",
+              "kind": "fire",
+              "level": 50,
+              "mainAttribute": "magic",
+              "secondaryAttribute": "technique",
+              "mainValue": 750,
+              "secondaryValue": 500,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 26
+            },
+            "selectedContract": null,
+            "contract": "饮命者-魔",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 5.44,
+            "ringPanelIncluded": true,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {
+              "strength": 1.0,
+              "magic": 1.255,
+              "technique": 1.0,
+              "speed": 1.0,
+              "constitution": 1.0
+            }
+          },
+          {
+            "name": "角色 3",
+            "enabled": true,
+            "job": "夜魇",
+            "skillGroup": "group_ced8d4cc-ab95-4741-83d5-da816adfa853",
+            "firstStrike": false,
+            "lifetime": 200,
+            "stats": {
+              "weaponPower": 1385.25,
+              "strength": 3167.5,
+              "magic": 187.0,
+              "technique": 4467.8,
+              "speed": 11683.72624,
+              "constitution": 3209.01,
+              "criticalRate": 15,
+              "hitRate": 51.0,
+              "ignoreArmor": 2450,
+              "ignoreResistance": 0,
+              "abnormalBonus": 25,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 7,
+              "magicDamage": 0,
+              "finalMagicDamage": 0,
+              "dotDamage": 0,
+              "finalDotDamage": 6,
+              "healingBonus": 0,
+              "finalHealingBonus": 5,
+              "unload": 0,
+              "criticalMultiplier": 72.0,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 597.1,
+              "resistance": 580.1,
+              "dodgeRate": 55,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_8ac3c09bcee592575d08",
+              "armor": "wiki_7b5d13e15cd4dc7b40be",
+              "accessory1": "wiki_f052245d87782c95e811",
+              "accessory2": "wiki_545e106ecf9954cd5df2",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_4211dcba-1f6b-4c01-8b72-a0b2fa0bda63",
+              "name": "26速火",
+              "kind": "fire",
+              "level": 50,
+              "mainAttribute": "speed",
+              "secondaryAttribute": "technique",
+              "mainValue": 750,
+              "secondaryValue": 500,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 26
+            },
+            "selectedContract": null,
+            "contract": "不激活",
+            "negativeEffect": "群体献祭",
+            "skillMultiplier": 5.6,
+            "ringPanelIncluded": true,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {
+              "strength": 1.0,
+              "magic": 1.0,
+              "technique": 1.0,
+              "speed": 1.216,
+              "constitution": 1.0
+            }
+          },
+          {
+            "name": "角色 4",
+            "enabled": true,
+            "job": "寒霜法师",
+            "skillGroup": "group_0c86a059-4f69-4d9e-98c0-1b7ab8df4b42",
+            "firstStrike": false,
+            "lifetime": 200,
+            "stats": {
+              "weaponPower": 1904.75,
+              "strength": 204.0,
+              "magic": 12356.799375,
+              "technique": 6632.25,
+              "speed": 1020.0,
+              "constitution": 3859.98,
+              "criticalRate": 40,
+              "hitRate": 52.5,
+              "ignoreArmor": 0,
+              "ignoreResistance": 2750,
+              "abnormalBonus": 20,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 0,
+              "finalMagicDamage": 8,
+              "dotDamage": 0,
+              "finalDotDamage": 2,
+              "healingBonus": 0,
+              "finalHealingBonus": 15,
+              "unload": 300,
+              "criticalMultiplier": 37.5,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 555.2,
+              "resistance": 683.55,
+              "dodgeRate": 0,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_bb043a3737172a0ffb94",
+              "armor": "wiki_34258f5c74a129538395",
+              "accessory1": "wiki_98bd55aa0e137cff0caa",
+              "accessory2": "wiki_96cf0f054c450871bad3",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_58fb35dc-fd15-4460-b9b6-4067fcf18761",
+              "name": "26魔火",
+              "kind": "fire",
+              "level": 50,
+              "mainAttribute": "magic",
+              "secondaryAttribute": "technique",
+              "mainValue": 750,
+              "secondaryValue": 500,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 26
+            },
+            "selectedContract": null,
+            "contract": "不激活",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 5.44,
+            "ringPanelIncluded": true,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {
+              "strength": 1.0,
+              "magic": 1.175,
+              "technique": 1.0,
+              "speed": 1.0,
+              "constitution": 1.0
+            }
+          }
+        ]
+      },
+      "libraryId": "default_regular"
+    },
+    {
+      "id": "config_13a81dce5e0f42e89c761a1b9f18da89",
+      "name": "圣者的幻影-保底-安测",
+      "configuration": {
+        "schemaVersion": 1,
+        "configurationType": "special",
+        "librarySelections": {
+          "equipment": "a871ab08-ab4e-4ee5-9dd6-fc9f2943731c",
+          "stones": "9b1dea75-4811-4fca-9cc1-91da6797b213",
+          "people": "ebe41a8c-4f9c-46e3-be51-024bc4398811",
+          "trophies": "",
+          "bosses": "a189af57-4be6-4e8b-9104-a39e261c94d1",
+          "contracts": "983402ef-a8d3-4eb3-8f11-02eedf6593ab",
+          "rings": "89ccc6b2-a92f-49f0-9096-7a896540c2c0",
+          "holies": "",
+          "imprints": "461c1770-d534-4802-bfa7-c19636187297"
+        },
+        "libraryFilters": {
+          "stones": {
+            "search": "",
+            "filter": ""
+          },
+          "people": {
+            "search": "",
+            "filter": ""
+          },
+          "trophies": {
+            "search": "",
+            "filter": "",
+            "sort": "",
+            "direction": "desc"
+          },
+          "trophyRatings": {
+            "search": "",
+            "filter": "",
+            "sort": "",
+            "direction": "desc"
+          },
+          "imprints": {
+            "search": "",
+            "filter": ""
+          },
+          "rings": {
+            "search": "",
+            "filter": ""
+          },
+          "contracts": {
+            "search": "",
+            "filter": ""
+          },
+          "bosses": {
+            "search": ""
+          },
+          "configurations": {
+            "search": ""
+          },
+          "skills": {
+            "search": "",
+            "profession": "",
+            "job": ""
+          },
+          "equipment": {
+            "search": "",
+            "category": "all"
+          },
+          "wikiEquipment": {
+            "search": "",
+            "category": "all",
+            "status": "all",
+            "job": ""
+          },
+          "skillGroups": {
+            "profession": "",
+            "job": ""
+          },
+          "unclassifiedEquipment": {
+            "search": "",
+            "category": ""
+          }
+        },
+        "target": {
+          "race": "人形",
+          "hitPoint": 119000000,
+          "armor": 2240,
+          "resistance": 2240,
+          "speed": 161000,
+          "dodgeRate": 0,
+          "physicalReduction": 0,
+          "magicReduction": 0,
+          "dotReduction": 0,
+          "allyLifestealReduction": 99.99,
+          "allyHealingReduction": 0,
+          "allyRegenerationReduction": 0,
+          "speedAuto": false,
+          "immuneBleeding": true,
+          "immunePlague": true,
+          "immuneBurn": true,
+          "immuneSpeedReduction": true,
+          "immuneStun": true,
+          "immuneWeakness": true,
+          "immuneFear": true,
+          "immuneLifeLoss": true,
+          "immunePhysicalVulnerability": true,
+          "immuneMagicVulnerability": true,
+          "immuneNegativeEffects": true,
+          "name": "圣者的幻影",
+          "skillGroup": {
+            "name": "技能组",
+            "skills": [
+              {
+                "id": "boss_skill_0",
+                "name": "圣吟（LV.3)",
+                "damageType": "magic",
+                "targeting": "all",
+                "cooldown": 4.4,
+                "baseValue": 0,
+                "hitRate": 93,
+                "criticalRate": 90,
+                "coefficients": {
+                  "magic": 0.63
+                },
+                "targetSelection": "lowestHp",
+                "ignoreTaunt": false,
+                "healingRecipient": "self",
+                "raceBonus": {
+                  "race": "none",
+                  "multiplier": 0
+                },
+                "effect": {
+                  "kind": "debuff",
+                  "baseValue": 100000,
+                  "duration": 1000,
+                  "type": "weakness",
+                  "applicationRate": 1782,
+                  "coefficients": {
+                    "strength": 0,
+                    "magic": 0,
+                    "technique": 0,
+                    "speed": 0
+                  },
+                  "maxStacks": 1
+                }
+              },
+              {
+                "id": "boss_skill_1",
+                "name": "灵魂风暴（LV.3)",
+                "damageType": "magic",
+                "targeting": "all",
+                "cooldown": 4.4,
+                "baseValue": 0,
+                "hitRate": 93,
+                "criticalRate": 90,
+                "coefficients": {
+                  "magic": 0.63
+                },
+                "targetSelection": "lowestHp",
+                "ignoreTaunt": false,
+                "healingRecipient": "self",
+                "raceBonus": {
+                  "race": "none",
+                  "multiplier": 0
+                },
+                "effect": {
+                  "kind": "debuff",
+                  "baseValue": 50000,
+                  "duration": 10000,
+                  "type": "fear",
+                  "applicationRate": 1782,
+                  "coefficients": {
+                    "strength": 0,
+                    "magic": 0,
+                    "technique": 0,
+                    "speed": 0
+                  },
+                  "maxStacks": 1
+                }
+              },
+              {
+                "id": "boss_skill_2",
+                "name": "生命萃取（LV.3)",
+                "damageType": "magic",
+                "targeting": "single",
+                "cooldown": 2.1,
+                "baseValue": 0,
+                "hitRate": 95,
+                "criticalRate": 90,
+                "coefficients": {
+                  "magic": 0.42
+                },
+                "targetSelection": "lowestHp",
+                "ignoreTaunt": true,
+                "healingRecipient": "self",
+                "raceBonus": {
+                  "race": "none",
+                  "multiplier": 0
+                },
+                "effect": {
+                  "kind": "debuff",
+                  "baseValue": 12000,
+                  "duration": 8,
+                  "type": "lifeLoss",
+                  "applicationRate": 1782,
+                  "coefficients": {
+                    "strength": 0,
+                    "magic": 0,
+                    "technique": 0,
+                    "speed": 0
+                  },
+                  "maxStacks": 1
+                }
+              }
+            ],
+            "entry": "boss_legacy_node_0",
+            "subgroups": [
+              {
+                "type": "random",
+                "id": "boss_legacy_group",
+                "nextGroup": "",
+                "skills": [
+                  {
+                    "id": "boss_legacy_node_0",
+                    "skillIds": [
+                      "boss_skill_0",
+                      "boss_skill_1",
+                      "boss_skill_2"
+                    ],
+                    "skillJumps": {
+                      "boss_skill_0": "boss_node_1791343811670_6",
+                      "boss_skill_1": "boss_node_1791343809881_4",
+                      "boss_skill_2": "boss_node_1791343809211_2"
+                    },
+                    "skillTargets": {
+                      "boss_skill_0": "lowestHp",
+                      "boss_skill_1": "lowestHp",
+                      "boss_skill_2": "random"
+                    },
+                    "next": "",
+                    "targetSelection": "lowestHp"
+                  }
+                ]
+              },
+              {
+                "type": "random",
+                "id": "boss_subgroup_1791343809210_1",
+                "nextGroup": "",
+                "skills": [
+                  {
+                    "id": "boss_node_1791343809211_2",
+                    "skillIds": [
+                      "boss_skill_0",
+                      "boss_skill_1"
+                    ],
+                    "skillJumps": {
+                      "boss_skill_0": "boss_node_1791343811670_6",
+                      "boss_skill_1": "boss_node_1791343809881_4"
+                    },
+                    "skillTargets": {
+                      "boss_skill_0": "lowestHp",
+                      "boss_skill_1": "lowestHp"
+                    },
+                    "next": "",
+                    "targetSelection": "lowestHp"
+                  }
+                ]
+              },
+              {
+                "type": "random",
+                "id": "boss_subgroup_1791343809881_3",
+                "nextGroup": "",
+                "skills": [
+                  {
+                    "id": "boss_node_1791343809881_4",
+                    "skillIds": [
+                      "boss_skill_0",
+                      "boss_skill_2"
+                    ],
+                    "skillJumps": {
+                      "boss_skill_0": "boss_node_1791343811670_6",
+                      "boss_skill_2": "boss_node_1791343809211_2"
+                    },
+                    "skillTargets": {
+                      "boss_skill_0": "lowestHp",
+                      "boss_skill_2": "random"
+                    },
+                    "next": "",
+                    "targetSelection": "lowestHp"
+                  }
+                ]
+              },
+              {
+                "type": "random",
+                "id": "boss_subgroup_1791343811670_5",
+                "nextGroup": "",
+                "skills": [
+                  {
+                    "id": "boss_node_1791343811670_6",
+                    "skillIds": [
+                      "boss_skill_1",
+                      "boss_skill_2"
+                    ],
+                    "skillJumps": {
+                      "boss_skill_1": "boss_node_1791343809881_4",
+                      "boss_skill_2": "boss_node_1791343809211_2"
+                    },
+                    "skillTargets": {
+                      "boss_skill_1": "lowestHp",
+                      "boss_skill_2": "random"
+                    },
+                    "next": "",
+                    "targetSelection": "lowestHp"
+                  }
+                ]
+              }
+            ]
+          },
+          "attributes": {
+            "weaponPower": 0,
+            "strength": 24500,
+            "magic": 182000,
+            "technique": 168000,
+            "speed": 161000,
+            "constitution": 11900000,
+            "hitPoint": 119000000,
+            "armor": 2240,
+            "resistance": 2240,
+            "criticalRate": 0,
+            "hitRate": 0,
+            "ignoreArmor": 0,
+            "ignoreResistance": 100,
+            "abnormalBonus": 0,
+            "physicalDamage": 0,
+            "finalPhysicalDamage": 0,
+            "magicDamage": 0,
+            "finalMagicDamage": 0,
+            "dotDamage": 0,
+            "finalDotDamage": 0,
+            "healingBonus": 0,
+            "finalHealingBonus": 0,
+            "unload": 0,
+            "criticalMultiplier": 0,
+            "physicalSingleLifesteal": 0,
+            "magicSingleLifesteal": 0,
+            "physicalAreaLifesteal": 0,
+            "magicAreaLifesteal": 0,
+            "dodgeRate": 0
+          },
+          "partyWipe": {
+            "enabled": true,
+            "time": 180,
+            "strategy": "all"
+          },
+          "selectedBoss": {
+            "id": "0f3fdc6e-2749-419b-9678-1dfa376efe6c",
+            "name": "圣者的幻影",
+            "race": "人形",
+            "hasSkills": true,
+            "partyWipe": {
+              "enabled": true,
+              "time": 180,
+              "strategy": "all"
+            },
+            "skillGroup": {
+              "name": "技能组",
+              "skills": [
+                {
+                  "id": "boss_skill_0",
+                  "name": "圣吟（LV.3)",
+                  "damageType": "magic",
+                  "targeting": "all",
+                  "cooldown": 4.4,
+                  "baseValue": 0,
+                  "hitRate": 93,
+                  "criticalRate": 90,
+                  "coefficients": {
+                    "magic": 0.63
+                  },
+                  "targetSelection": "lowestHp",
+                  "ignoreTaunt": false,
+                  "healingRecipient": "self",
+                  "raceBonus": {
+                    "race": "none",
+                    "multiplier": 0
+                  },
+                  "effect": {
+                    "kind": "debuff",
+                    "baseValue": 100000,
+                    "duration": 1000,
+                    "type": "weakness",
+                    "applicationRate": 1782,
+                    "coefficients": {
+                      "strength": 0,
+                      "magic": 0,
+                      "technique": 0,
+                      "speed": 0
+                    },
+                    "maxStacks": 1
+                  }
+                },
+                {
+                  "id": "boss_skill_1",
+                  "name": "灵魂风暴（LV.3)",
+                  "damageType": "magic",
+                  "targeting": "all",
+                  "cooldown": 4.4,
+                  "baseValue": 0,
+                  "hitRate": 93,
+                  "criticalRate": 90,
+                  "coefficients": {
+                    "magic": 0.63
+                  },
+                  "targetSelection": "lowestHp",
+                  "ignoreTaunt": false,
+                  "healingRecipient": "self",
+                  "raceBonus": {
+                    "race": "none",
+                    "multiplier": 0
+                  },
+                  "effect": {
+                    "kind": "debuff",
+                    "baseValue": 50000,
+                    "duration": 10000,
+                    "type": "fear",
+                    "applicationRate": 1782,
+                    "coefficients": {
+                      "strength": 0,
+                      "magic": 0,
+                      "technique": 0,
+                      "speed": 0
+                    },
+                    "maxStacks": 1
+                  }
+                },
+                {
+                  "id": "boss_skill_2",
+                  "name": "生命萃取（LV.3)",
+                  "damageType": "magic",
+                  "targeting": "single",
+                  "cooldown": 2.1,
+                  "baseValue": 0,
+                  "hitRate": 95,
+                  "criticalRate": 90,
+                  "coefficients": {
+                    "magic": 0.42
+                  },
+                  "targetSelection": "lowestHp",
+                  "ignoreTaunt": true,
+                  "healingRecipient": "self",
+                  "raceBonus": {
+                    "race": "none",
+                    "multiplier": 0
+                  },
+                  "effect": {
+                    "kind": "debuff",
+                    "baseValue": 12000,
+                    "duration": 8,
+                    "type": "lifeLoss",
+                    "applicationRate": 1782,
+                    "coefficients": {
+                      "strength": 0,
+                      "magic": 0,
+                      "technique": 0,
+                      "speed": 0
+                    },
+                    "maxStacks": 1
+                  }
+                }
+              ],
+              "entry": "boss_legacy_node_0",
+              "subgroups": [
+                {
+                  "type": "random",
+                  "id": "boss_legacy_group",
+                  "nextGroup": "",
+                  "skills": [
+                    {
+                      "id": "boss_legacy_node_0",
+                      "skillIds": [
+                        "boss_skill_0",
+                        "boss_skill_1",
+                        "boss_skill_2"
+                      ],
+                      "skillJumps": {
+                        "boss_skill_0": "boss_node_1791343811670_6",
+                        "boss_skill_1": "boss_node_1791343809881_4",
+                        "boss_skill_2": "boss_node_1791343809211_2"
+                      },
+                      "skillTargets": {
+                        "boss_skill_0": "lowestHp",
+                        "boss_skill_1": "lowestHp",
+                        "boss_skill_2": "random"
+                      },
+                      "next": "",
+                      "targetSelection": "lowestHp"
+                    }
+                  ]
+                },
+                {
+                  "type": "random",
+                  "id": "boss_subgroup_1791343809210_1",
+                  "nextGroup": "",
+                  "skills": [
+                    {
+                      "id": "boss_node_1791343809211_2",
+                      "skillIds": [
+                        "boss_skill_0",
+                        "boss_skill_1"
+                      ],
+                      "skillJumps": {
+                        "boss_skill_0": "boss_node_1791343811670_6",
+                        "boss_skill_1": "boss_node_1791343809881_4"
+                      },
+                      "skillTargets": {
+                        "boss_skill_0": "lowestHp",
+                        "boss_skill_1": "lowestHp"
+                      },
+                      "next": "",
+                      "targetSelection": "lowestHp"
+                    }
+                  ]
+                },
+                {
+                  "type": "random",
+                  "id": "boss_subgroup_1791343809881_3",
+                  "nextGroup": "",
+                  "skills": [
+                    {
+                      "id": "boss_node_1791343809881_4",
+                      "skillIds": [
+                        "boss_skill_0",
+                        "boss_skill_2"
+                      ],
+                      "skillJumps": {
+                        "boss_skill_0": "boss_node_1791343811670_6",
+                        "boss_skill_2": "boss_node_1791343809211_2"
+                      },
+                      "skillTargets": {
+                        "boss_skill_0": "lowestHp",
+                        "boss_skill_2": "random"
+                      },
+                      "next": "",
+                      "targetSelection": "lowestHp"
+                    }
+                  ]
+                },
+                {
+                  "type": "random",
+                  "id": "boss_subgroup_1791343811670_5",
+                  "nextGroup": "",
+                  "skills": [
+                    {
+                      "id": "boss_node_1791343811670_6",
+                      "skillIds": [
+                        "boss_skill_1",
+                        "boss_skill_2"
+                      ],
+                      "skillJumps": {
+                        "boss_skill_1": "boss_node_1791343809881_4",
+                        "boss_skill_2": "boss_node_1791343809211_2"
+                      },
+                      "skillTargets": {
+                        "boss_skill_1": "lowestHp",
+                        "boss_skill_2": "random"
+                      },
+                      "next": "",
+                      "targetSelection": "lowestHp"
+                    }
+                  ]
+                }
+              ]
+            },
+            "attributes": {
+              "weaponPower": 0,
+              "strength": 24500,
+              "magic": 182000,
+              "technique": 168000,
+              "speed": 161000,
+              "constitution": 11900000,
+              "hitPoint": 119000000,
+              "armor": 2240,
+              "resistance": 2240,
+              "criticalRate": 0,
+              "hitRate": 0,
+              "ignoreArmor": 0,
+              "ignoreResistance": 100,
+              "abnormalBonus": 0,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 0,
+              "finalMagicDamage": 0,
+              "dotDamage": 0,
+              "finalDotDamage": 0,
+              "healingBonus": 0,
+              "finalHealingBonus": 0,
+              "unload": 0,
+              "criticalMultiplier": 0,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "dodgeRate": 0
+            },
+            "targetRules": {
+              "physicalReduction": 0,
+              "magicReduction": 0,
+              "dotReduction": 0,
+              "allyLifestealReduction": 99.99,
+              "allyHealingReduction": 0,
+              "allyRegenerationReduction": 0,
+              "immuneBleeding": true,
+              "immunePlague": true,
+              "immuneBurn": true,
+              "immuneSpeedReduction": true,
+              "immuneStun": true,
+              "immuneWeakness": true,
+              "immuneFear": true,
+              "immuneLifeLoss": true,
+              "immunePhysicalVulnerability": true,
+              "immuneMagicVulnerability": true,
+              "immuneNegativeEffects": true
+            }
+          }
+        },
+        "battle": {
+          "duration": 180,
+          "simulations": 1,
+          "groupCount": 10000,
+          "statistics": {
+            "damage": true,
+            "percentiles": true,
+            "survival": true,
+            "characterDamage": true,
+            "effects": true,
+            "attacks": true,
+            "killTimes": true,
+            "timeComparison": true,
+            "buffCoverage": false
+          }
+        },
+        "characters": [
+          {
+            "name": "角色 1",
+            "enabled": true,
+            "job": "血法师",
+            "skillGroup": "group_f8758688-4f7b-4ba4-92b4-5b447a07b4de",
+            "firstStrike": false,
+            "lifetime": 180,
+            "stats": {
+              "weaponPower": 1731.0,
+              "strength": 204.0,
+              "magic": 11963.908,
+              "technique": 5244.025,
+              "speed": 1064.5,
+              "constitution": 4849.32,
+              "criticalRate": 52,
+              "hitRate": 44.5,
+              "ignoreArmor": 300,
+              "ignoreResistance": 2600,
+              "abnormalBonus": 70,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 0,
+              "finalMagicDamage": 8,
+              "dotDamage": 0,
+              "finalDotDamage": 2,
+              "healingBonus": 12,
+              "finalHealingBonus": 15,
+              "unload": 300,
+              "criticalMultiplier": 27,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 597.0,
+              "resistance": 682.0,
+              "dodgeRate": 12,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_dc60324ad393419225e6",
+              "armor": "wiki_cd70629c5dc6d535b576",
+              "accessory1": "wiki_fed24ffdb7db2e30ee78",
+              "accessory2": "wiki_bfb726322042257aea7a",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_5d038fd4-ff48-4eca-844b-1a47b92f7d8f",
+              "name": "21.2魔火",
+              "kind": "fire",
+              "level": 50,
+              "mainAttribute": "magic",
+              "secondaryAttribute": "technique",
+              "mainValue": 750,
+              "secondaryValue": 500,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 21.2
+            },
+            "selectedContract": {
+              "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+              "name": "27魔盲目饮命",
+              "category": "magic",
+              "archetype": "饮命者（魔力）",
+              "baseBonus": 27,
+              "multiplier": 4.76,
+              "negativeEffect": "群体盲目"
+            },
+            "contract": "不激活",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 4.76,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
+            "specialSources": {
+              "day10": {
+                "strength": 120,
+                "magic": 1075,
+                "technique": 685,
+                "speed": 500,
+                "constitution": 720,
+                "armor": 25,
+                "resistance": 75
+              },
+              "stone": {
+                "strength": 0,
+                "magic": 85,
+                "technique": 45,
+                "speed": 0,
+                "constitution": 50,
+                "hitRate": 15
+              },
+              "contract": {},
+              "holy": {
+                "strength": 0,
+                "magic": 1560,
+                "technique": 1560,
+                "speed": 0,
+                "constitution": 680
+              },
+              "imprint": {
+                "finalPhysicalDamage": 0,
+                "finalMagicDamage": 8,
+                "finalDotDamage": 2,
+                "finalHealingBonus": 15,
+                "hitRate": 3,
+                "criticalRate": 5,
+                "abnormalBonus": 20
+              },
+              "ring": {},
+              "trophies": {},
+              "saturation": {
+                "weapon": {},
+                "armor": {},
+                "accessory1": {},
+                "accessory2": {}
+              },
+              "selectedRing": {
+                "id": "ring_5d038fd4-ff48-4eca-844b-1a47b92f7d8f",
+                "name": "21.2魔火",
+                "kind": "fire",
+                "level": 50,
+                "mainAttribute": "magic",
+                "secondaryAttribute": "technique",
+                "mainValue": 750,
+                "secondaryValue": 500,
+                "restriction": "fragile",
+                "gain": "physicalMagicDamage",
+                "gainValue": 21.2
+              },
+              "selectedContract": {
+                "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+                "name": "27魔盲目饮命",
+                "category": "magic",
+                "archetype": "饮命者（魔力）",
+                "baseBonus": 27,
+                "multiplier": 4.76,
+                "negativeEffect": "群体盲目"
+              },
+              "ringPanelBonuses": {},
+              "selectedTrophies": [
+                {
+                  "id": "da0b141d-0e9c-4147-942e-2fe31dab4be8",
+                  "name": "寄宿孢球",
+                  "attributes": {
+                    "magic": 14,
+                    "hitRate": 2
+                  }
+                },
+                {
+                  "id": "2b4beaee-0e09-4bc0-9a6c-9ecf8572a03e",
+                  "name": "尤瑟之旗",
+                  "attributes": {
+                    "magic": 13,
+                    "hitRate": 2.5
+                  }
+                }
+              ],
+              "selectedHoly": {
+                "id": "holy_1",
+                "name": "法师圣迹",
+                "kind": "法师",
+                "attributes": {
+                  "strength": 0,
+                  "magic": 1560,
+                  "technique": 1560,
+                  "speed": 0,
+                  "constitution": 680
+                },
+                "holyLevel": 100,
+                "obeliskLevel": 600
+              },
+              "holyCustom": true,
+              "holyProfession": "法师",
+              "selectedImprint": {
+                "id": "imprints_0044bb7e-9abd-4165-9053-058e08762355",
+                "name": "法师辉印",
+                "kind": "法师",
+                "attributes": {
+                  "finalPhysicalDamage": 0,
+                  "finalMagicDamage": 5,
+                  "finalDotDamage": 2,
+                  "finalHealingBonus": 15,
+                  "hitRate": 3,
+                  "criticalRate": 5,
+                  "abnormalBonus": 20
+                },
+                "scope": "base",
+                "job": "法师"
+              },
+              "selectedExtraImprint": {
+                "id": "imprints_10614e0c-ee98-41ce-9fe1-16d9cffd7102",
+                "name": "血法师额外辉印",
+                "kind": "法师",
+                "attributes": {
+                  "finalPhysicalDamage": 0,
+                  "finalMagicDamage": 3,
+                  "finalDotDamage": 0,
+                  "finalHealingBonus": 0,
+                  "hitRate": 0,
+                  "criticalRate": 0,
+                  "abnormalBonus": 0
+                },
+                "scope": "extra",
+                "job": "血法师"
+              },
+              "imprintCustom": true,
+              "gearPercentEnabled": false,
+              "selectedPerson": {
+                "id": "1ada5353-623b-4b4b-8284-aa23e20572b9",
+                "name": "1075血法",
+                "job": "血法师",
+                "attributes": {
+                  "strength": 120,
+                  "magic": 1075,
+                  "technique": 685,
+                  "speed": 500,
+                  "constitution": 720,
+                  "armor": 25,
+                  "resistance": 75
+                }
+              },
+              "selectedStone": {
+                "id": "0b745956-504a-42df-ba6b-dba354e7b4e8",
+                "name": "新月石",
+                "kind": "唯一魔石",
+                "attributes": {
+                  "strength": 0,
+                  "magic": 85,
+                  "technique": 45,
+                  "speed": 0,
+                  "constitution": 50,
+                  "hitRate": 15
+                }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.27,
+                "technique": 1.0,
+                "speed": 1.0,
+                "constitution": 1.0
+              }
+            }
+          },
+          {
+            "name": "角色 2",
+            "enabled": true,
+            "job": "寒霜法师",
+            "skillGroup": "group_0c86a059-4f69-4d9e-98c0-1b7ab8df4b42",
+            "firstStrike": false,
+            "lifetime": 180,
+            "stats": {
+              "weaponPower": 1792.5,
+              "strength": 204.0,
+              "magic": 10813.6408,
+              "technique": 6288.3,
+              "speed": 1318.0,
+              "constitution": 4520.44,
+              "criticalRate": 60,
+              "hitRate": 54.3,
+              "ignoreArmor": 0,
+              "ignoreResistance": 2450,
+              "abnormalBonus": 45,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 0,
+              "finalMagicDamage": 8,
+              "dotDamage": 0,
+              "finalDotDamage": 2,
+              "healingBonus": 15,
+              "finalHealingBonus": 15,
+              "unload": 300,
+              "criticalMultiplier": 17.4,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 495.2,
+              "resistance": 626.3,
+              "dodgeRate": 0,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_bb043a3737172a0ffb94",
+              "armor": "wiki_34258f5c74a129538395",
+              "accessory1": "wiki_72a124885d033c120398",
+              "accessory2": "wiki_7dc35eac1cdf68dd1ab4",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_6d4fdee8-177b-4744-a21f-ad930cd381aa",
+              "name": "魔法之环",
+              "kind": "fire",
+              "level": 1,
+              "mainAttribute": "magic",
+              "secondaryAttribute": "constitution",
+              "mainValue": 800,
+              "secondaryValue": 450,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 20
+            },
+            "selectedContract": {
+              "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+              "name": "27魔盲目饮命",
+              "category": "magic",
+              "archetype": "饮命者（魔力）",
+              "baseBonus": 27,
+              "multiplier": 4.76,
+              "negativeEffect": "群体盲目"
+            },
+            "contract": "不激活",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 4.76,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
+            "specialSources": {
+              "day10": {
+                "strength": 120,
+                "magic": 1080,
+                "technique": 850,
+                "speed": 500,
+                "constitution": 640,
+                "armor": 26,
+                "resistance": 74
+              },
+              "stone": {
+                "strength": 0,
+                "magic": 80,
+                "technique": 50,
+                "speed": 0,
+                "constitution": 50,
+                "hitRate": 15
+              },
+              "contract": {},
+              "holy": {
+                "strength": 0,
+                "magic": 1560,
+                "technique": 1560,
+                "speed": 0,
+                "constitution": 680
+              },
+              "imprint": {
+                "finalPhysicalDamage": 0,
+                "finalMagicDamage": 8,
+                "finalDotDamage": 2,
+                "finalHealingBonus": 15,
+                "hitRate": 3,
+                "criticalRate": 5,
+                "abnormalBonus": 20
+              },
+              "ring": {},
+              "trophies": {},
+              "saturation": {
+                "weapon": {},
+                "armor": {},
+                "accessory1": {},
+                "accessory2": {}
+              },
+              "selectedRing": {
+                "id": "ring_6d4fdee8-177b-4744-a21f-ad930cd381aa",
+                "name": "魔法之环",
+                "kind": "fire",
+                "level": 1,
+                "mainAttribute": "magic",
+                "secondaryAttribute": "constitution",
+                "mainValue": 800,
+                "secondaryValue": 450,
+                "restriction": "fragile",
+                "gain": "physicalMagicDamage",
+                "gainValue": 20
+              },
+              "selectedContract": {
+                "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+                "name": "27魔盲目饮命",
+                "category": "magic",
+                "archetype": "饮命者（魔力）",
+                "baseBonus": 27,
+                "multiplier": 4.76,
+                "negativeEffect": "群体盲目"
+              },
+              "ringPanelBonuses": {},
+              "selectedTrophies": [
+                {
+                  "id": "2a7054be-32ea-4417-a52b-611c494c18f0",
+                  "name": "虹彩棱镜",
+                  "attributes": {
+                    "magic": 10,
+                    "hitRate": 6.5
+                  }
+                },
+                {
+                  "id": "87ceff5b-b63f-4d45-8994-2ef8ebf66cc9",
+                  "name": "星轨罗盘",
+                  "attributes": {
+                    "magic": 12,
+                    "criticalMultiplier": 2.4,
+                    "hitRate": 1.8
+                  }
+                }
+              ],
+              "selectedHoly": {
+                "id": "holy_1",
+                "name": "法师圣迹",
+                "kind": "法师",
+                "attributes": {
+                  "strength": 0,
+                  "magic": 1560,
+                  "technique": 1560,
+                  "speed": 0,
+                  "constitution": 680
+                },
+                "holyLevel": 100,
+                "obeliskLevel": 600
+              },
+              "holyCustom": true,
+              "holyProfession": "法师",
+              "selectedImprint": {
+                "id": "imprints_0044bb7e-9abd-4165-9053-058e08762355",
+                "name": "法师辉印",
+                "kind": "法师",
+                "attributes": {
+                  "finalPhysicalDamage": 0,
+                  "finalMagicDamage": 5,
+                  "finalDotDamage": 2,
+                  "finalHealingBonus": 15,
+                  "hitRate": 3,
+                  "criticalRate": 5,
+                  "abnormalBonus": 20
+                },
+                "scope": "base",
+                "job": "法师"
+              },
+              "selectedExtraImprint": {
+                "id": "imprints_2ebd0566-c1e7-4ea1-961a-ccea1fc37cbb",
+                "name": "寒霜法师额外辉印",
+                "kind": "法师",
+                "attributes": {
+                  "finalPhysicalDamage": 0,
+                  "finalMagicDamage": 3,
+                  "finalDotDamage": 0,
+                  "finalHealingBonus": 0,
+                  "hitRate": 0,
+                  "criticalRate": 0,
+                  "abnormalBonus": 0
+                },
+                "scope": "extra",
+                "job": "寒霜法师"
+              },
+              "imprintCustom": true,
+              "gearPercentEnabled": false,
+              "selectedPerson": {
+                "id": "79c595ef-f272-4a40-8c98-668bc434ecee",
+                "name": "1080冰法",
+                "job": "寒霜法师",
+                "attributes": {
+                  "strength": 120,
+                  "magic": 1080,
+                  "technique": 850,
+                  "speed": 500,
+                  "constitution": 640,
+                  "armor": 26,
+                  "resistance": 74
+                }
+              },
+              "selectedStone": {
+                "id": "331da020-eb07-44bc-9303-1833b30aac30",
+                "name": "耀晶石",
+                "kind": "唯一魔石",
+                "attributes": {
+                  "strength": 0,
+                  "magic": 80,
+                  "technique": 50,
+                  "speed": 0,
+                  "constitution": 50,
+                  "hitRate": 15
+                }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.22,
+                "technique": 1.0,
+                "speed": 1.0,
+                "constitution": 1.0
+              }
+            }
+          },
+          {
+            "name": "角色 3",
+            "enabled": true,
+            "job": "灵魂贤者",
+            "skillGroup": "group_41999948-f187-48be-8078-e3ff5e8be708",
+            "firstStrike": false,
+            "lifetime": 180,
+            "stats": {
+              "weaponPower": 714.5,
+              "strength": 204.0,
+              "magic": 10387.7528,
+              "technique": 6872.2828,
+              "speed": 850.0,
+              "constitution": 3513.54,
+              "criticalRate": 35,
+              "hitRate": 54.5,
+              "ignoreArmor": 200,
+              "ignoreResistance": 2250,
+              "abnormalBonus": 75,
+              "physicalDamage": 0,
+              "finalPhysicalDamage": 0,
+              "magicDamage": 1.8,
+              "finalMagicDamage": 5,
+              "dotDamage": 0,
+              "finalDotDamage": 2,
+              "healingBonus": 0,
+              "finalHealingBonus": 15,
+              "unload": 500,
+              "criticalMultiplier": 59,
+              "physicalSingleLifesteal": 0,
+              "magicSingleLifesteal": 0,
+              "physicalAreaLifesteal": 0,
+              "magicAreaLifesteal": 0,
+              "armor": 574.5,
+              "resistance": 710.5,
+              "dodgeRate": 0,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_c658d162dad25af5201c",
+              "armor": "wiki_5d98f9410020064b5320",
+              "accessory1": "wiki_d298c9877ad2016bb7ff",
+              "accessory2": "wiki_96cf0f054c450871bad3",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_a3adb0f5-44b2-46f6-ab39-5e6e7a2b4def",
+              "name": "魔焰之环",
+              "kind": "fire",
+              "level": 1,
+              "mainAttribute": "magic",
+              "secondaryAttribute": "technique",
+              "mainValue": 800,
+              "secondaryValue": 450,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 20
+            },
+            "selectedContract": {
+              "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+              "name": "27魔盲目饮命",
+              "category": "magic",
+              "archetype": "饮命者（魔力）",
+              "baseBonus": 27,
+              "multiplier": 4.76,
+              "negativeEffect": "群体盲目"
+            },
+            "contract": "不激活",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 4.76,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
+            "specialSources": {
+              "day10": {
+                "strength": 120,
+                "magic": 1080,
+                "technique": 900,
+                "speed": 500,
+                "constitution": 565,
+                "armor": 20,
+                "resistance": 100
+              },
+              "stone": {
+                "strength": 0,
+                "magic": 80,
+                "technique": 60,
+                "speed": 0,
+                "constitution": 40,
+                "hitRate": 15
+              },
+              "contract": {},
+              "holy": {
+                "strength": 0,
+                "magic": 1560,
+                "technique": 1560,
+                "speed": 0,
+                "constitution": 680
+              },
+              "imprint": {
+                "finalPhysicalDamage": 0,
+                "finalMagicDamage": 5,
+                "finalDotDamage": 2,
+                "finalHealingBonus": 15,
+                "hitRate": 3,
+                "criticalRate": 5,
+                "abnormalBonus": 20
+              },
+              "ring": {},
+              "trophies": {},
+              "saturation": {
+                "weapon": {},
+                "armor": {},
+                "accessory1": {},
+                "accessory2": {}
+              },
+              "selectedRing": {
+                "id": "ring_a3adb0f5-44b2-46f6-ab39-5e6e7a2b4def",
+                "name": "魔焰之环",
+                "kind": "fire",
+                "level": 1,
+                "mainAttribute": "magic",
+                "secondaryAttribute": "technique",
+                "mainValue": 800,
+                "secondaryValue": 450,
+                "restriction": "fragile",
+                "gain": "physicalMagicDamage",
+                "gainValue": 20
+              },
+              "selectedContract": {
+                "id": "contract_fef87b5f-3f34-4cdf-885d-767c54d23e0d",
+                "name": "27魔盲目饮命",
+                "category": "magic",
+                "archetype": "饮命者（魔力）",
+                "baseBonus": 27,
+                "multiplier": 4.76,
+                "negativeEffect": "群体盲目"
+              },
+              "ringPanelBonuses": {},
+              "selectedTrophies": [
+                {
+                  "id": "bdd0ed5d-328b-4e5c-9fa5-04f1dab7f4db",
+                  "name": "黑凝矿盐",
+                  "attributes": {
+                    "magic": 12.5,
+                    "technique": 2.8,
+                    "adventureGoldBonus": 7.5,
+                    "adventureSoulBonus": 7.5
+                  }
+                },
+                {
+                  "id": "24f551dc-212c-4edf-9f0e-652795002853",
+                  "name": "回魂香炉",
+                  "attributes": {
+                    "magic": 11.5,
+                    "magicDamage": 1.8,
+                    "hitRate": 1.5
+                  }
+                }
+              ],
+              "selectedHoly": {
+                "id": "holy_1",
+                "name": "法师圣迹",
+                "kind": "法师",
+                "attributes": {
+                  "strength": 0,
+                  "magic": 1560,
+                  "technique": 1560,
+                  "speed": 0,
+                  "constitution": 680
+                },
+                "holyLevel": 100,
+                "obeliskLevel": 600
+              },
+              "holyCustom": true,
+              "holyProfession": "法师",
+              "selectedImprint": {
+                "id": "imprints_0044bb7e-9abd-4165-9053-058e08762355",
+                "name": "法师辉印",
+                "kind": "法师",
+                "attributes": {
+                  "finalPhysicalDamage": 0,
+                  "finalMagicDamage": 5,
+                  "finalDotDamage": 2,
+                  "finalHealingBonus": 15,
+                  "hitRate": 3,
+                  "criticalRate": 5,
+                  "abnormalBonus": 20
+                },
+                "scope": "base",
+                "job": "法师"
+              },
+              "selectedExtraImprint": {
+                "id": "imprints_707eb5e9-ced4-41bc-8337-c043bb8b0526",
+                "name": "灵魂贤者额外辉印",
+                "kind": "法师",
+                "attributes": {
+                  "finalPhysicalDamage": 0,
+                  "finalMagicDamage": 0,
+                  "finalDotDamage": 0,
+                  "finalHealingBonus": 0,
+                  "hitRate": 0,
+                  "criticalRate": 0,
+                  "abnormalBonus": 0
+                },
+                "scope": "extra",
+                "job": "灵魂贤者"
+              },
+              "imprintCustom": true,
+              "gearPercentEnabled": false,
+              "selectedPerson": {
+                "id": "80ad9220-af4c-49a1-9af8-69ec65c1bce4",
+                "name": "1080魂贤",
+                "job": "灵魂贤者",
+                "attributes": {
+                  "strength": 120,
+                  "magic": 1080,
+                  "technique": 900,
+                  "speed": 500,
+                  "constitution": 565,
+                  "armor": 20,
+                  "resistance": 100
+                }
+              },
+              "selectedStone": {
+                "id": "bf03a529-cd76-4cc8-b43b-7be324a9a132",
+                "name": "龙巫妖之石",
+                "kind": "唯一魔石",
+                "attributes": {
+                  "strength": 0,
+                  "magic": 80,
+                  "technique": 60,
+                  "speed": 0,
+                  "constitution": 40,
+                  "hitRate": 15
+                }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.24,
+                "technique": 1.028,
+                "speed": 1.0,
+                "constitution": 1.0
+              }
+            }
+          },
+          {
+            "name": "角色 4",
+            "enabled": true,
+            "job": "夜魇",
+            "skillGroup": "group_7b2f603d-b10d-4760-b352-f89ef84ff57b",
+            "firstStrike": false,
+            "lifetime": 180,
+            "stats": {
+              "weaponPower": 558.5,
+              "strength": 2286.5,
+              "magic": 170.0,
+              "technique": 5840.03,
+              "speed": 10107.5414,
+              "constitution": 3561.66,
+              "criticalRate": 15,
+              "hitRate": 52,
+              "ignoreArmor": 2000,
+              "ignoreResistance": 350,
+              "abnormalBonus": 0,
+              "physicalDamage": 5.5,
+              "finalPhysicalDamage": 7,
+              "magicDamage": 0,
+              "finalMagicDamage": 0,
+              "dotDamage": 0,
+              "finalDotDamage": 6,
+              "healingBonus": 18,
+              "finalHealingBonus": 5,
+              "unload": 0,
+              "criticalMultiplier": 12,
+              "physicalSingleLifesteal": 5,
+              "magicSingleLifesteal": 5,
+              "physicalAreaLifesteal": 5,
+              "magicAreaLifesteal": 5,
+              "armor": 736.6,
+              "resistance": 719.6,
+              "dodgeRate": 30,
+              "dodge": 0,
+              "load": 0,
+              "physicalBlock": 0,
+              "magicBlock": 0
+            },
+            "equipment": {
+              "weapon": "wiki_4dca92550f5257e46380",
+              "armor": "wiki_3002f716c0e6f55d69c2",
+              "accessory1": "wiki_0f44d6a1b5623c3c8a8e",
+              "accessory2": "wiki_545e106ecf9954cd5df2",
+              "stone": ""
+            },
+            "selectedRing": {
+              "id": "ring_132a162d-0b0e-421f-8d1c-3eba1e8c021b",
+              "name": "冥火之环",
+              "kind": "fire",
+              "level": 1,
+              "mainAttribute": "speed",
+              "secondaryAttribute": "technique",
+              "mainValue": 800,
+              "secondaryValue": 450,
+              "restriction": "fragile",
+              "gain": "physicalMagicDamage",
+              "gainValue": 20
+            },
+            "selectedContract": {
+              "id": "contract_1f6d405b-5f07-4692-ad22-d3b54dc4379a",
+              "name": "27盲目饮命速",
+              "category": "speed",
+              "archetype": "饮命者（速度）",
+              "baseBonus": 27,
+              "multiplier": 2.38,
+              "negativeEffect": "群体盲目"
+            },
+            "contract": "不激活",
+            "negativeEffect": "群体盲目",
+            "skillMultiplier": 2.38,
+            "ringPanelIncluded": false,
+            "ringPanelBonuses": {},
+            "ringBattleMultipliers": {},
+            "specialSources": {
+              "day10": {
+                "strength": 500,
+                "magic": 100,
+                "technique": 970,
+                "speed": 1065,
+                "constitution": 530,
+                "armor": 43,
+                "resistance": 33
+              },
+              "stone": {
+                "strength": 15,
+                "magic": 0,
+                "technique": 30,
+                "speed": 85,
+                "constitution": 50,
+                "hitRate": 15
+              },
+              "contract": {},
+              "holy": {
+                "strength": 400,
+                "magic": 0,
+                "technique": 1560,
+                "speed": 1160,
+                "constitution": 680
+              },
+              "imprint": {
+                "finalPhysicalDamage": 7,
+                "finalMagicDamage": 0,
+                "finalDotDamage": 6,
+                "finalHealingBonus": 5,
+                "hitRate": 3,
+                "criticalRate": 5,
+                "abnormalBonus": 25
+              },
+              "ring": {},
+              "trophies": {},
+              "saturation": {
+                "weapon": {},
+                "armor": {},
+                "accessory1": {},
+                "accessory2": {}
+              },
+              "selectedRing": {
+                "id": "ring_132a162d-0b0e-421f-8d1c-3eba1e8c021b",
+                "name": "冥火之环",
+                "kind": "fire",
+                "level": 1,
+                "mainAttribute": "speed",
+                "secondaryAttribute": "technique",
+                "mainValue": 800,
+                "secondaryValue": 450,
+                "restriction": "fragile",
+                "gain": "physicalMagicDamage",
+                "gainValue": 20
+              },
+              "selectedContract": {
+                "id": "contract_1f6d405b-5f07-4692-ad22-d3b54dc4379a",
+                "name": "27盲目饮命速",
+                "category": "speed",
+                "archetype": "饮命者（速度）",
+                "baseBonus": 27,
+                "multiplier": 2.38,
+                "negativeEffect": "群体盲目"
+              },
+              "ringPanelBonuses": {},
+              "selectedTrophies": [
+                {
+                  "id": "cf106d4c-69b3-49a1-86a4-26c9d97f503d",
+                  "name": "蛮荒药杵",
+                  "attributes": {
+                    "speed": 12,
+                    "physicalDamage": 1.5
+                  }
+                },
+                {
+                  "id": "a6ffab10-e6c6-44e6-b3b9-4b3e8c6753b3",
+                  "name": "月蚀绘兔",
+                  "attributes": {
+                    "speed": 10,
+                    "physicalDamage": 4
+                  }
+                }
+              ],
+              "selectedHoly": {
+                "id": "holy_2",
+                "name": "潜行者圣迹",
+                "kind": "潜行者",
+                "attributes": {
+                  "strength": 400,
+                  "magic": 0,
+                  "technique": 1560,
+                  "speed": 1160,
+                  "constitution": 680
+                },
+                "holyLevel": 100,
+                "obeliskLevel": 600
+              },
+              "holyCustom": true,
+              "holyProfession": "潜行者",
+              "selectedImprint": {
+                "id": "imprints_f8d14ed0-cd45-4652-971d-5fcde989b3b4",
+                "name": "潜行者辉印",
+                "kind": "潜行者",
+                "attributes": {
+                  "finalPhysicalDamage": 4,
+                  "finalMagicDamage": 0,
+                  "finalDotDamage": 6,
+                  "finalHealingBonus": 5,
+                  "hitRate": 3,
+                  "criticalRate": 5,
+                  "abnormalBonus": 25
+                },
+                "scope": "base",
+                "job": "潜行者"
+              },
+              "selectedExtraImprint": {
+                "id": "imprints_1976d84d-0113-45e1-924a-7dad15016163",
+                "name": "夜魇额外辉印",
+                "kind": "潜行者",
+                "attributes": {
+                  "finalPhysicalDamage": 3,
+                  "finalMagicDamage": 0,
+                  "finalDotDamage": 0,
+                  "finalHealingBonus": 0,
+                  "hitRate": 0,
+                  "criticalRate": 0,
+                  "abnormalBonus": 0
+                },
+                "scope": "extra",
+                "job": "夜魇"
+              },
+              "imprintCustom": true,
+              "gearPercentEnabled": false,
+              "selectedPerson": {
+                "id": "8e01da9f-7c4f-4cb4-96f5-e88a7f94cf4b",
+                "name": "1065-600",
+                "job": "夜魇",
+                "attributes": {
+                  "strength": 500,
+                  "magic": 100,
+                  "technique": 970,
+                  "speed": 1065,
+                  "constitution": 530,
+                  "armor": 43,
+                  "resistance": 33
+                }
+              },
+              "selectedStone": {
+                "id": "ab571f51-eb2a-4cc1-bd8c-53149d06656e",
+                "name": "虚构石",
+                "kind": "唯一魔石",
+                "attributes": {
+                  "strength": 15,
+                  "magic": 0,
+                  "technique": 30,
+                  "speed": 85,
+                  "constitution": 50,
+                  "hitRate": 15
+                }
+              },
+              "ringBattleMultipliers": {
+                "strength": 1.0,
+                "magic": 1.0,
+                "technique": 1.0,
+                "speed": 1.22,
+                "constitution": 1.0
+              }
+            }
+          }
+        ]
+      },
+      "libraryId": "library_0750c003358c41e6a413aa9f8d7f3c20"
     }
   ],
-  "activeId": "config_ec90cf5b38f2426b842602656f3c2ee1",
+  "activeId": "config_13a81dce5e0f42e89c761a1b9f18da89",
   "initialized": true,
   "libraries": [
     {
