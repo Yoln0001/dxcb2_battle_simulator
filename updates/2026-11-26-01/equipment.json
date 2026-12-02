@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "action": "add",
+      "name": "星辰护手",
+      "id": "wiki_0b2132768b2709210d9",
+      "attributes": [
+        {
+          "name": "护甲",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "抗性",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "命中率",
+          "value": 10,
+          "unit": "%"
+        },
+        {
+          "name": "暴击伤害系数",
+          "value": 6,
+          "unit": "%"
+        },
+        {
+          "name": "无视护甲",
+          "value": 300,
+          "unit": "点"
+        }
+      ],
+      "effects": [],
+      "changes": [],
+      "sources": [
+        {
+          "label": "官方公开资源补丁，资源版本1.99837，svnVersion 266763；res/design.dat；2026-11-26读取并与前一补丁266373_266377比较",
+          "url": "http://dungeondl.leiting.com/patch/release/d2patch_266378_266763.zip"
+        },
+        {
+          "label": "官方版本清单",
+          "url": "https://update.leiting.com/dungeon/release/version.manifest"
+        }
+      ],
+      "status": "imported",
+      "notes": "来源为游戏equipattribute表，原始编号216（不是百科库ID）。\n百科库ID、具体武器职业、获取途径和iOS开放状态待核对；名称按配置原文保留，不补造★。\n护甲范围：25～40点。\n抗性范围：25～40点。\n免疫标记immuTag=13，尚未确认游戏显示含义，不按status表同号解释。\n以下原始字段含义或完整档位仍待核对，不当作已确认面板属性：{\"antiStr\": 700, \"rune\": 6238, \"runeNum\": 2, \"crystalNet\": 0, \"transform\": \"\", \"type\": 7, \"proficiency\": 5}\n力量、魔力、技巧、速度、体质等随机/符文属性未完成解析，不能视为0；辉印适用条件、套装实际显示及未明示的持续/叠层行为待游戏内核对。",
+      "type": "饰品",
+      "weaponClass": null
+    },
+    {
+      "action": "add",
+      "name": "天命时轮",
+      "id": "wiki_fbb604504aaf2034d5b",
+      "attributes": [
+        {
+          "name": "护甲",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "抗性",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "命中率",
+          "value": 15,
+          "unit": "%"
+        },
+        {
+          "name": "回复效果",
+          "value": 15,
+          "unit": "%"
+        },
+        {
+          "name": "异常附加率",
+          "value": 30,
+          "unit": "%"
+        },
+        {
+          "name": "无视护甲",
+          "value": 300,
+          "unit": "点"
+        },
+        {
+          "name": "无视抗性",
+          "value": 300,
+          "unit": "点"
+        }
+      ],
+      "effects": [
+        {
+          "name": "坚盾",
+          "description": "在使用回复技能时，50%的概率为我方全体附加坚盾（提高技巧x0.075点护甲），持续8秒。"
+        },
+        {
+          "name": "天使之佑",
+          "description": "在战斗开始时，为自身附加天使之佑（每秒回复4500点生命值），重伤后失效。"
+        },
+        {
+          "name": "天使之颂",
+          "description": "在战斗开始时，对自身附加天使之颂（提高25%技巧）。"
+        },
+        {
+          "name": "辉印",
+          "description": "辉印：【全职业】最终持续伤害提高3%"
+        }
+      ],
+      "changes": [],
+      "sources": [
+        {
+          "label": "官方公开资源补丁，资源版本1.99837，svnVersion 266763；res/design.dat；2026-11-26读取并与前一补丁266373_266377比较",
+          "url": "http://dungeondl.leiting.com/patch/release/d2patch_266378_266763.zip"
+        },
+        {
+          "label": "官方版本清单",
+          "url": "https://update.leiting.com/dungeon/release/version.manifest"
+        }
+      ],
+      "status": "imported",
+      "notes": "来源为游戏equipattribute表，原始编号218（不是百科库ID）。\n百科库ID、具体武器职业、获取途径和iOS开放状态待核对；名称按配置原文保留，不补造★。\n护甲范围：12～24点。\n抗性范围：12～24点。\n以下原始字段含义或完整档位仍待核对，不当作已确认面板属性：{\"antiStr\": 0, \"rune\": 6239, \"runeNum\": 2, \"crystalNet\": 141, \"transform\": \"\", \"type\": 7, \"proficiency\": 5}\n力量、魔力、技巧、速度、体质等随机/符文属性未完成解析，不能视为0；辉印适用条件、套装实际显示及未明示的持续/叠层行为待游戏内核对。",
+      "type": "饰品",
+      "weaponClass": null
+    },
+    {
+      "action": "add",
+      "name": "绝影·龙光",
+      "id": "wiki_16b76edaf229d993364",
+      "attributes": [
+        {
+          "name": "武器威力",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "命中率",
+          "value": 10,
+          "unit": "%"
+        },
+        {
+          "name": "暴击伤害系数",
+          "value": 15,
+          "unit": "%"
+        },
+        {
+          "name": "无视护甲",
+          "value": 1600,
+          "unit": "点"
+        }
+      ],
+      "effects": [
+        {
+          "name": "霜寒剑影★ 套装",
+          "description": "套装需求件数：2。\n日阶剑豪强化技能「鹰落斩」：\n「技能系数调整（力量+2.1，技巧+2.1），冷却时间-0.6秒」\n日阶剑豪强化技能「杀机暴起」：\n「技能系数调整（力量+3.7），基础命中率-10%，基础暴击率-10%，冷却时间-0.3秒」"
+        }
+      ],
+      "changes": [],
+      "sources": [
+        {
+          "label": "官方公开资源补丁，资源版本1.99837，svnVersion 266763；res/design.dat；2026-11-26读取并与前一补丁266373_266377比较",
+          "url": "http://dungeondl.leiting.com/patch/release/d2patch_266378_266763.zip"
+        },
+        {
+          "label": "官方版本清单",
+          "url": "https://update.leiting.com/dungeon/release/version.manifest"
+        }
+      ],
+      "status": "imported",
+      "notes": "来源为游戏equipattribute表，原始编号219（不是百科库ID）。\n百科库ID、具体武器职业、获取途径和iOS开放状态待核对；名称按配置原文保留，不补造★。\n武器威力范围：674～833点。\n以下原始字段含义或完整档位仍待核对，不当作已确认面板属性：{\"antiStr\": 2500, \"rune\": 6240, \"runeNum\": 2, \"crystalNet\": 142, \"transform\": \"485\", \"type\": 1, \"proficiency\": 5}\n力量、魔力、技巧、速度、体质等随机/符文属性未完成解析，不能视为0；辉印适用条件、套装实际显示及未明示的持续/叠层行为待游戏内核对。",
+      "type": "武器",
+      "weaponClass": null
+    },
+    {
+      "action": "add",
+      "name": "绝影·焕雷",
+      "id": "wiki_067f9e5c12e90afd945",
+      "attributes": [
+        {
+          "name": "护甲",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "抗性",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "暴击伤害系数",
+          "value": 6,
+          "unit": "%"
+        },
+        {
+          "name": "无视护甲",
+          "value": 200,
+          "unit": "点"
+        }
+      ],
+      "effects": [
+        {
+          "name": "辉印",
+          "description": "辉印：【战士】最终物理伤害提高1%"
+        },
+        {
+          "name": "霜寒剑影★ 套装",
+          "description": "套装需求件数：2。\n日阶剑豪强化技能「鹰落斩」：\n「技能系数调整（力量+2.1，技巧+2.1），冷却时间-0.6秒」\n日阶剑豪强化技能「杀机暴起」：\n「技能系数调整（力量+3.7），基础命中率-10%，基础暴击率-10%，冷却时间-0.3秒」"
+        }
+      ],
+      "changes": [],
+      "sources": [
+        {
+          "label": "官方公开资源补丁，资源版本1.99837，svnVersion 266763；res/design.dat；2026-11-26读取并与前一补丁266373_266377比较",
+          "url": "http://dungeondl.leiting.com/patch/release/d2patch_266378_266763.zip"
+        },
+        {
+          "label": "官方版本清单",
+          "url": "https://update.leiting.com/dungeon/release/version.manifest"
+        }
+      ],
+      "status": "imported",
+      "notes": "来源为游戏equipattribute表，原始编号220（不是百科库ID）。\n百科库ID、具体武器职业、获取途径和iOS开放状态待核对；名称按配置原文保留，不补造★。\n护甲范围：116～143点。\n抗性范围：116～143点。\n以下原始字段含义或完整档位仍待核对，不当作已确认面板属性：{\"antiStr\": 0, \"rune\": 6241, \"runeNum\": 2, \"crystalNet\": 0, \"transform\": \"486\", \"type\": 6, \"proficiency\": 5}\n力量、魔力、技巧、速度、体质等随机/符文属性未完成解析，不能视为0；辉印适用条件、套装实际显示及未明示的持续/叠层行为待游戏内核对。",
+      "type": "护甲",
+      "weaponClass": null
+    },
+    {
+      "action": "add",
+      "name": "神力假面",
+      "id": "wiki_588b6e47ad002a6778d",
+      "attributes": [
+        {
+          "name": "护甲",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "抗性",
+          "value": null,
+          "unit": "点"
+        },
+        {
+          "name": "命中率",
+          "value": 10,
+          "unit": "%"
+        },
+        {
+          "name": "暴击伤害系数",
+          "value": 12,
+          "unit": "%"
+        },
+        {
+          "name": "无视护甲",
+          "value": 500,
+          "unit": "点"
+        }
+      ],
+      "effects": [
+        {
+          "name": "神力耀光",
+          "description": "在受到物理攻击时，5%的概率对我方全体附加力量提升（提高力量x0.5点力量），持续15秒。"
+        },
+        {
+          "name": "神力光印",
+          "description": "在战斗开始时，对自身附加神力光印（提高77%力量）。"
+        },
+        {
+          "name": "辉印",
+          "description": "辉印：【战士】最终物理伤害提高3%"
+        }
+      ],
+      "changes": [],
+      "sources": [
+        {
+          "label": "官方公开资源补丁，资源版本1.99837，svnVersion 266763；res/design.dat；2026-11-26读取并与前一补丁266373_266377比较",
+          "url": "http://dungeondl.leiting.com/patch/release/d2patch_266378_266763.zip"
+        },
+        {
+          "label": "官方版本清单",
+          "url": "https://update.leiting.com/dungeon/release/version.manifest"
+        }
+      ],
+      "status": "imported",
+      "notes": "来源为游戏equipattribute表，原始编号221（不是百科库ID）。\n百科库ID、具体武器职业、获取途径和iOS开放状态待核对；名称按配置原文保留，不补造★。\n护甲范围：26～42点。\n抗性范围：24～40点。\n以下原始字段含义或完整档位仍待核对，不当作已确认面板属性：{\"antiStr\": 0, \"rune\": 6242, \"runeNum\": 2, \"crystalNet\": 143, \"transform\": \"487\", \"type\": 7, \"proficiency\": 6}\n力量、魔力、技巧、速度、体质等随机/符文属性未完成解析，不能视为0；辉印适用条件、套装实际显示及未明示的持续/叠层行为待游戏内核对。",
+      "type": "饰品",
+      "weaponClass": null
+    }
+  ]
+}
