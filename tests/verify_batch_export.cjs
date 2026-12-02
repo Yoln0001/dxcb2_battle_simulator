@@ -63,6 +63,7 @@ const data = {
   pass_rate: 12.3,
   all_alive_rate: 45.6,
   all_alive_battles: 456,
+  failure_breakdown: { timeout: 500, timed_wipe: 456, early_defeat: 377 },
   expected_damage: 10000000,
   characters: [1, 2, 3, 4].map((index) => ({
     index,
@@ -95,7 +96,7 @@ const config = {
 (async () => {
   await context.window.BatchResultExport.download(data, config);
   assert.equal(canvas.width, 3200);
-  assert.equal(canvas.height, 1580);
+  assert.equal(canvas.height, 1664);
   for (const label of [
     "力量",
     "体质",
@@ -128,6 +129,9 @@ const config = {
     "全员存活比例：45.6%",
     "通过率：12.3%",
     "战斗场次：1,000",
+    "到时未击败（伤害不足） 500 场（50%）",
+    "其中被 Boss 全体定时击杀 456 场（45.6%）",
+    "提前团灭 377 场（37.7%）",
     "未参战",
   ])
     assert(strings.includes(value), value);

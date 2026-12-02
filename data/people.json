@@ -210,6 +210,20 @@
         "armor": 43,
         "resistance": 33
       }
+    },
+    {
+      "id": "cb3aa4a0-4f5a-4b4d-8130-c4842714b3a2",
+      "name": "1048 829剑豪",
+      "job": "剑豪",
+      "attributes": {
+        "strength": 1048,
+        "magic": 149,
+        "technique": 615,
+        "speed": 601,
+        "constitution": 829,
+        "armor": 64,
+        "resistance": 36
+      }
     }
   ]
 }

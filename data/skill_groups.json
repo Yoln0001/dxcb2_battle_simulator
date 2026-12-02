@@ -3799,6 +3799,257 @@
       ],
       "selfBuff": [],
       "opening": []
+    },
+    {
+      "scope": {
+        "kind": "general"
+      },
+      "schemaVersion": 2,
+      "id": "group_34aeecc4-d550-4214-97f0-d0c9e53f7594",
+      "name": "始终鹰落斩Lv.8★",
+      "job": "剑豪",
+      "entry": "node_4fdfb3b5-f736-4e1e-99d5-17c556c9d307",
+      "subgroups": [
+        {
+          "id": "subgroup_c9dff419-e33c-4232-a42f-81016a17101f",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_4fdfb3b5-f736-4e1e-99d5-17c556c9d307",
+              "skillId": "skill_09e145cd-3ec0-49b6-9ba1-4f1d0985ce09",
+              "next": "",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              }
+            }
+          ],
+          "nextGroup": "subgroup_c9dff419-e33c-4232-a42f-81016a17101f",
+          "healthBranch": null,
+          "conditionsEnabled": false
+        }
+      ],
+      "selfBuff": [],
+      "opening": []
+    },
+    {
+      "scope": {
+        "kind": "general"
+      },
+      "schemaVersion": 2,
+      "id": "group_1352cfe3-838a-421d-90e9-16944cdc2390",
+      "name": "始终杀机暴起Lv.8★",
+      "job": "剑豪",
+      "entry": "node_4fdfb3b5-f736-4e1e-99d5-17c556c9d307",
+      "subgroups": [
+        {
+          "id": "subgroup_c9dff419-e33c-4232-a42f-81016a17101f",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_4fdfb3b5-f736-4e1e-99d5-17c556c9d307",
+              "skillId": "skill_18712ffe-d8d6-4280-aee0-35841d68b0ba",
+              "next": "",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              }
+            }
+          ],
+          "nextGroup": "subgroup_c9dff419-e33c-4232-a42f-81016a17101f",
+          "healthBranch": null,
+          "conditionsEnabled": false
+        }
+      ],
+      "selfBuff": [],
+      "opening": []
+    },
+    {
+      "scope": {
+        "kind": "general"
+      },
+      "schemaVersion": 2,
+      "id": "group_45f8f2a4-5686-450f-8005-c9819ac2d83e",
+      "name": "始终裁决之雷Lv.8",
+      "job": "圣光贤者",
+      "entry": "node_86dc5c50-8048-4def-b920-e94f8805a74c",
+      "subgroups": [
+        {
+          "id": "subgroup_b0136894-cfba-4df8-8af0-2eb12aa39a83",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_86dc5c50-8048-4def-b920-e94f8805a74c",
+              "skillId": "skill_c108e899-f6a9-4eb1-830c-a7dedd386564",
+              "next": "",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              }
+            }
+          ],
+          "nextGroup": "subgroup_b0136894-cfba-4df8-8af0-2eb12aa39a83",
+          "healthBranch": null,
+          "conditionsEnabled": false
+        }
+      ],
+      "selfBuff": [],
+      "opening": []
+    },
+    {
+      "scope": {
+        "kind": "boss",
+        "bossId": "0f3fdc6e-2749-419b-9678-1dfa376efe6c",
+        "bossName": "圣者的幻影",
+        "libraryId": "a189af57-4be6-4e8b-9104-a39e261c94d1",
+        "libraryName": "图52"
+      },
+      "schemaVersion": 2,
+      "id": "group_15b19200-ff77-4818-bf2d-5fdaa9f88603",
+      "name": "图52圣者的幻影带圣光5影心+8月宗",
+      "job": "寒霜法师",
+      "entry": "node_b6bd4c64-f0c9-49c0-9b91-7bf8b8e11638",
+      "subgroups": [
+        {
+          "id": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_b6bd4c64-f0c9-49c0-9b91-7bf8b8e11638",
+              "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+              "next": "",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              },
+              "decision": {
+                "cases": [
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "layers",
+                        "comparison": "lt",
+                        "effect": "buff",
+                        "name": "幽影启灵",
+                        "value": 5
+                      },
+                      {
+                        "subject": "anyAlly",
+                        "metric": "layers",
+                        "comparison": "lt",
+                        "effect": "buff",
+                        "name": "月之宗主回春",
+                        "value": 8
+                      }
+                    ],
+                    "logic": "any",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a",
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  },
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "remaining",
+                        "comparison": "gte",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "value": 10.5
+                      },
+                      {
+                        "subject": "position",
+                        "metric": "layers",
+                        "comparison": "eq",
+                        "position": 4,
+                        "effect": "buff",
+                        "name": "魔力淬炼",
+                        "value": 2
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  },
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "remaining",
+                        "comparison": "gte",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "value": 10.5
+                      },
+                      {
+                        "subject": "position",
+                        "metric": "layers",
+                        "comparison": "lt",
+                        "position": 4,
+                        "effect": "buff",
+                        "name": "魔力淬炼",
+                        "value": 2
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a",
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  }
+                ],
+                "elseTargetSelection": "lowestHp",
+                "elseSkillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+                "elseNextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a"
+              }
+            }
+          ],
+          "nextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a",
+          "healthBranch": null,
+          "conditionsEnabled": true
+        },
+        {
+          "id": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_73775bdd-4f3e-427a-bef0-69bb1519ac62",
+              "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+              "next": "",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              }
+            }
+          ],
+          "nextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+          "healthBranch": null,
+          "conditionsEnabled": false
+        }
+      ],
+      "selfBuff": [],
+      "opening": []
     }
   ]
 }

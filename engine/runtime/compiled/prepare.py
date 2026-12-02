@@ -72,6 +72,8 @@ DEBUFFS = {
     "weakness": 5,
     "fear": 6,
     "lifeLoss": 7,
+    "armorDecay": 8,
+    "resistanceDecay": 9,
 }
 TYPES = {"physical": 0, "magic": 1, "none": 2, "receivedPhysical": 10, "receivedMagic": 11}
 TARGET_SELECTIONS = {
@@ -281,6 +283,10 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
             raise BattleConfigurationError("攻击命中计算要求目标速度大于0")
         return idx
 
+    from backend.skill_groups.validation import STATUS_OPERATORS
+    from ..status_checks import status_reference, status_subjects
+    from .boss import KINDS as BOSS_KINDS
+
     nodes = []
     entries = np.full(4, -1, dtype=np.int64)
     for i, row in enumerate(config["characters"]):
@@ -318,6 +324,7 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
                 "noAllyHealthBelow": 2,
                 "never": 3,
                 "memberStatus": 4,
+                "statusChecks": 5,
             }
             negative = release.get("requiredDebuff")
             positive = release.get("absentBuff")
@@ -370,9 +377,47 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
                     release.get("operationDelay", 0),
                 ]
             )
+            if release["kind"] == "statusChecks":
+                nodes[-1][11] = int(release.get("logic", "all") == "all")
+                nodes[-1][12] = int(release.get("sameMember", False))
+                for check in release["checks"]:
+                    subject_mask = sum(
+                        1 << (member.index - 1)
+                        for member in status_subjects(battle.state.characters, i + 1, check)
+                    ) if check["subject"] != "boss" else -1
+                    kind, key, source = status_reference(battle, check)
+                    if kind == "allyBuff":
+                        value = name_id(key)
+                        if source != -1:
+                            source = -2 if source == "regeneration" else A.get(source, -3)
+                    elif kind == "allyDebuff":
+                        value = BOSS_KINDS.index(key) if key in BOSS_KINDS else -1
+                    elif kind == "bossDebuff":
+                        value = DEBUFFS.get(key, -1)
+                    elif kind == "bossBuff":
+                        value = key
+                    else:
+                        value = -1
+                    nodes[-1].extend((
+                        subject_mask,
+                        ("allyBuff", "allyDebuff", "bossBuff", "bossDebuff", "sacrifice", "health").index(kind),
+                        value, source, STATUS_OPERATORS.index(check["comparison"]),
+                        check.get("value", check.get("layers", 0)),
+                        int(check.get("metric") == "remaining"), int(check.get("negate", False)),
+                    ))
+    node_width = max((len(node) for node in nodes), default=19)
+    for node in nodes:
+        node.extend([-2] * (node_width - len(node)))
     initial = np.zeros((4, len(ATTRS)))
     enabled = np.zeros(4, dtype=np.int64)
-    health = np.zeros((4, 6))
+    health = np.zeros((4, 8))
+    from ..contracts import MOON_REGENERATION
+
+    body_contract = battle.state.constitution_contract
+    moon_id = (
+        name_id(MOON_REGENERATION)
+        if body_contract and body_contract[0] == "月之宗主" else -1
+    )
     for i, c in enumerate(battle.state.characters):
         enabled[i] = c.enabled
         for key, value in c.stats.items():
@@ -387,7 +432,9 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
                 reduce_ally_recovery(battle.state, 1, kind=kind, recipient=c)
                 for kind in ("lifesteal", "healing", "regeneration")
             ],
-            0,
+            body_contract[2] if body_contract and body_contract[:2] == ("安详女神", c.index) else 0,
+            body_contract[2] if moon_id >= 0 else 0,
+            moon_id,
         ]
         for buff in c.buffs:
             name_id(buff.name)
@@ -494,20 +541,20 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
             ),
         )
     )
+    immunity_keys = (
+        "immuneBurn",
+        "immuneBleeding",
+        "immunePlague",
+        "immuneSpeedReduction",
+        "immuneStun",
+        "immuneWeakness",
+        "immuneFear",
+        "immuneLifeLoss",
+    )
+    if any(row[0] == KINDS["debuff"] and row[7] >= DEBUFFS["armorDecay"] for row in emeta):
+        immunity_keys += ("immuneArmorDecay", "immuneResistanceDecay")
     immune = np.array(
-        [
-            bool(t.get("immuneNegativeEffects") or t.get(key))
-            for key in (
-                "immuneBurn",
-                "immuneBleeding",
-                "immunePlague",
-                "immuneSpeedReduction",
-                "immuneStun",
-                "immuneWeakness",
-                "immuneFear",
-                "immuneLifeLoss",
-            )
-        ],
+        [bool(t.get("immuneNegativeEffects") or t.get(key)) for key in immunity_keys],
         dtype=np.int64,
     )
     contract = battle.state.contract
@@ -563,7 +610,7 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
         settings,
         table(smeta, 12),
         table(scoef, len(ATTRS)),
-        np.array(nodes, dtype=np.float64).reshape((-1, 19)),
+        np.array(nodes, dtype=np.float64).reshape((-1, node_width)),
         entries,
         table(proc, 4),
         ranges,

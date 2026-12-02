@@ -107,7 +107,10 @@
           kind: "debuff",
           type: choice(
             e.type,
-            ["bleeding", "plague", "burn", "slow", "stun", "weakness", "fear", "lifeLoss"],
+            [
+              "bleeding", "plague", "burn", "slow", "stun", "weakness", "fear", "lifeLoss",
+              "armorDecay", "resistanceDecay",
+            ],
             "debuff类型",
           ),
           applicationRate: number(e.applicationRate, "异常附加率"),

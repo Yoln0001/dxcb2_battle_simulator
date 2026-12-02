@@ -26,7 +26,8 @@
     const canvas = document.createElement("canvas"),
       scale = 2,
       width = 1600,
-      height = 790;
+      failureHeight = data.failure_breakdown ? 42 : 0,
+      height = 790 + failureHeight;
     canvas.width = width * scale;
     canvas.height = height * scale;
     const ctx = canvas.getContext("2d");
@@ -54,12 +55,20 @@
     if (typeof data.all_alive_rate === "number")
       text("全员存活场次：" + format(data.all_alive_battles), 820, 182, 16, "#607781");
     text("队伍期望伤害：" + (typeof data.expected_damage === "number" ? format(data.expected_damage) : "未统计"), 40, 221, 22, "#008f83", true);
+    if (data.failure_breakdown) {
+      const { timeout, timed_wipe, early_defeat } = data.failure_breakdown;
+      const countAndRate = (count) =>
+        format(count) + " 场（" + format(count / data.total_battles * 100) + "%）";
+      text("到时未击败（伤害不足） " + countAndRate(timeout), 40, 262);
+      text("其中被 Boss 全体定时击杀 " + countAndRate(timed_wipe), 570, 262);
+      text("提前团灭 " + countAndRate(early_defeat), 1120, 262);
+    }
     for (let i = 0; i < 4; i++) {
       const c = data.characters.find((row) => row.index === i + 1) || {},
         source = config.characters?.[i] || {},
         stats = source.stats || {},
         x = 40 + i * 385,
-        y = 253,
+        y = 253 + failureHeight,
         w = 365;
       ctx.fillStyle = "#fff";
       ctx.fillRect(x, y, w, 427);
@@ -96,13 +105,13 @@
         }
       });
     }
-    text("通过率：在设定时间内击败目标的场次 / 总场次。", 40, 718, 16, "#607781");
+    text("通过率：在设定时间内击败目标的场次 / 总场次。", 40, 718 + failureHeight, 16, "#607781");
     text(
       typeof data.all_alive_rate === "number"
         ? "全员存活：四名队员均参战且存活至全体定时击杀前（未触发则按战斗结束状态），占总场次的比例。"
         : "全员存活比例：未统计。",
       40,
-      748,
+      748 + failureHeight,
       16,
       "#607781",
     );
@@ -110,7 +119,12 @@
   }
   async function download(data, config) {
     if (document.fonts?.ready) await document.fonts.ready;
-    const canvas = draw(data, config);
+    await downloadCanvas(
+      draw(data, config),
+      "战斗结果-" + data.total_battles + "场-" + (data.seed ?? Date.now()) + ".png",
+    );
+  }
+  async function downloadCanvas(canvas, filename) {
     const blob = await new Promise((resolve, reject) =>
       canvas.toBlob(
         (value) => (value ? resolve(value) : reject(Error("生成 PNG 失败"))),
@@ -120,7 +134,7 @@
     const url = URL.createObjectURL(blob),
       link = document.createElement("a");
     link.href = url;
-    link.download = "战斗结果-" + data.total_battles + "场-" + (data.seed ?? Date.now()) + ".png";
+    link.download = filename;
     document.body.append(link);
     try {
       link.click();
@@ -129,5 +143,5 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   }
-  window.BatchResultExport = { draw, download };
+  window.BatchResultExport = { draw, download, downloadCanvas };
 })();

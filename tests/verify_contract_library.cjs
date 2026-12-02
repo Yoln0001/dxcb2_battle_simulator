@@ -94,19 +94,20 @@ vm.runInContext(
   fields.archetype.value = "饮魂者";
   fields.archetype.onchange();
   assert.equal(fields.category.value, "technique");
-  assert.equal(fields.multiplier.value, 2.5);
-  assert(!fields.level);
+  assert.equal(fields.level.value, "1");
+  assert(!fields.multiplier);
   assert(!fields.baseBonus.readOnly);
   fields.baseBonus.value = "23.4";
-  fields.multiplier.value = "3.75";
+  fields.level.value = "2";
+  fields.level.onchange();
   nodes.find((n) => n.textContent === "另存为副本").onclick();
   fields.name.value = "二级饮魂者";
   await nodes.find((n) => n.tag === "form").onsubmit({ preventDefault() {} });
   const data = JSON.parse(storage["dungeon2-contract-library-v1"]);
   assert.equal(data.length, 15);
-  assert(!("level" in data.at(-1)));
+  assert.equal(data.at(-1).level, 2);
   assert.equal(data.at(-1).baseBonus, 23.4);
-  assert.equal(data.at(-1).multiplier, 3.75);
+  assert.equal(data.at(-1).multiplier, 3);
   const host = new Node("div"),
     active = new Node("select"),
     negative = new Node("select"),
@@ -133,7 +134,7 @@ vm.runInContext(
   wear.value = data.at(-1).id;
   wear.onchange();
   assert.equal(card.selectedContract.category, "technique");
-  assert(Math.abs(Number(multiplier.value) - 3.75) < 1e-10);
+  assert.equal(Number(multiplier.value), 3);
   assert(active.options.some((o) => o.value === "饮魂者-技"));
   assert.equal(negative.options.length, 3);
   assert.equal(state.checked, false);
@@ -161,12 +162,13 @@ vm.runInContext(
   assert.equal(otherState.checked, false);
   assert.equal(otherActive.value, "不激活");
   fields.baseBonus.value = "32";
-  fields.multiplier.value = "4.2";
+  fields.level.value = "4";
+  fields.level.onchange();
   fields.name.value = "更新契约";
   await nodes.find((n) => n.tag === "form").onsubmit({ preventDefault() {} });
   assert.equal(card.selectedContract.baseBonus, 32);
   assert.equal(card.specialSources.selectedContract.name, "更新契约");
-  assert.equal(Number(multiplier.value), 4.2);
+  assert.equal(Number(multiplier.value), 4);
   assert.equal(active.value, "饮魂者-技");
   assert(card.refreshes > 0);
   nodes.find((n) => n.textContent === "删除契约").onclick();
@@ -177,9 +179,12 @@ vm.runInContext(
   wear.value = data.find((i) => i.category === "constitution").id;
   wear.onchange();
   assert.equal(card.specialSources.selectedContract.category, "constitution");
-  assert.equal(active.options.length, 1);
-  assert.equal(state.disabled, true);
+  assert.equal(active.options.length, 2);
+  assert.equal(state.disabled, false);
   assert.equal(active.value, "不激活");
+  state.checked = true;
+  state.onchange();
+  assert.equal(active.value, card.selectedContract.archetype);
   console.log(
     "PASS: contract library initializes, saves level/category/bonus, and role wear selection supplies activation, negative effects and upgraded coefficient",
   );

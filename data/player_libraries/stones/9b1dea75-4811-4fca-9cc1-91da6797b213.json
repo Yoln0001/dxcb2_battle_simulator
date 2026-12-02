@@ -169,6 +169,19 @@
         "constitution": 25,
         "hitRate": 15
       }
+    },
+    {
+      "id": "6077e89a-5bcf-4737-9adb-e915bd78243e",
+      "name": "星辰之石",
+      "kind": "古精灵之石",
+      "attributes": {
+        "strength": 0,
+        "magic": 80,
+        "technique": 35,
+        "speed": 30,
+        "constitution": 30,
+        "hitRate": 15
+      }
     }
   ]
 }

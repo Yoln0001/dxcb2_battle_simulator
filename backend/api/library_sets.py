@@ -281,12 +281,32 @@ def delete(kind: str, library_id: str, request: Request):
     if kind not in KINDS:
         raise SkillError("库类型无效")
     registry = request.app.state.library_sets
-    with registry.lock:
+    configurations = request.app.state.configuration_store
+    with registry.lock, configurations.lock:
         registry.get(kind, library_id)
         data = registry.read()
+        original_configs = configurations.read()
+        updated_configs = deepcopy(original_configs)
+        changed = []
+        for item in updated_configs["configurations"]:
+            selections = item["configuration"].get("librarySelections", {})
+            if selections.get(kind) == library_id:
+                selections[kind] = ""
+                changed.append(item["id"])
         data["libraries"] = [
             i for i in data["libraries"] if not (i["kind"] == kind and i["id"] == library_id)
         ]
-        # Remove the registry entry atomically; keep the detached data file for recovery.
-        registry._write(data)
-        return {"libraries": [i for i in data["libraries"] if i["kind"] == kind]}
+        if changed:
+            configurations._write(updated_configs)
+        try:
+            # Keep the detached data file for recovery.
+            registry._write(data)
+        except Exception:
+            if changed:
+                configurations._write(original_configs)
+            raise
+        return {
+            "libraries": [i for i in data["libraries"] if i["kind"] == kind],
+            "displayNames": data.get("displayNames", {}).get(kind, {}),
+            "updatedConfigurations": changed,
+        }

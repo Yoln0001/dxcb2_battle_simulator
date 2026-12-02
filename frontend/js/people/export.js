@@ -44,7 +44,7 @@
     const fields = el("fieldset");
     fields.className = "people-export-fields";
     fields.append(el("legend", "导出属性"));
-    const columns = ordered.map(([key, label]) => {
+    const options = ordered.map(([key, label]) => {
       const percent = label.endsWith(" %");
       const title = percent ? label.slice(0, -2) : label;
       const row = el("label");
@@ -56,21 +56,17 @@
       return { key, title, percent, input };
     });
     const download = button("导出 XLSX", () => {
-      const selected = columns.filter(({ input }) => input.checked);
+      const selected = options.filter(({ input }) => input.checked);
       if (!selected.length) return;
       try {
-        window.BatchResultXlsx.downloadPeople(
-          ["角色", ...selected.map(({ title }) => title)],
-          people.map(({ name, stats }) => [name, ...selected.map(({ key }) => stats[key] ?? null)]),
-          selected.flatMap(({ percent }, index) => percent ? [index + 1] : []),
-        );
+        window.BatchResultXlsx.downloadPeople(people, selected);
       } catch (error) {
         window.showToast("导出失败：" + error.message);
       }
     });
     download.className = "primary";
-    for (const { input } of columns) input.onchange = () => {
-      download.disabled = !columns.some((column) => column.input.checked);
+    for (const { input } of options) input.onchange = () => {
+      download.disabled = !options.some((option) => option.input.checked);
     };
     dialog.append(heading, el("p", "导出当前 " + people.length + " 名参战角色的开战前面板。"), fields, download);
     dialog.addEventListener("close", () => dialog.remove(), { once: true });

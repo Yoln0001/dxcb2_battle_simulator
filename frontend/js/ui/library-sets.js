@@ -380,9 +380,11 @@
           current[kind] = "";
           extra = "";
           render(data);
+          remember();
+          const updated = data.updatedConfigurations?.length || 0;
+          window.ConfigurationLibrary?.replaceDeletedLibrary(kind, item.id);
           await onSwitch();
-          dirty();
-          window.showToast("库已删除");
+          window.showToast(updated ? "库已删除，" + updated + " 份配置已切回默认库" : "库已删除");
         } catch (e) {
           window.showToast(e.message);
         } finally {

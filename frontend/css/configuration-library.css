@@ -1619,3 +1619,45 @@ body .field:has(input[readonly], input:disabled, select:disabled) > .field-unit 
   flex: 1;
   min-width: 0;
 }
+
+.attribute-equivalence-dialog {
+  width: min(1080px, 92vw);
+}
+.attribute-equivalence-dialog form details {
+  margin: 8px 0 14px;
+}
+.attribute-equivalence-dialog form summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.attribute-equivalence-dialog form details .battle-records-options {
+  margin: 10px 0;
+}
+.attribute-equivalence-skills {
+  margin-bottom: 12px;
+}
+.attribute-equivalence-scroll {
+  overflow-x: auto;
+}
+.attribute-equivalence-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.attribute-equivalence-scroll th,
+.attribute-equivalence-scroll td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.attribute-equivalence-scroll th {
+  min-width: 128px;
+}
+.attribute-equivalence-scroll thead th {
+  vertical-align: top;
+  background: #f5f8f9;
+}
+.attribute-equivalence-scroll .attribute-equivalence-reference {
+  background: #edf8f5;
+}

@@ -97,6 +97,94 @@ def validate_status_condition(case):
     return result
 
 
+STATUS_OPERATORS = ("exists", "absent", "lt", "lte", "eq", "gte", "gt", "ne")
+
+
+def validate_status_checks(case):
+    checks = case.get("checks")
+    if not isinstance(checks, list) or not 1 <= len(checks) <= 20:
+        raise SkillError("每条分支需要1到20个判断")
+    logic = case.get("logic", "all")
+    same_member = case.get("sameMember", False)
+    if logic not in ("all", "any") or type(same_member) is not bool:
+        raise SkillError("判断逻辑无效")
+    cleaned = []
+    for check in checks:
+        if not isinstance(check, dict):
+            raise SkillError("状态判断格式无效")
+        subject = check.get("subject")
+        metric = check.get("metric", "layers")
+        effect = check.get("effect")
+        comparison = check.get("comparison")
+        negate = check.get("negate", False)
+        if subject not in ("self", "boss", "anyAlly", "anyMember", "position", "job"):
+            raise SkillError("状态检查对象无效")
+        if metric not in ("health", "layers", "remaining") or comparison not in STATUS_OPERATORS:
+            raise SkillError("检查项目或比较方式无效")
+        if type(negate) is not bool or (negate and (same_member or subject not in ("anyAlly", "anyMember"))):
+            raise SkillError("只有任意队友或任意己方成员可选「无人符合」")
+        if same_member and subject == "boss":
+            raise SkillError("同一成员判断只能检查己方")
+        row = {"subject": subject, "metric": metric, "comparison": comparison}
+        if negate:
+            row["negate"] = True
+        if subject == "position":
+            position = check.get("position")
+            if type(position) is not int or not 1 <= position <= 4:
+                raise SkillError("出战位次应为1到4")
+            row["position"] = position
+        if subject == "job":
+            row["job"] = text(check.get("job"), "队友职业")
+        if metric != "health":
+            if effect not in ("buff", "debuff"):
+                raise SkillError("请选择增益或负面")
+            row.update(effect=effect, name=text(check.get("name"), "状态名称"))
+            if check.get("source") is not None:
+                source = check["source"]
+                if not isinstance(source, dict):
+                    raise SkillError("指定状态来源无效")
+                row["source"] = {
+                    key: text(source.get(key), "状态来源" + key)
+                    for key in ("type", "skillId", "skillName")
+                }
+        if comparison in ("exists", "absent"):
+            if metric != "layers":
+                raise SkillError("血量和剩余时间请选择数值比较")
+        else:
+            value = check.get("value", check.get("layers"))
+            maximum = {"health": 100, "layers": 999, "remaining": 3600}[metric]
+            value = number(value, "比较值", maximum)
+            if metric == "layers" and int(value) != value:
+                raise SkillError("比较层数应为整数")
+            if metric == "remaining" and abs(value * 10 - round(value * 10)) > 1e-8:
+                raise SkillError("剩余时间请按0.1秒填写")
+            row["value"] = value
+        cleaned.append(row)
+    result = {"kind": "statusChecks", "threshold": 20, "checks": cleaned, "logic": logic,
+              "sameMember": same_member}
+    for key, label in (("recognitionDelay", "状态识别延迟"), ("operationDelay", "操作耗时")):
+        value = number(case.get(key, 0), label, 3600)
+        if abs(value * 10 - round(value * 10)) > 1e-8:
+            raise SkillError(label + "请按0.1秒填写")
+        result[key] = round(value * 10) / 10
+    if result["recognitionDelay"] and not any(
+        row.get("effect") == "debuff" and row["subject"] != "boss" for row in cleaned
+    ):
+        raise SkillError("状态识别延迟需要至少一个己方负面判断")
+    if result["operationDelay"] and case.get("targetSelection") != "matchedMember":
+        raise SkillError("操作耗时需要对条件命中的成员释放单体回复技能")
+    return result
+
+
+def status_sources(case, effect):
+    legacy = case.get("requiredDebuff" if effect == "debuff" else "absentBuff")
+    if legacy:
+        yield legacy
+    for row in case.get("checks", []):
+        if row.get("effect") == effect and row.get("source"):
+            yield row["source"]
+
+
 def wait_seconds(value):
     value = number(value, "等待时间", 3600)
     if value < 0.1:
@@ -190,20 +278,30 @@ def validate_group(data, generate_id=False):
                         "allyHealthBelow",
                         "noAllyHealthBelow",
                         "memberStatus",
+                        "statusChecks",
                     ):
                         raise SkillError("条件分支无效")
                     threshold = case.get("threshold", 20)
                     if type(threshold) not in (int, float) or not 0 <= threshold <= 100:
                         raise SkillError("血量阈值必须处于0到100%")
                     selection = case.get("targetSelection", "lowestHp")
-                    if selection == "matchedMember" and case["kind"] != "memberStatus":
-                        raise SkillError("条件命中的成员仅可用于状态条件")
+                    if selection == "matchedMember" and not (
+                        case["kind"] == "memberStatus"
+                        or case["kind"] == "statusChecks" and case.get("sameMember") is True
+                    ):
+                        raise SkillError("选择条件命中的成员需要启用同一成员匹配")
                     cases.append(
                         {
                             **(
                                 validate_status_condition(case)
                                 if case["kind"] == "memberStatus"
+                                else validate_status_checks(case)
+                                if case["kind"] == "statusChecks"
                                 else {"kind": case["kind"], "threshold": threshold}
+                            ),
+                            **(
+                                {"nextGroup": text(case["nextGroup"], "分支跳转目标")}
+                                if case.get("nextGroup") else {}
                             ),
                             "skillId": text(case.get("skillId"), "分支技能"),
                             "targetSelection": selection
@@ -222,6 +320,10 @@ def validate_group(data, generate_id=False):
                         decision.get("elseTargetSelection", "lowestHp")
                     ),
                     "elseSkillId": text(decision.get("elseSkillId"), "else技能"),
+                    **(
+                        {"elseNextGroup": text(decision["elseNextGroup"], "else跳转目标")}
+                        if decision.get("elseNextGroup") else {}
+                    ),
                     **(
                         {"elseWaitDuration": wait_seconds(decision.get("elseWaitDuration", 1))}
                         if decision.get("elseSkillId") == "__wait__"
@@ -274,12 +376,16 @@ def validate_group(data, generate_id=False):
         for node in group["skills"]:
             if node["next"] and node["next"] not in node_ids:
                 raise SkillError("跳转目标不存在，请重新选择")
+            decision = node.get("decision", {})
+            jumps = [decision.get("elseNextGroup"), *(c.get("nextGroup") for c in decision.get("cases", []))]
+            if any(jump and jump not in group_ids for jump in jumps):
+                raise SkillError("条件分支的跳转子技能组不存在")
     for group in result:
         branch = group.get("healthBranch")
         if branch and (branch["whenTrue"] not in node_ids or branch["whenFalse"] not in node_ids):
             raise SkillError("条件分支目标技能不存在")
     if scope["kind"] != "boss" and any(
-        case.get("requiredDebuff")
+        any(status_sources(case, "debuff"))
         for sub in result
         for node in sub["skills"]
         for case in node.get("decision", {}).get("cases", [])

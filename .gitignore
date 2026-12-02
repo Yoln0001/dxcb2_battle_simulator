@@ -30,6 +30,7 @@ Thumbs.db
 
 # Local data backups and generated exports
 /data/backups/
+/data/battle_rank_profiles/
 /data/*.before-*.json
 /data/*.bak
 /data/*.tmp

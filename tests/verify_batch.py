@@ -1,4 +1,6 @@
+from collections import Counter
 from pathlib import Path
+from random import Random
 import sys, copy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -109,6 +111,31 @@ for engine in ("python", "numba"):
     assert missed["characters"][0]["hits"] == 0
     assert missed["characters"][0]["misses"] == 20
     assert missed["kill_time_distribution"]["details"][0]["characters"][0]["misses"] == 20
+
+# Replay the same seed sequence to independently derive the first victory of each group.
+cfg["battle"].update(simulations=30, statistics={"timeComparison": False})
+cfg["characters"][0]["stats"]["hitRate"] = 45
+cfg["target"]["hitPoint"] = 150
+rng = Random(cfg["seed"])
+wins_in_groups = []
+for _ in range(10):
+    times = []
+    for _ in range(3):
+        battle = SingleBattle(cfg, equipment, skills, groups, seed=rng.randrange(2**53))
+        single = battle.run()
+        if battle.state.target_current_hp <= 0:
+            times.append(single["duration"])
+    wins_in_groups.append(min(times) if times else None)
+expected_group_kills = sorted(Counter(t for t in wins_in_groups if t is not None).items())
+assert expected_group_kills and None in wins_in_groups
+for engine in ("python", "numba"):
+    grouped = simulate_batch(cfg, equipment, skills, groups, engine=engine, group_size=3)
+    assert grouped["kill_time_distribution"]["group_kills"] == expected_group_kills
+    assert grouped["kill_time_distribution"]["details"] == []
+    assert grouped["group_pass"]["passed"] == sum(n for _, n in expected_group_kills)
+cfg["battle"]["statistics"]["killTimes"] = False
+no_chart = simulate_batch(cfg, equipment, skills, groups, engine="python", group_size=3)
+assert "kill_time_distribution" not in no_chart and no_chart["group_pass"] == grouped["group_pass"]
 
 print(
     "PASS: count/pass rate, mean/extrema/linear quantiles, per-character totals, zero-inclusive proc means, elapsed and engine equivalence"

@@ -166,14 +166,18 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   branch.value = "yes";
   for (const fn of branch.handlers.change) fn();
   byLabel("子技能组1条件1技能").value = "heal";
-  byLabel("条件1血量阈值").value = "20";
+  byLabel("子技能组1条件1判断1的比较值").value = "20";
+  nodes.filter((n) => n.textContent === "＋ 添加状态判断").at(-1).click();
+  byLabel("子技能组1条件1判断2的对象").value = "boss";
+  byLabel("子技能组1条件1判断2的比较值").value = "55.5";
+  byLabel("子技能组1条件1判断之间的逻辑关系").value = "any";
   byLabel("子技能组1else技能").value = "ice";
   nodes
     .filter((n) => n.textContent === "＋ 添加else if")
     .at(-1)
     .click();
   byLabel("子技能组1条件2技能").value = "ice";
-  byLabel("条件2血量阈值").value = "40";
+  byLabel("子技能组1条件2判断1的比较值").value = "40";
   const form = nodes.find((n) => n.tag === "form");
   assert(form.children.some((n) => n.className === "group-actions"));
   assert(!editArea.children.some((n) => n.className === "group-actions"));
@@ -183,7 +187,10 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   const saved = JSON.parse(storage["dungeon2-skill-groups-v1"]).groups[0];
   assert.equal(saved.subgroups[1].skills[0].jumpCondition.equipmentName, "世界树之杖");
   assert.equal(byLabel("是否需要触发装备特效").value, "yes");
-  assert.equal(saved.subgroups[0].skills[0].decision.cases[0].threshold, 20);
+  assert.equal(saved.subgroups[0].skills[0].decision.cases[0].checks[0].value, 20);
+  assert.equal(saved.subgroups[0].skills[0].decision.cases[0].checks[1].subject, "boss");
+  assert.equal(saved.subgroups[0].skills[0].decision.cases[0].checks[1].value, 55.5);
+  assert.equal(saved.subgroups[0].skills[0].decision.cases[0].logic, "any");
   assert.equal(saved.subgroups[0].conditionsEnabled, true);
   assert.equal(byLabel("子技能组1子技能组类型").value, "yes");
   assert.equal(byLabel("子技能组1条件1技能").value, "heal");

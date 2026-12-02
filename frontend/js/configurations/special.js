@@ -186,6 +186,7 @@
       imprintInputs = {},
       dayInputs = {},
       stoneInputs = {};
+    let panelReady = false;
     card.specialSources = s;
     const panelError = document.createElement("p");
     panelError.className = "character-panel-error";
@@ -513,6 +514,8 @@
     }
     card.querySelectorAll(".stats input").forEach((i) => (i.readOnly = true));
     function update() {
+      // A library can refresh its selected item synchronously during attachment.
+      if (!panelReady) return;
       const profession = card.querySelector('[name="profession"]')?.value || "";
       const holyResolved =
         typeof window !== "undefined" && window.HolyLibrary?.resolve(s, profession);
@@ -590,6 +593,7 @@
         onChange();
       }),
     );
+    panelReady = true;
     update();
   }
   return {

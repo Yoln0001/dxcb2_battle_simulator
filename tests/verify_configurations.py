@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as temp:
     try:
         config = {
             "schemaVersion": 1,
-            "battle": {"duration": 200, "simulations": 100},
+            "battle": {"duration": 200, "simulations": 100, "groupCount": 10_001},
             "target": {"race": "傀儡", "magicVulnerability": 1},
             "characters": [
                 {

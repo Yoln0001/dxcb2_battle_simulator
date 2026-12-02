@@ -99,7 +99,26 @@ context.location.protocol = "http:";
 const defs = JSON.parse(storage["dungeon2-skill-library-v1"]).skills;
 defs.find((s) => s.id === "heal").effect = { kind: "buff", type: "regeneration" };
 defs.find((s) => s.id === "heal").healingRecipient = "self";
-let savedGroups = [];
+let savedGroups = [{
+  schemaVersion: 2, id: "legacy", name: "图52圣者专用", job: "寒霜法师",
+  scope: { kind: "boss", libraryId: "map52", libraryName: "图52", bossId: "phantom", bossName: "圣者的幻影" },
+  entry: "opening", selfBuff: [], opening: [],
+  subgroups: [{
+    id: "sub", nextGroup: "sub", conditionsEnabled: true,
+    skills: [{
+      id: "opening", skillId: "ice", next: "",
+      decision: {
+        cases: [{
+          kind: "memberStatus", threshold: 20, skillId: "heal", targetSelection: "matchedMember",
+          includeSelf: true, recognitionDelay: 0.3, operationDelay: 0.5,
+          requiredDebuff: { type: "lifeLoss", skillId: "extract", skillName: "生命萃取" },
+          absentBuff: { type: "regeneration", skillId: "heal", skillName: "静气凝神" },
+        }],
+        elseSkillId: "ice",
+      },
+    }],
+  }],
+}];
 context.fetch = async (url, options) => {
   let value;
   if (url === "/api/library-sets/bosses") value = { libraries: [{ id: "map52", name: "图52" }] };
@@ -140,21 +159,31 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   assert.equal(byLabel("技能适用范围").value, "general");
   await change(byLabel("筛选技能组职业大类"), "法师");
   await change(byLabel("筛选技能组转职"), "寒霜法师");
-  nodes.find((n) => n.textContent === "＋ 创建技能组").click();
-  byLabel("技能组名称").value = "图52圣者专用";
-  await change(byLabel("技能适用范围"), "boss");
-  await change(byLabel("适用Boss库"), "map52");
-  await change(byLabel("适用Boss"), "phantom");
-  await change(byLabel("子技能组1子技能组类型"), "yes");
-  await change(byLabel("子技能组1条件1类型"), "memberStatus");
-  const negative = byLabel("子技能组1条件1指定负面");
-  assert.equal(negative.options.length, 2);
-  negative.value = negative.options[1].value;
-  const positive = byLabel("子技能组1条件1指定增益");
-  assert.equal(positive.options.length, 2);
-  positive.value = positive.options[1].value;
-  await change(byLabel("子技能组1条件1技能"), "heal");
-  byLabel("子技能组1else技能").value = "ice";
+  await change(byLabel("已保存的技能组"), "legacy");
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(byLabel("子技能组1条件1类型"), undefined);
+  assert.equal(byLabel("子技能组1条件1判断1的对象").value, "anyMember");
+  assert.equal(byLabel("子技能组1条件1判断1的状态名称").value, "生命萃取");
+  const metric = byLabel("子技能组1条件1判断2的状态指标");
+  const comparison = byLabel("子技能组1条件1判断2的比较方式");
+  const value = byLabel("子技能组1条件1判断2的比较值");
+  const comparisonField = nodes.find((n) => n.children.includes(comparison));
+  const valueField = nodes.find((n) => n.children.includes(value));
+  assert.equal(metric.value, "absent");
+  assert.equal(comparisonField.hidden, true);
+  assert.equal(valueField.hidden, true);
+  assert.deepEqual(comparison.options.map((o) => o.value), ["lt", "lte", "eq", "gte", "gt", "ne"]);
+  await change(metric, "layers");
+  assert.equal(comparisonField.hidden, false);
+  assert.equal(valueField.hidden, false);
+  assert.equal(value.step, "1");
+  await change(metric, "remaining");
+  assert.equal(value.step, "0.1");
+  assert.equal(valueField.children[0].textContent, "剩余时间（秒）");
+  await change(metric, "exists");
+  assert.equal(comparisonField.hidden, true);
+  assert.equal(valueField.hidden, true);
+  await change(metric, "absent");
   assert.equal(byLabel("子技能组1条件1技能释放对象").disabled, false);
   assert.equal(byLabel("子技能组1条件1技能释放对象").value, "matchedMember");
   byLabel("子技能组1条件1状态识别延迟").value = "0.3";
@@ -174,10 +203,14 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   assert.equal(c.operationDelay, 0.5);
   assert.equal(byLabel("子技能组1条件1状态识别延迟").value, 0.3);
   assert.equal(byLabel("子技能组1条件1操作耗时").value, 0.5);
-  assert.equal(c.kind, "memberStatus");
-  assert.equal(c.includeSelf, true);
-  assert.equal(c.requiredDebuff.type, "lifeLoss");
-  assert.equal(c.absentBuff.skillId, "heal");
+  assert.equal(c.kind, "statusChecks");
+  assert.equal(c.sameMember, true);
+  assert.equal(c.logic, "all");
+  assert.equal(c.checks[0].source.type, "lifeLoss");
+  assert.equal(c.checks[1].source.skillId, "heal");
+  assert.equal(c.checks[1].metric, "layers");
+  assert.equal(c.checks[1].comparison, "absent");
+  assert.equal(byLabel("子技能组1条件1判断2的状态指标").value, "absent");
   assert.equal(c.targetSelection, "matchedMember");
   assert.equal(g.subgroups[0].nextGroup, g.subgroups[0].id);
   assert.equal(byLabel("适用Boss").value, "phantom");

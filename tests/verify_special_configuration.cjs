@@ -106,6 +106,18 @@ const card = {
       : [weapon];
   },
 };
+const profession = new N("select");
+nodes.set("profession", profession);
+nodes.set("job", new N("select"));
+global.window = {
+  PeopleLibrary: {
+    attach(host, sources, currentCard, onChange) {
+      sources.day10.strength = 3;
+      sources.selectedPerson = { id: "person-1", attributes: { ...sources.day10 } };
+      onChange();
+    },
+  },
+};
 let changes = 0;
 M.attach({
   card,
@@ -132,7 +144,12 @@ M.attach({
   getLibrary: () => gear,
   onChange: () => changes++,
 });
+delete global.window;
+assert.equal(changes, 1);
+changes = 0;
 assert.equal(card.specialError, "");
+assert.equal(card.specialSources.day10.strength, 3);
+assert.equal(nodes.get("strength").value, Math.round(3 * 1.7));
 assert.equal(card.querySelector('.stats [name="armor"]').value, 20);
 assert.equal(nodes.get("magic").value, 3088);
 assert.ok(card.querySelectorAll(".stats input").every((n) => n.readOnly));

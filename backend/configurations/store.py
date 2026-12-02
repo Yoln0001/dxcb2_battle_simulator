@@ -56,8 +56,8 @@ def validate_config(config):
         except BattleConfigurationError as error:
             raise SkillError(str(error)) from error
     group_count = battle.get("groupCount", 1)
-    if type(group_count) is not int or not 1 <= group_count <= 10_000:
-        raise SkillError("模拟组数应为1到10000的整数")
+    if type(group_count) is not int or group_count < 1:
+        raise SkillError("模拟组数必须为正整数")
     for value in target.values():
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             number(value, "目标属性")

@@ -133,6 +133,121 @@ def _start_batch(payload, request, group_count=None):
         )
 
 
+def character_equivalence(config, equipment, skills, groups, index, trophy_bonus, observed=None):
+    from ..equipment.jobs import normalize_weapon_job
+    from engine.runtime.attribute_equivalence import estimate
+    from engine.runtime.initialization import nonnegative
+    from engine.runtime.simulation import SkillSequence
+
+    character = config["characters"][index]
+    profession = normalize_weapon_job(character.get("job", ""))
+    primary = {
+        "野蛮人": "strength", "战士": "strength", "法师": "magic",
+        "圣职": "magic", "潜行者": "speed", "火枪手": "technique",
+    }.get(profession)
+    if primary is None:
+        raise BattleConfigurationError("无法确定该角色的主属性")
+
+    if config.get("configurationType") == "special":
+        multiplier = character["specialSources"]["ringBattleMultipliers"][primary]
+        trophy_bonus = max(0.0, (multiplier - 1) * 100)
+    elif trophy_bonus is not None:
+        trophy_bonus = nonnegative(trophy_bonus, "战利品主属性加成")
+    else:
+        multiplier = character.get("ringBattleMultipliers", {}).get(primary)
+        if multiplier is not None:
+            trophy_bonus = max(0.0, (multiplier - 1) * 100)
+
+    group = groups.get(character.get("skillGroup"))
+    if not group:
+        raise BattleConfigurationError("请为角色选择技能组")
+    sequence = SkillSequence(group, skills, character["job"])
+    attacks = {}
+    for skill in sequence.nodes.values():
+        if skill["damageType"] in ("physical", "magic"):
+            attacks.setdefault(skill.get("id", skill["name"]), skill)
+    if not attacks:
+        raise BattleConfigurationError("该技能组没有可计算的攻击技能")
+    return estimate(config, equipment, index, primary, attacks.values(), trophy_bonus, observed)
+
+
+@router.post("/attribute-equivalence", summary="计算参战角色的单次出手伤害和属性等价值")
+def attribute_equivalence(payload: dict, request: Request):
+    equipment, skills, groups = battle_libraries(request, payload)
+    with configuration_errors():
+        config = prepare_configuration(payload, list(equipment.values()))
+        active = [i for i, character in enumerate(config["characters"]) if character.get("enabled")]
+        index = payload.get("characterIndex")
+        if index is not None:
+            if type(index) is not int or index not in active:
+                raise BattleConfigurationError("请选择参战角色")
+            return character_equivalence(
+                config, equipment, skills, groups, index, payload.get("trophyPrimaryBonus")
+            )
+
+        overrides = payload.get("trophyPrimaryBonuses", {})
+        if not isinstance(overrides, dict):
+            raise BattleConfigurationError("战利品主属性加成格式无效")
+        results = []
+        for index in active:
+            try:
+                outcome = character_equivalence(
+                    config, equipment, skills, groups, index, overrides.get(str(index))
+                )
+            except (BattleConfigurationError, SkillError) as error:
+                outcome = {"error": str(error)}
+            results.append({"characterIndex": index, **outcome})
+        return {"characters": results}
+
+
+@router.post("/batch/{job_id}/rank-profile/{record_id}", summary="保存战斗记录的分位统计")
+def save_battle_rank_profile(job_id: str, record_id: str, request: Request):
+    from engine.runtime.ranked_battle_profile import record_path
+    with configuration_errors():
+        folder = request.app.state.configuration_store.path.parent
+        request.app.state.batch_jobs.save_rank_profile(job_id, record_path(folder, record_id))
+        return {"saved": True}
+
+
+@router.delete("/rank-profile/{record_id}", summary="删除战斗记录的分位统计")
+def delete_battle_rank_profile(record_id: str, request: Request):
+    from engine.runtime.ranked_battle_profile import record_path
+    with configuration_errors():
+        folder = request.app.state.configuration_store.path.parent
+        record_path(folder, record_id).unlink(missing_ok=True)
+        return {"deleted": True}
+
+
+@router.post("/rank-profile/{record_id}/equivalence", summary="计算战斗记录前指定比例场次的等价属性")
+def battle_rank_equivalence(record_id: str, payload: dict, request: Request):
+    from engine.runtime.ranked_battle_profile import read_cohort, record_path
+    from engine.runtime.initialization import nonnegative
+
+    with configuration_errors():
+        percent = nonnegative(payload.get("percent"), "分位数")
+        if percent > 100:
+            raise BattleConfigurationError("分位数应为0到100%")
+        overrides = payload.get("trophyPrimaryBonuses", {})
+        if not isinstance(overrides, dict):
+            raise BattleConfigurationError("战利品主属性加成格式无效")
+        folder = request.app.state.configuration_store.path.parent
+        snapshot, samples, summary = read_cohort(record_path(folder, record_id), percent)
+        config = snapshot["config"]
+        results = []
+        for index, character in enumerate(config["characters"]):
+            if not character.get("enabled"):
+                continue
+            try:
+                outcome = character_equivalence(
+                    config, snapshot["equipment"], snapshot["skills"], snapshot["groups"],
+                    index, overrides.get(str(index)), samples[index],
+                )
+            except (BattleConfigurationError, SkillError) as error:
+                outcome = {"error": str(error)}
+            results.append({"characterIndex": index, **outcome})
+        return {"characters": results, "summary": summary}
+
+
 @router.get("/batch/{job_id}", summary="查看批量模拟进度和统计结果")
 def batch_status(job_id: str, request: Request):
     with configuration_errors(404):

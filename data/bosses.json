@@ -270,8 +270,8 @@
       }
     },
     {
-      "id": "f4622a71-2361-4b61-9fda-96acdbc6ff38",
-      "name": "2e傀儡",
+      "id": "b2a0dd8f-0a3c-4e50-816a-47570090eed5",
+      "name": "1.75傀儡",
       "race": "傀儡",
       "hasSkills": true,
       "partyWipe": {
@@ -287,12 +287,12 @@
       },
       "attributes": {
         "weaponPower": 0,
-        "strength": 50000,
-        "magic": 50000,
-        "technique": 50000,
-        "speed": 50000,
-        "constitution": 20000000,
-        "hitPoint": 200000000,
+        "strength": 43750,
+        "magic": 43750,
+        "technique": 43750,
+        "speed": 43750,
+        "constitution": 17500000,
+        "hitPoint": 175000000,
         "armor": 0,
         "resistance": 0,
         "criticalRate": 0,
@@ -337,8 +337,8 @@
       }
     },
     {
-      "id": "b2a0dd8f-0a3c-4e50-816a-47570090eed5",
-      "name": "1.75傀儡",
+      "id": "f4622a71-2361-4b61-9fda-96acdbc6ff38",
+      "name": "2e傀儡",
       "race": "傀儡",
       "hasSkills": true,
       "partyWipe": {
@@ -354,12 +354,12 @@
       },
       "attributes": {
         "weaponPower": 0,
-        "strength": 43750,
-        "magic": 43750,
-        "technique": 43750,
-        "speed": 43750,
-        "constitution": 17500000,
-        "hitPoint": 175000000,
+        "strength": 50000,
+        "magic": 50000,
+        "technique": 50000,
+        "speed": 50000,
+        "constitution": 20000000,
+        "hitPoint": 200000000,
         "armor": 0,
         "resistance": 0,
         "criticalRate": 0,

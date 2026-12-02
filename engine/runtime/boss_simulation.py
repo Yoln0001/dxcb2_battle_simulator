@@ -4,7 +4,7 @@ import numpy as np
 from .simulation import SingleBattle, add_time
 from .compiled.prepare import ATTRS, A
 from .compiled.boss import tables, initial_state, periodic, deadline, act, blocked, KINDS
-from .health import mark_deaths, reduce_ally_recovery
+from .health import apply_ally_healing, mark_deaths
 from .damage import calculate_equipment_damage
 from .amplification import attack_snapshot
 
@@ -68,6 +68,10 @@ class BossBattle(SingleBattle):
             self.warnings.add("流血和瘟疫伤害规则尚未指定，暂只记录附加和到期。")
 
     def arrays(self):
+        reductions = self.boss_runtime[5]
+        for i, c in enumerate(self.state.characters):
+            for key, pair in c.stat_reductions.items():
+                reductions[i, A[key]] = pair
         stats = np.array(
             [[c.stats.get(k, 0) for k in ATTRS] for c in self.state.characters], dtype=float
         )
@@ -79,8 +83,14 @@ class BossBattle(SingleBattle):
         return stats, hp, maximum, alive
 
     def sync(self, stats, hp):
+        reductions = self.boss_runtime[5]
         for i, c in enumerate(self.state.characters):
             c.current_hp = float(hp[i])
+            c.stat_reductions = {
+                key: (float(reductions[i, A[key], 0]), float(reductions[i, A[key], 1]))
+                for key in ("strength", "magic", "technique", "speed", "armor", "resistance")
+                if reductions[i, A[key], 0] > 0
+            }
             for k, a in A.items():
                 if stats[i, a] or k in c.stats:
                     c.stats[k] = float(stats[i, a])
@@ -238,18 +248,13 @@ class BossBattle(SingleBattle):
                     for recipient in self.recipients(c, effect.get("recipient", "self")):
                         ally = self.state.characters[recipient - 1]
                         if ally.alive:
-                            before = ally.current_hp
-                            ally.current_hp = min(
-                                ally.maximum_hp,
-                                before + reduce_ally_recovery(self.state, amount, recipient=ally),
-                            )
-                            ally.stats["hitPoint"] = ally.current_hp
+                            healed, effective = apply_ally_healing(self.state, ally, amount)
                             self.emit(
                                 "healing",
                                 character=i + 1,
                                 target_character=recipient,
-                                amount=amount,
-                                effective_amount=ally.current_hp - before,
+                                amount=healed,
+                                effective_amount=effective,
                             )
                 elif kind == "debuff":
                     self.apply_debuff(c, name, effect, snap, equipment=True)

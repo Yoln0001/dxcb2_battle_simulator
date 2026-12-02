@@ -115,16 +115,12 @@ def validate_skill(data, generate_id=False):
                 **common,
                 "type": choice(
                     effect.get("type"),
-                    ["bleeding", "plague", "burn", "slow", "stun", "weakness", "fear", "lifeLoss"]
+                    [
+                        "bleeding", "plague", "burn", "slow", "stun", "weakness", "fear", "lifeLoss",
+                        "armorDecay", "resistanceDecay",
+                    ]
                     + (
-                        [
-                            "strengthDecay",
-                            "magicDecay",
-                            "techniqueDecay",
-                            "speedDecay",
-                            "armorDecay",
-                            "resistanceDecay",
-                        ]
+                        ["strengthDecay", "magicDecay", "techniqueDecay", "speedDecay"]
                         if result["job"] == "Boss"
                         else []
                     ),

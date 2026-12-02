@@ -1321,11 +1321,8 @@ window.createEquipmentLibraryEditor = (options = {}) => {
     loading = null,
     stale = false;
   async function renderFresh() {
-    if (options.lazy) await ensureReady();
-    if (stale && useAPI) {
-      stale = false;
-      items = M.library(await request(api)).equipment;
-    }
+    if (!loaded) await ensureReady();
+    else if (stale && useAPI) await reloadLibrary();
     renderList();
   }
   function ensureReady() {
@@ -1346,27 +1343,31 @@ window.createEquipmentLibraryEditor = (options = {}) => {
     );
     return ready;
   }
+  async function reloadLibrary() {
+    // The startup request may belong to a previously selected library.
+    await loading?.catch(() => {});
+    if (useAPI) items = M.library(await request(api)).equipment;
+    loaded = true;
+    stale = false;
+    ready = Promise.resolve();
+  }
   if (useAPI && !options.lazy) ensureReady().catch((e) => notify("装备接口连接失败：" + e.message));
   return {
     dialog,
     canLeave: discard,
-    render: options.lazy ? renderFresh : () => (stale ? renderFresh() : renderList()),
+    render: () => (!loaded || stale ? renderFresh() : renderList()),
     // 其他地方的保存可能同步修改了本库：已加载过才需要标记，下次显示时重新读取。
     markStale: () => {
       if (loaded && useAPI) stale = true;
     },
     switchLibrary: async () => {
-      await ready;
-      stale = false;
-      items = M.library(await request(api)).equipment;
+      await reloadLibrary();
       load(M.blank());
       renderList();
     },
     refresh: async () => {
       if (options.lazy && !loaded) return;
-      await ready;
-      stale = false;
-      if (useAPI) items = M.library(await request(api)).equipment;
+      await reloadLibrary();
       renderList();
     },
   };

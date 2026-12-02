@@ -52,6 +52,8 @@
     ["immuneWeakness", "虚弱"],
     ["immuneFear", "恐惧"],
     ["immuneLifeLoss", "生命流失"],
+    ["immuneArmorDecay", "护甲衰减"],
+    ["immuneResistanceDecay", "抗性衰减"],
     ["immunePhysicalVulnerability", "物理易伤"],
     ["immuneMagicVulnerability", "魔法易伤"],
     ["immuneNegativeEffects", "全部负面"],

@@ -5,17 +5,17 @@
       "id": "imprint_0",
       "name": "战士辉印",
       "kind": "战士",
-      "scope": "base",
-      "job": "战士",
       "attributes": {
-        "finalPhysicalDamage": 3,
+        "finalPhysicalDamage": 7,
         "finalMagicDamage": 0,
         "finalDotDamage": 6,
         "finalHealingBonus": 5,
         "hitRate": 3,
         "criticalRate": 5,
         "abnormalBonus": 20
-      }
+      },
+      "scope": "base",
+      "job": "战士"
     },
     {
       "id": "imprint_1",
@@ -69,6 +69,8 @@
       "id": "imprint_4",
       "name": "圣职辉印",
       "kind": "圣职",
+      "scope": "base",
+      "job": "圣职",
       "attributes": {
         "finalPhysicalDamage": 1,
         "finalMagicDamage": 5,
@@ -77,9 +79,7 @@
         "hitRate": 3,
         "criticalRate": 0,
         "abnormalBonus": 20
-      },
-      "scope": "base",
-      "job": "圣职"
+      }
     },
     {
       "id": "imprint_5",

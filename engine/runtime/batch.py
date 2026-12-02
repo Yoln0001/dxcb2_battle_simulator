@@ -5,7 +5,7 @@ import os
 import time
 import math
 from .simulation import SingleBattle
-from .batch_stats import ATTACKS, CHAR_DAMAGE, EFFECTS, SURVIVAL, coverage_entries, options
+from .batch_stats import ATTACKS, CHAR_DAMAGE, EARLY_DEFEAT, EFFECTS, SURVIVAL, TIMED_WIPE, coverage_entries, options
 from .initialization import BattleConfigurationError, nonnegative
 
 
@@ -57,6 +57,7 @@ def simulate_batch(
     engine="auto",
     boss_attacks=False,
     group_size=None,
+    on_rank_profile=None,
 ):
     started = time.perf_counter()
     settings = options(config)
@@ -68,9 +69,10 @@ def simulate_batch(
     compare_time = settings["timeComparison"]
     damage_on = settings["damage"]
     percentiles_on = settings["percentiles"]
+    rank_on = settings["rankEquivalence"] and on_rank_profile is not None
     counters = (
-        CHAR_DAMAGE * character_damage_on + EFFECTS * effects_on
-        + ATTACKS * attacks_on + SURVIVAL * survival_on
+        CHAR_DAMAGE * character_damage_on + EFFECTS * (effects_on or rank_on)
+        + ATTACKS * (attacks_on or rank_on) + SURVIVAL * survival_on
     )
     count, custom = batch_parameters(config, grouped=group_size is not None)
     if group_size is not None and (
@@ -79,6 +81,8 @@ def simulate_batch(
         raise BattleConfigurationError("总场次必须是每组场次的整数倍")
     group_passed = False
     passed_groups = 0
+    first_group_kill = None
+    group_kills_by_time = {} if group_size is not None and kill_times_on else None
     seed = config.get("seed")
     battle_class = SingleBattle
     if boss_attacks:
@@ -101,12 +105,14 @@ def simulate_batch(
     deadline = config.get("battle", {}).get("duration", 200)
     attacks = [[0, 0] for _ in range(4)]
     all_alive = 0
+    early_defeats = 0
+    timed_wipes = 0
     char_survived = [0] * 4
     char_damage = [0.0] * 4
     effects = [{} for _ in range(4)]
     warnings = set()
     for i, row in enumerate(config["characters"]):
-        if not effects_on or not row["enabled"]:
+        if not (effects_on or rank_on) or not row["enabled"]:
             continue
         for slot in ("weapon", "armor", "accessory1", "accessory2", "stone"):
             item = equipment.get(row["equipment"].get(slot))
@@ -121,6 +127,11 @@ def simulate_batch(
                             effect["effect"]["kind"],
                         )
                         effects[i].setdefault(key, 0)
+    profile = None
+    if rank_on:
+        from .ranked_battle_profile import RankedBattleProfile
+
+        profile = RankedBattleProfile(count, effects)
     worker_count = min(32, max(1, (os.cpu_count() or 1) - 2)) if workers is None else workers
     if type(worker_count) is not int or not 1 <= worker_count <= 32:
         raise BattleConfigurationError("并行进程数应为1到32")
@@ -191,7 +202,7 @@ def simulate_batch(
             counters=counters,
             coverage=coverage_table,
             time_distribution=kill_times_on,
-            damage_stats=damage_on or percentiles_on,
+            damage_stats=damage_on or percentiles_on or rank_on,
         )
     elif use_parallel and not boss_attacks:
         from .batch_workers import parallel_results
@@ -207,6 +218,8 @@ def simulate_batch(
         from .cancellation import check_cancelled
 
         check_cancelled(cancel_event)
+        if profile is not None:
+            profile.add(run, result)
         if percentiles_on:
             damage.append(result["total_damage"])
         elif damage_on:
@@ -215,6 +228,9 @@ def simulate_batch(
             damage_min = min(damage_min, value)
             damage_max = max(damage_max, value)
         passed += result["passed"]
+        if not result["passed"]:
+            early_defeats += result["failure_kind"] == EARLY_DEFEAT
+            timed_wipes += result["failure_kind"] == TIMED_WIPE
         bucket = None
         if kill_times_on:
             moment = result["duration"] if result["passed"] else deadline
@@ -234,10 +250,20 @@ def simulate_batch(
                         bucket["buff_coverage"] = [[0.0] * len(levels) for levels in coverage_totals]
                 bucket["count"] += 1
         if group_size is not None:
-            group_passed = group_passed or result["passed"]
+            if result["passed"]:
+                group_passed = True
+                if group_kills_by_time is not None and (
+                    first_group_kill is None or moment < first_group_kill
+                ):
+                    first_group_kill = moment
             if (run + 1) % group_size == 0:
                 passed_groups += int(group_passed)
                 group_passed = False
+                if first_group_kill is not None:
+                    group_kills_by_time[first_group_kill] = (
+                        group_kills_by_time.get(first_group_kill, 0) + 1
+                    )
+                    first_group_kill = None
         if survival_on:
             all_alive += result["all_alive"]
             for i, alive in enumerate(result["character_alive"]):
@@ -308,7 +334,7 @@ def simulate_batch(
                         "kind": key[4],
                         "mean_count": value / count,
                     }
-                    for key, value in effects[i].items()
+                    for key, value in (effects[i].items() if effects_on else ())
                 ],
             }
         )
@@ -330,7 +356,7 @@ def simulate_batch(
     cumulative_survived = [0] * 4
     cumulative_damage = [0.0] * 4
     cumulative_attacks = [[0, 0] for _ in range(4)]
-    cumulative_effects = [dict.fromkeys(row, 0) for row in effects]
+    cumulative_effects = [dict.fromkeys(row, 0) if effects_on else {} for row in effects]
     cumulative_coverage = [[0.0] * len(levels) for levels in coverage_totals] if by_time else []
     for moment, bucket in sorted(by_time.items()):
         size = bucket["count"]
@@ -370,8 +396,11 @@ def simulate_batch(
     coverage_summary = [
         {**row, **summarize_coverage(levels, count)} for row, levels in zip(coverage, coverage_totals)
     ]
+    if profile is not None:
+        on_rank_profile(profile)
     return {
         **grouping,
+        "rank_equivalence_available": profile is not None,
         **survival,
         **({"buff_coverage": coverage_summary} if coverage_summary else {}),
         "statistics": settings,
@@ -383,8 +412,15 @@ def simulate_batch(
         "total_battles": count,
         "passed_battles": passed,
         "pass_rate": passed / count * 100,
+        "failure_breakdown": {
+            "timeout": count - passed - early_defeats,
+            "early_defeat": early_defeats,
+            "timed_wipe": timed_wipes,
+        },
         **({"kill_time_distribution": {
             "kills": sorted(kills_by_time.items()),
+            **({"group_kills": sorted(group_kills_by_time.items())}
+               if group_kills_by_time is not None else {}),
             "deadline": deadline,
             "details": time_details,
             "undefeated": count - passed,

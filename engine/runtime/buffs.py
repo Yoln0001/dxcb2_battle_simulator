@@ -14,12 +14,20 @@ def _time(state, now):
     return now
 
 
+def buff_stat_change(character, attribute, amount):
+    nominal, applied = character.stat_reductions.get(attribute, (0.0, 0.0))
+    raw = character.stats.get(attribute, 0) + applied + amount
+    if raw < -1e-7:
+        raise BattleConfigurationError("buff增量与当前属性不一致")
+    new_applied = min(nominal, max(0.0, raw - 1.0))
+    if nominal:
+        character.stat_reductions[attribute] = (nominal, new_applied)
+    return max(0.0, raw - new_applied)
+
+
 def _remove(state, character, buff, reason, now):
     before = character.stats[buff.attribute]
-    after = before - buff.amount
-    if after < -1e-7:
-        raise BattleConfigurationError("buff增量与当前属性不一致")
-    character.stats[buff.attribute] = max(0.0, after)
+    character.stats[buff.attribute] = buff_stat_change(character, buff.attribute, -buff.amount)
     character.buffs.remove(buff)
     state.events.append(
         {
@@ -57,6 +65,7 @@ def _commit(original, draft):
     for old, new in zip(original.characters, draft.characters):
         old.stats = new.stats
         old.buffs = new.buffs
+        old.stat_reductions = new.stat_reductions
     original.time = draft.time
     original.events = draft.events
 
@@ -67,6 +76,23 @@ def expire_buffs(state, now):
     draft = clone_for_resolution(state)
     _expire(draft, now)
     _commit(state, draft)
+
+
+def buff_amounts(source_stats, conversions, base_values=None):
+    amounts = {}
+    for attribute, coefficients in conversions.items():
+        if not isinstance(attribute, str) or not isinstance(coefficients, dict):
+            raise BattleConfigurationError("buff属性公式无效")
+        amount = nonnegative((base_values or {}).get(attribute, 0), "buff基础值")
+        for key, coefficient in coefficients.items():
+            coefficient = nonnegative(coefficient, "buff增幅系数")
+            if not coefficient:
+                continue
+            if key not in source_stats:
+                raise BattleConfigurationError("缺少buff计算所需属性：" + key)
+            amount += source_stats[key] * coefficient
+        amounts[attribute] = nonnegative(amount, "单层buff增量")
+    return amounts
 
 
 def apply_named_buff(
@@ -137,26 +163,14 @@ def apply_named_buff(
         for buff in old:
             _remove(draft, target, buff, "buff_replaced", now)
     source_stats = draft.characters[source_index - 1].stats.copy()
-    amounts = {}
-    for attribute, coefficients in conversions.items():
-        if not isinstance(attribute, str) or not isinstance(coefficients, dict):
-            raise BattleConfigurationError("buff属性公式无效")
-        amount = nonnegative((base_values or {}).get(attribute, 0), "buff基础值")
-        for key, coefficient in coefficients.items():
-            coefficient = nonnegative(coefficient, "buff增幅系数")
-            if not coefficient:
-                continue
-            if key not in source_stats:
-                raise BattleConfigurationError("缺少buff计算所需属性：" + key)
-            amount += source_stats[key] * coefficient
-        amounts[attribute] = nonnegative(amount, "单层buff增量")
+    amounts = buff_amounts(source_stats, conversions, base_values)
     created = []
     for index in target_indices:
         target = draft.characters[index - 1]
         for attribute, per_layer in amounts.items():
             amount = nonnegative(per_layer * layers[index], "buff总增量")
             before = target.stats.get(attribute, 0)
-            after = nonnegative(before + amount, "增幅后属性")
+            after = nonnegative(buff_stat_change(target, attribute, amount), "增幅后属性")
             buff = BuffInstance(
                 id=f"buff_{draft.discarded_event_count + len(draft.events) + 1}",
                 name=name,

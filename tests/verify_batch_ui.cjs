@@ -46,6 +46,7 @@ const button = new Node("button"),
 const text = (n) => [n.textContent || "", ...n.children.map(text)].join(" ");
 const data = {
   all_alive_battles: 3,
+  failure_breakdown: { timeout: 3, timed_wipe: 2, early_defeat: 2 },
   all_alive_rate: 30,
   total_battles: 10,
   passed_battles: 5,
@@ -86,8 +87,10 @@ const context = {
     querySelector: (selector) => (selector === "#simulate-batch" ? button : null),
   },
   window: {
-    getTeamConfiguration: () => config,
-    ConfigurationLibrary: { currentName: () => "测试配装" },
+    prepareTeamSimulation: async () => ({
+      config: structuredClone(config),
+      configurationName: "测试配装",
+    }),
     BattleRecords: {
       save(result, snapshot, name) {
         savedRecord = { result, snapshot, name };
@@ -172,6 +175,18 @@ vm.runInContext(
   cumulativePicker.handlers.change();
   assert(columns[1].title.includes("击败 3 场 · 未击败 5 场"));
   assert.equal(axis.children.at(-1).textContent, "1");
+  const modePicker = nodes.find((n) => n.tag === "select" && n.value === "counts");
+  assert.deepEqual(modePicker.children.map((n) => n.value), ["counts", "single"]);
+  modePicker.value = "single";
+  modePicker.handlers.change();
+  assert.equal(axis.children.at(-1).textContent, "100%");
+  assert(columns[0].title.includes("累计单场通过率 20%"));
+  assert(columns[1].title.includes("累计单场通过率 50%"));
+  const curve = nodes.find((n) => n.attributes?.class === "kill-time-curve");
+  assert.equal(curve.children[0].attributes.d, "M 0 200 H 0.5 V 160 H 1.5 V 100 H 2");
+  modePicker.value = "counts";
+  modePicker.handlers.change();
+  assert(columns[1].title.includes("未击败 5 场"));
   const output = text(body);
   assert(output.indexOf("总战斗次数") < output.indexOf("达标次数"));
   for (const label of [
@@ -196,6 +211,9 @@ vm.runInContext(
   assert.equal(button.disabled, false);
   assert.equal(urls.length, 2);
   assert(output.includes("全员存活场次 3"));
+  assert(output.includes("到时未击败（伤害不足） 3 场（30%）"));
+  assert(output.includes("其中被 Boss 全体定时击杀 2 场（20%）"));
+  assert(output.includes("提前团灭 2 场（20%）"));
   assert(output.includes("角色存活率"));
   assert(output.includes("存活 7 / 10 场"));
   data.boss_attacks = true;
@@ -256,6 +274,8 @@ vm.runInContext(
   data.passed_battles = 3;
   data.total_battles = 75;
   data.pass_rate = 4;
+  data.kill_time_distribution = { kills: [[1.5, 2], [3, 1]], deadline: 3, undefeated: 72,
+    group_kills: [[1.5, 1], [3, 1]] };
   runningJob = { status: "running", completed: 49, total: 75, elapsed_seconds: 1 };
   await button.handlers.click();
   assert(runningOutput.includes("已完成 1 / 3 组"));
@@ -288,7 +308,17 @@ vm.runInContext(
   groupChart.open = true;
   groupChart.handlers.toggle();
   const selectedColumn = nodes.filter((n) => n.className === "kill-time-column").at(-2);
+  const groupMode = nodes.filter((n) => n.tag === "select" && n.value === "counts").at(-1);
+  groupMode.value = "groups";
+  groupMode.handlers.change();
+  assert(selectedColumn.title.includes("累计实测组通过率 33.33%"));
+  assert(nodes.filter((n) => n.className === "kill-time-column").at(-1).title.includes("66.67%"));
+  groupMode.value = "theory";
+  groupMode.handlers.change();
+  assert(selectedColumn.title.includes("累计理论组通过率 49.12%"));
+  assert(nodes.filter((n) => n.className === "kill-time-column").at(-1).title.includes("63.96%"));
   selectedColumn.handlers.click();
+  assert(text(body).includes("截至该时刻的实测组通过率 33.33%（1 / 3 组）"));
   assert(text(body).includes("截至 1.5 秒的单场通过率 2.67%"));
   assert(text(body).includes("截至该时刻的理论组通过率"));
   assert(text(body).includes("截至该时刻 50%"));

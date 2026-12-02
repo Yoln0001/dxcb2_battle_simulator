@@ -1,6 +1,7 @@
 """Editable contract instances; mechanics identified separately from display names."""
 
 import json, uuid
+from math import isclose
 from copy import deepcopy
 from ..skills.store import SkillStore, SkillError, text, number, choice
 from ..library_store import IdLibraryStore
@@ -41,10 +42,38 @@ TYPES.update(
     }
 )
 
-# Constitution contracts currently provide wearing bonuses only.
-for name in ("安详女神", "吸血伯爵", "月之宗主"):
+# Opening/team effect and the wearer's extra effect, as ratios at level 1.
+CONSTITUTION_EFFECTS = {
+    "安详女神": (0.10, 0.01),
+    "吸血伯爵": (0.10, 0.05),
+    "月之宗主": (0.005, 0.10),
+}
+for name in CONSTITUTION_EFFECTS:
     RULES[name] = (0, ["群体脆化", "群体盲目", "群体污秽", "群体痴愚"])
     TYPES[name] = "constitution"
+
+
+LEVEL_FACTORS = (1, 1.2, 1.4, 1.6)
+
+
+def constitution_effects(archetype, level):
+    factor = LEVEL_FACTORS[(level or 1) - 1]
+    team, wearer = CONSTITUTION_EFFECTS[archetype]
+    return round(team * factor, 6), round(wearer * factor, 6)
+
+
+def skill_coefficient(archetype, level):
+    return round(RULES[archetype][0] * LEVEL_FACTORS[level - 1], 2)
+
+
+def infer_level(archetype, multiplier):
+    if RULES[archetype][0] == 0:
+        return None
+    return next(
+        (level for level in range(1, len(LEVEL_FACTORS) + 1)
+         if isclose(multiplier, skill_coefficient(archetype, level), rel_tol=0, abs_tol=1e-9)),
+        None,
+    )
 
 
 def presets():
@@ -55,6 +84,7 @@ def presets():
             category=TYPES[name],
             archetype=name,
             baseBonus=12,
+            level=1,
             multiplier=rule[0],
             negativeEffect=rule[1][0],
         )
@@ -69,9 +99,14 @@ def validate_item(data, item_id=None):
     archetype = choice(data.get("archetype"), list(RULES), "契约种类")
     if category != TYPES[archetype]:
         raise SkillError("契约种类与分类不一致")
-    multiplier = number(data.get("multiplier", RULES[archetype][0]), "技能系数")
-    if data.get("level") == 2:
-        multiplier *= 1.2
+    level = data.get("level")
+    if level is not None:
+        if type(level) is not int or not 1 <= level <= len(LEVEL_FACTORS):
+            raise SkillError("契约等级须为1至4级")
+        multiplier = skill_coefficient(archetype, level)
+    else:
+        multiplier = number(data.get("multiplier", RULES[archetype][0]), "技能系数")
+        level = infer_level(archetype, multiplier)
     bonus = number(data.get("baseBonus", 12), "基础属性加成")
     return {
         "id": text(item_id or data.get("id") or "contract_" + str(uuid.uuid4()), "契约ID"),
@@ -79,6 +114,7 @@ def validate_item(data, item_id=None):
         "category": category,
         "archetype": archetype,
         "baseBonus": bonus,
+        "level": level,
         "multiplier": multiplier,
         "negativeEffect": choice(data.get("negativeEffect"), RULES[archetype][1], "负面效果"),
     }

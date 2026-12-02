@@ -44,6 +44,67 @@ def set_health(character, maximum, current=None):
     character.current_hp = current
 
 
+CONSTITUTION_STACK_LIMIT = 10
+MOON_REGENERATION = "月之宗主回春"
+
+
+def apply_constitution_contract(state, owner, name, level):
+    from backend.contracts.store import constitution_effects
+
+    team, wearer = constitution_effects(name, level)
+    if name == "安详女神":
+        for member in state.characters:
+            if member.enabled:
+                member.stats["receivedRecoveryMultiplier"] = 1 + team
+        state.constitution_contract = (name, owner.index, wearer)
+    elif name == "吸血伯爵":
+        for member in state.characters:
+            if member.enabled and member.maximum_hp > 0:
+                set_health(member, member.maximum_hp * (1 + team), member.current_hp * (1 + team))
+                member.stats["hitPoint"] = member.current_hp
+        for damage_type in ("physical", "magic"):
+            for scope in ("Single", "Area"):
+                key = damage_type + scope + "Lifesteal"
+                owner.stats[key] = owner.stats.get(key, 0) + wearer * 100
+    else:
+        for key in ("physicalTakenMultiplier", "magicTakenMultiplier"):
+            owner.stats[key] = owner.stats.get(key, 1) * (1 - wearer)
+        state.constitution_contract = (name, owner.index, team)
+    state.events.append({"time": 0.0, "type": "contract_positive", "character": owner.index, "name": name})
+
+
+def on_constitution_heal(state, recipient, amount):
+    contract = state.constitution_contract
+    if contract is None or amount <= 0:
+        return
+    name, owner_index, ratio = contract
+    if name == "安详女神":
+        if recipient.index == owner_index and recipient.contract_heal_stacks < CONSTITUTION_STACK_LIMIT:
+            previous = recipient.contract_heal_stacks
+            recipient.contract_heal_stacks += 1
+            recipient.stats["dotTakenMultiplier"] = (
+                recipient.stats.get("dotTakenMultiplier", 1)
+                * (1 - ratio * recipient.contract_heal_stacks) / (1 - ratio * previous)
+            )
+        return
+    from .simulation import add_time
+
+    recipient.contract_heal_stacks = min(recipient.contract_heal_stacks + 1, CONSTITUTION_STACK_LIMIT)
+    buff = next((b for b in recipient.regeneration_buffs if b.get("constitution_contract")), None)
+    if buff is None:
+        buff = {
+            "name": MOON_REGENERATION,
+            "source_character": owner_index,
+            "target_character": recipient.index,
+            "expires_at": None,
+            "constitution_contract": True,
+        }
+        recipient.regeneration_buffs.append(buff)
+    buff["applied_at"] = state.time
+    buff["next_tick_at"] = add_time(state.time, 1)
+    buff["amount"] = recipient.maximum_hp * ratio * recipient.contract_heal_stacks
+
+
 def process_sacrifice_ticks(state, now):
     """Only processes sacrifice events. The scheduler must interleave other events.
 
@@ -207,6 +268,7 @@ def resolve_contract_tick(state, *, expire_due=True):
     for original, updated in zip(state.characters, draft.characters):
         original.stats = updated.stats
         original.buffs = updated.buffs
+        original.stat_reductions = updated.stat_reductions
     state.contract = draft.contract
     state.target_current_hp = draft.target_current_hp
     state.events = draft.events

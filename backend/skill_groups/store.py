@@ -1,5 +1,5 @@
 from ..skills.store import SkillStore, SkillError, cached_read
-from .validation import validate_group, validate_library
+from .validation import status_sources, validate_group, validate_library
 import json
 
 
@@ -47,12 +47,11 @@ class SkillGroupStore(SkillStore):
             for group in item["subgroups"]:
                 for node in group["skills"]:
                     for case in node.get("decision", {}).get("cases", []):
-                        buff = case.get("absentBuff")
-                        if buff:
+                        for buff in status_sources(case, "buff"):
                             definition = by_id.get(buff["skillId"], {})
                             effect = definition.get("effect") or {}
                             if (
-                                definition.get("job") != item["job"]
+                                (case.get("kind") == "memberStatus" and definition.get("job") != item["job"])
                                 or effect.get("kind") != "buff"
                                 or effect.get("type") != buff["type"]
                                 or definition.get("name") != buff["skillName"]

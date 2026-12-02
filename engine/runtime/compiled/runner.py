@@ -33,7 +33,7 @@ def results(
             loaded = True
             metadata["compilation_seconds"] = time.perf_counter() - started
             check_cancelled(cancel_event)
-        damage, passed, characters, counts, all_alive, character_alive, end_steps, attack_counts, durations = execute(states)
+        damage, passed, characters, counts, all_alive, character_alive, end_steps, attack_counts, durations, failure_kinds = execute(states)
         check_cancelled(cancel_event)
         for offset in range(len(states)):
             effect_counts = [[] for _ in range(4)] if counters & EFFECTS else None
@@ -53,6 +53,7 @@ def results(
             yield {
                 "total_damage": float(damage[offset]) if damage_stats else None,
                 "passed": bool(passed[offset]),
+                "failure_kind": int(failure_kinds[offset]),
                 "duration": end_steps[offset] / 10 if time_distribution else None,
                 "all_alive": bool(all_alive[offset]) if counters & SURVIVAL else None,
                 "character_alive": character_alive[offset].tolist() if counters & SURVIVAL else (),

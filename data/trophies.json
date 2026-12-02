@@ -4596,6 +4596,35 @@
         "magicSingleLifesteal": 10
       },
       "relicId": 640
+    },
+    {
+      "id": "a9bd3d7a-72d0-5390-a1ce-2b6bb4ff2e73",
+      "name": "拓荒者铁犁",
+      "attributes": {
+        "constitution": 14,
+        "strength": 3.5,
+        "adventureGoldBonus": 7.5,
+        "adventureSoulBonus": 7.5
+      },
+      "relicId": 641
+    },
+    {
+      "id": "6001d551-1611-5c65-bbec-9a65181cf4a4",
+      "name": "治安官星徽",
+      "attributes": {
+        "speed": 12.6,
+        "criticalMultiplier": 6
+      },
+      "relicId": 642
+    },
+    {
+      "id": "46ac9acc-8f77-5f5d-bd1c-5ca8627b3869",
+      "name": "羽饰牛骨",
+      "attributes": {
+        "magic": 12,
+        "magicAreaLifesteal": 10
+      },
+      "relicId": 643
     }
   ]
 }

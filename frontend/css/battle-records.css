@@ -2,6 +2,13 @@
   width: min(1180px, 96vw);
   max-height: 90vh;
 }
+.battle-records-tabs {
+  display: inline-flex;
+  margin-top: 12px;
+}
+.battle-records-body [hidden] {
+  display: none;
+}
 .battle-records-body {
   display: grid;
   grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
@@ -72,8 +79,29 @@
 .battle-records-options input {
   width: 100px;
 }
+.battle-records-time-range {
+  align-items: center;
+  margin-top: 8px;
+}
+.battle-records-time-range input {
+  width: 88px;
+}
 .battle-records-plot {
   margin-top: 10px;
+}
+.battle-records-chart-group {
+  margin-top: 8px;
+}
+.battle-records-chart-group > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.battle-records-chart-group li {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.battle-records-chart-group li button {
+  margin-left: 8px;
 }
 .battle-records-plot svg {
   width: 100%;
@@ -101,9 +129,35 @@
 .battle-records-difference-label {
   font-weight: 600;
 }
+.battle-record-slider-actions {
+  margin-bottom: 8px;
+}
+.battle-record-pinned-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
+}
+.battle-record-preview-point:not([hidden]) {
+  margin-bottom: 8px;
+}
+.battle-record-pinned-point {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px;
+}
+.battle-record-pinned-point > button {
+  margin-top: 6px;
+}
 .battle-records-values p {
   margin: 5px 0 0;
   overflow-wrap: anywhere;
+}
+.battle-records-plot .battle-record-series-swatch {
+  display: inline-block;
+  width: 26px;
+  height: 8px;
+  margin-right: 8px;
+  vertical-align: middle;
 }
 .battle-records-note {
   color: #7a5c2a;

@@ -207,99 +207,209 @@
         status.textContent = "Boss库读取失败：" + e.message;
       }
   });
+  function clearBossConditions() {
+    for (const sub of draft.subgroups)
+      for (const node of sub.skills)
+        for (const c of node.decision?.cases || []) {
+          c.requiredDebuff = null;
+          for (const row of c.checks || []) {
+            if (row.effect !== "debuff" || !row.source) continue;
+            delete row.source;
+            row.name = "";
+          }
+          if (!c.checks?.some((row) => row.effect === "debuff" && row.name)) c.recognitionDelay = 0;
+        }
+  }
   bossLibrary.addEventListener("change", () => {
     capture();
     draft.scope.bossId = "";
     draft.scope.bossName = "";
-    for (const sub of draft.subgroups)
-      for (const node of sub.skills)
-        for (const c of node.decision?.cases || []) c.requiredDebuff = null;
+    clearBossConditions();
     renderScene();
     renderSubgroups();
     changed = true;
   });
   sceneBoss.addEventListener("change", () => {
     capture();
-    for (const sub of draft.subgroups)
-      for (const node of sub.skills)
-        for (const c of node.decision?.cases || []) c.requiredDebuff = null;
+    clearBossConditions();
     renderSubgroups();
     changed = true;
   });
-  function stateFields(box, caseItem, prefix) {
-    const members = E("select");
-    members.setAttribute("aria-label", prefix + "检查对象");
-    members.append(option("all", "己方存活成员（含自身）"), option("others", "其他存活队友"));
-    members.value = caseItem.includeSelf === false ? "others" : "all";
-    box.append(field("检查对象", members));
-    const negative = E("select"),
-      positive = E("select");
-    negative.setAttribute("aria-label", prefix + "指定负面");
-    positive.setAttribute("aria-label", prefix + "指定增益");
-    negative.append(option("", "不检查负面"));
-    positive.append(option("", "不检查增益"));
-    const selected = sceneItems.find(
-      (b) => b.id === sceneBoss.value && b.libraryId === bossLibrary.value,
-    );
-    const labels = {
-      burn: "灼烧",
-      bleeding: "流血",
-      plague: "瘟疫",
-      slow: "减速",
-      stun: "眩晕",
-      weakness: "虚弱",
-      fear: "恐惧",
-      lifeLoss: "生命流逝",
-      strengthDecay: "力量衰减",
-      magicDecay: "魔力衰减",
-      techniqueDecay: "技巧衰减",
-      speedDecay: "速度衰减",
-      armorDecay: "护甲衰减",
-      resistanceDecay: "抗性衰减",
-      regeneration: "回春",
-      strength: "力量提升",
-      magic: "魔力提升",
-      technique: "技巧提升",
-      speed: "速度提升",
-      armor: "护甲提升",
-      resistance: "抗性提升",
-    };
-    for (const skill of selected?.skillGroup?.skills || [])
-      if (skill.effect?.kind === "debuff")
-        negative.append(
-          option(
-            JSON.stringify({ type: skill.effect.type, skillId: skill.id, skillName: skill.name }),
-            skill.name + " · " + (labels[skill.effect.type] || skill.effect.type),
-          ),
-        );
-    for (const skill of skills.filter((s) => s.job === draft.job && s.effect?.kind === "buff"))
-      positive.append(
-        option(
-          JSON.stringify({ type: skill.effect.type, skillId: skill.id, skillName: skill.name }),
-          skill.name + " · " + (labels[skill.effect.type] || skill.effect.type),
-        ),
-      );
-    for (const [select, value] of [
-      [negative, caseItem.requiredDebuff],
-      [positive, caseItem.absentBuff],
-    ]) {
-      const encoded = value
-        ? JSON.stringify({ type: value.type, skillId: value.skillId, skillName: value.skillName })
-        : "";
-      if (encoded && ![...select.options].some((o) => o.value === encoded))
-        select.append(option(encoded, value.skillName + "（原条件，请核对）"));
-      select.value = encoded;
+  const healthCheck = (subject = "self", value = 20, negate = false) => ({
+    subject, metric: "health", comparison: "lt", value, negate,
+  });
+  function unifiedCase(c) {
+    if (c.kind === "statusChecks") return c;
+    const { kind, threshold, requiredDebuff, absentBuff, includeSelf, ...action } = c;
+    if (kind !== "memberStatus") {
+      return {
+        ...action, kind: "statusChecks", logic: "all",
+        checks: [healthCheck("anyAlly", threshold ?? 20, kind === "noAllyHealthBelow")],
+      };
     }
-    box.append(
-      field("存在指定负面", negative),
-      field("不存在指定增益", positive),
-      E("p", "同一名成员同时满足以上条件；多人符合时选择当前血量最低者。", "group-status-hint"),
+    const subject = includeSelf === false ? "anyAlly" : "anyMember";
+    const row = (source, effect, comparison) => ({
+      subject, effect, comparison, metric: "layers", source,
+      name: effect === "buff" ? source.skillName.replace(/\s*lv\.?\s*\d+\s*$/i, "").trim() : source.skillName,
+    });
+    return {
+      ...action, kind: "statusChecks", logic: "all", sameMember: true,
+      checks: [
+        ...(requiredDebuff ? [row(requiredDebuff, "debuff", "exists")] : []),
+        ...(absentBuff ? [row(absentBuff, "buff", "absent")] : []),
+      ],
+    };
+  }
+  const newStatusCheck = () => healthCheck();
+  function statusCheckFields(box, caseItem, prefix) {
+    if (!caseItem.checks?.length) caseItem.checks = [newStatusCheck()];
+    const area = E("div", undefined, "group-status-checks");
+    const enemy = sceneItems.find(
+      (item) => item.id === sceneBoss.value && item.libraryId === bossLibrary.value,
     );
-    const delays = {};
-    for (const [key, title] of [
-      ["recognitionDelay", "状态识别延迟"],
-      ["operationDelay", "操作耗时"],
-    ]) {
+    const list = E("datalist");
+    list.id = uid("status_names");
+    const names = new Set([
+      "月之宗主回春",
+      ...equipment.flatMap((item) => [
+        ...(item.startingBuff?.enabled ? [item.effectName || item.name] : []),
+        ...(item.triggerEffects || []).filter((row) => ["buff", "debuff"].includes(row.effect?.kind))
+          .map((row) => row.name || item.name),
+      ]),
+      "灼烧", "流血", "瘟疫", "减速", "眩晕", "虚弱", "恐惧", "生命流失",
+      "力量衰减", "魔力衰减", "技巧衰减", "速度衰减", "护甲衰减", "抗性衰减", "群体献祭",
+      ...skills.filter((skill) => skill.effect?.kind === "buff")
+        .map((skill) => skill.name.replace(/\s*lv\.?\s*\d+\s*$/i, "").trim()),
+      ...(enemy?.skillGroup?.skills || []).filter((skill) => skill.effect).map((skill) => skill.name),
+    ]);
+    for (const name of names) list.append(option(name, name));
+    area.append(list);
+    caseItem.checks.forEach((check, index) => {
+      const row = E("div", undefined, "group-status-check");
+      const labelPrefix = prefix + "判断" + (index + 1) + "的";
+      const select = (label, options, initial) => {
+        const control = E("select");
+        control.setAttribute("aria-label", labelPrefix + label);
+        options.forEach(([value, title]) => control.append(option(value, title)));
+        control.value = initial;
+        return control;
+      };
+      const subject = select("对象", [
+        ["self", "自身"], ["boss", "Boss"], ["anyAlly", "任意队友"], ["anyMember", "任意己方成员（含自身）"],
+        ["position", "指定出战位次"], ["job", "指定职业队友"],
+      ], check.subject);
+      const position = select("出战位次", [1, 2, 3, 4].map((n) => [String(n), "出战第" + n + "位"]), String(check.position ?? 1));
+      const job = select("队友职业", [["", "请选择职业"],
+        ...SkillModel.professions.flatMap((family) => family.jobs.map((name) => [name, name])),
+      ], check.job || "");
+      const category = select("检查项目", [["health", "血量"], ["buff", "增益"], ["debuff", "负面"]],
+        check.metric === "health" ? "health" : check.effect || "buff");
+      const presenceMetrics = ["exists", "absent"];
+      const metric = select("状态指标", [
+        ["exists", "存在"], ["absent", "不存在"], ["layers", "层数"], ["remaining", "剩余时间"],
+      ], presenceMetrics.includes(check.comparison) ? check.comparison
+        : check.metric === "remaining" ? "remaining" : "layers");
+      const quantifier = select("范围匹配", [["some", "至少一人符合"], ["none", "无人符合"]],
+        check.negate ? "none" : "some");
+      const name = E("input");
+      name.type = "text";
+      name.value = check.name || "";
+      name.placeholder = "填写战斗时间表中的状态名称";
+      name.maxLength = 120;
+      name.setAttribute("aria-label", labelPrefix + "状态名称");
+      name.setAttribute("list", list.id);
+      const numericComparisons = [["lt", "<"], ["lte", "≤"], ["eq", "="], ["gte", "≥"], ["gt", ">"], ["ne", "≠"]];
+      const comparison = select(
+        "比较方式", numericComparisons, presenceMetrics.includes(check.comparison) ? "lt" : check.comparison,
+      );
+      const value = E("input");
+      value.type = "number";
+      value.min = "0";
+      value.value = check.value ?? check.layers ?? "";
+      value.setAttribute("aria-label", labelPrefix + "比较值");
+      const positionField = field("出战位次", position);
+      const jobField = field("队友职业", job);
+      const quantifierField = field("范围匹配", quantifier);
+      const metricField = field("状态指标", metric);
+      const nameField = field("状态名称", name);
+      const comparisonField = field("比较方式", comparison);
+      const valueField = field("比较值", value);
+      const sourceHint = E("small", check.source ? "原条件绑定技能： " + check.source.skillName : "", "group-status-hint");
+      const update = () => {
+        positionField.hidden = subject.value !== "position";
+        jobField.hidden = subject.value !== "job";
+        quantifierField.hidden = caseItem.sameMember || !["anyAlly", "anyMember"].includes(subject.value);
+        const item = category.value === "health" ? "health" : metric.value;
+        metricField.hidden = nameField.hidden = item === "health";
+        sourceHint.hidden = item === "health" || !check.source || name.value.trim() !== check.name;
+        const presence = presenceMetrics.includes(item);
+        comparisonField.hidden = valueField.hidden = presence;
+        if (!presence) {
+          valueField.children[0].textContent = { health: "血量 %", layers: "层数", remaining: "剩余时间（秒）" }[item];
+          value.max = { health: "100", layers: "999", remaining: "3600" }[item];
+          value.step = { health: "any", layers: "1", remaining: "0.1" }[item];
+        }
+      };
+      for (const control of [subject, category, metric, comparison]) control.addEventListener("change", update);
+      name.addEventListener("input", update);
+      update();
+      row.append(field("检查对象", subject), positionField, jobField, quantifierField,
+        field("检查项目", category), nameField, metricField, comparisonField, valueField, sourceHint);
+      if (caseItem.checks.length > 1) row.append(button("删除判断", () => {
+        capture();
+        caseItem.checks.splice(index, 1);
+        renderSubgroups();
+        changed = true;
+      }));
+      stateControls.push(() => {
+        const nextName = name.value.trim();
+        if (nextName !== check.name || category.value !== check.effect || subject.value === "boss") delete check.source;
+        const item = category.value === "health" ? "health" : metric.value;
+        const presence = presenceMetrics.includes(item);
+        Object.assign(check, {
+          subject: subject.value, position: Number(position.value), job: job.value,
+          metric: presence ? "layers" : item,
+          effect: category.value, name: nextName, comparison: presence ? item : comparison.value,
+          value: value.value === "" ? null : Number(value.value),
+          negate: !quantifierField.hidden && quantifier.value === "none",
+        });
+      });
+      area.append(row);
+    });
+    if (caseItem.checks.length < 20) area.append(button("＋ 添加状态判断", () => {
+      capture();
+      caseItem.checks.push(newStatusCheck());
+      renderSubgroups();
+      changed = true;
+    }));
+    const logic = E("select");
+    logic.append(option("all", "全部满足（且）"), option("any", "任一满足（或）"));
+    logic.value = caseItem.logic || "all";
+    logic.setAttribute("aria-label", prefix + "判断之间的逻辑关系");
+    const logicField = field("判断关系", logic);
+    logicField.hidden = caseItem.checks.length === 1;
+    area.append(logicField);
+    const sameMember = E("input");
+    sameMember.type = "checkbox";
+    sameMember.checked = !!caseItem.sameMember;
+    sameMember.setAttribute("aria-label", prefix + "由同一名己方成员匹配");
+    const sameLabel = E("label", undefined, "group-match-member");
+    sameLabel.append(sameMember, E("span", "由同一名己方成员匹配"));
+    area.append(sameLabel);
+    sameMember.addEventListener("change", () => {
+      capture();
+      caseItem.sameMember = sameMember.checked;
+      if (!sameMember.checked && caseItem.targetSelection === "matchedMember") {
+        caseItem.targetSelection = "lowestHp";
+        caseItem.operationDelay = 0;
+      }
+      renderSubgroups();
+    });
+    stateControls.push(() => { caseItem.logic = logic.value; });
+    const delays = E("details");
+    delays.open = !!(caseItem.recognitionDelay || caseItem.operationDelay);
+    delays.append(E("summary", "反应设置"));
+    for (const [key, title] of [["recognitionDelay", "状态识别延迟"], ["operationDelay", "操作耗时"]]) {
       const input = E("input");
       input.type = "number";
       input.min = "0";
@@ -307,22 +417,11 @@
       input.step = "0.1";
       input.value = caseItem[key] ?? 0;
       input.setAttribute("aria-label", prefix + title);
-      box.append(field(title + "（秒）", input));
-      delays[key] = input;
+      delays.append(field(title + "（秒）", input));
+      stateControls.push(() => { caseItem[key] = Number(input.value); });
     }
-    box.append(
-      E(
-        "p",
-        "识别延迟从指定负面首次施加时计时，可与CD重叠；操作耗时从CD转好且条件命中时开始，锁定目标，结束后才释放治疗并进入下一轮CD。目标死亡则取消本次操作。两项填0关闭。",
-        "group-status-hint",
-      ),
-    );
-    stateControls.push(() => {
-      for (const [key, input] of Object.entries(delays)) caseItem[key] = Number(input.value);
-      caseItem.includeSelf = members.value === "all";
-      caseItem.requiredDebuff = negative.value ? JSON.parse(negative.value) : null;
-      caseItem.absentBuff = positive.value ? JSON.parse(positive.value) : null;
-    });
+    area.append(delays, E("p", "未获得的状态计为 0 层、0 秒，永久状态视为无限时长。阵亡或未参战者不参与判断。", "group-status-hint"));
+    box.append(area);
   }
   const columns = E("div", undefined, "group-columns");
   form.append(columns);
@@ -524,7 +623,10 @@
   function makeDecision(g) {
     if (!g.conditionsEnabled) return;
     const first = g.skills[0];
-    if (first.decision) return;
+    if (first.decision) {
+      first.decision.cases = first.decision.cases.map(unifiedCase);
+      return;
+    }
     const old = g.skills.slice(),
       fallback =
         old.find((n) => !n.releaseCondition || n.releaseCondition.kind === "always") ||
@@ -538,8 +640,8 @@
       }));
     first.decision = {
       cases: cases.length
-        ? cases
-        : [{ kind: "allyHealthBelow", threshold: 20, skillId: old[0].skillId }],
+        ? cases.map(unifiedCase)
+        : [{ kind: "statusChecks", logic: "all", checks: [healthCheck("anyAlly")], skillId: old[0].skillId }],
       elseSkillId: fallback.skillId,
       elseTargetSelection: fallback.targetSelection || "lowestHp",
     };
@@ -576,10 +678,7 @@
     for (const { node, select } of skillControls) node.skillId = select.value;
     for (const c of decisionControls) {
       c.case.skillId = c.skill.value;
-      if (c.kind) {
-        c.case.kind = c.kind.value;
-        c.case.threshold = Number(c.threshold.value);
-      } else {
+      if (c.isElse) {
         c.node.decision.elseSkillId = c.skill.value;
         c.node.skillId = c.skill.value;
       }
@@ -839,37 +938,8 @@
             skill.disabled = !job.value;
             box.append(E("strong", isElse ? "else" : index === 0 ? "if" : "else if"));
             if (!isElse) {
-              const kind = E("select"),
-                threshold = E("input");
-              kind.append(
-                option("allyHealthBelow", "有其他队友血量低于"),
-                option("noAllyHealthBelow", "没有其他队友血量低于"),
-                option("memberStatus", "成员状态：存在负面 / 不存在增益"),
-              );
-              kind.value = caseItem.kind;
-              threshold.type = "number";
-              threshold.min = "0";
-              threshold.max = "100";
-              threshold.value = caseItem.threshold;
-              threshold.setAttribute("aria-label", "条件" + (index + 1) + "血量阈值");
-              const thresholdInput = E("div", undefined, "group-threshold-input");
-              thresholdInput.append(threshold, E("span", "%"));
-              const thresholdRow = field("血量", thresholdInput);
-              thresholdRow.classList.add("group-health-threshold");
-              thresholdRow.hidden = caseItem.kind === "memberStatus";
-              box.append(field("条件", kind), thresholdRow);
-              kind.setAttribute("aria-label", "子技能组" + (i + 1) + "条件" + (index + 1) + "类型");
-              kind.addEventListener("change", () => {
-                capture();
-                if (kind.value === "memberStatus") caseItem.targetSelection = "matchedMember";
-                else if (caseItem.targetSelection === "matchedMember")
-                  caseItem.targetSelection = "lowestHp";
-                renderSubgroups();
-                changed = true;
-              });
-              if (caseItem.kind === "memberStatus")
-                stateFields(box, caseItem, "子技能组" + (i + 1) + "条件" + (index + 1));
-              decisionControls.push({ node, case: caseItem, kind, threshold, skill });
+              statusCheckFields(box, caseItem, "子技能组" + (i + 1) + "条件" + (index + 1));
+              decisionControls.push({ node, case: caseItem, skill });
               if (d.cases.length > 1)
                 box.append(
                   button("删除条件", () => {
@@ -879,8 +949,25 @@
                     changed = true;
                   }),
                 );
-            } else decisionControls.push({ node, case: {}, skill });
+            } else decisionControls.push({ node, case: {}, skill, isElse: true });
             box.append(field("使用技能", skill));
+            const after = E("select");
+            after.setAttribute(
+              "aria-label",
+              "子技能组" + (i + 1) + (isElse ? "else" : "条件" + (index + 1)) + "释放后跳转",
+            );
+            after.append(option("", "沿用子技能组的默认跳转"));
+            draft.subgroups.forEach((target, index) => after.append(
+              option(target.id, "子技能组" + (index + 1) + (target.id === g.id ? "（自身）" : "")),
+            ));
+            after.value = (isElse ? d.elseNextGroup : caseItem.nextGroup) || "";
+            box.append(field("释放后跳转", after));
+            stateControls.push(() => {
+              const record = isElse ? d : caseItem;
+              const key = isElse ? "elseNextGroup" : "nextGroup";
+              if (after.value) record[key] = after.value;
+              else delete record[key];
+            });
             targetField(
               box,
               skill,
@@ -891,7 +978,7 @@
               },
               "子技能组" + (i + 1) + (isElse ? "else技能" : "条件" + (index + 1) + "技能"),
               true,
-              !isElse && caseItem.kind === "memberStatus",
+              !isElse && caseItem.sameMember,
             );
             waitField(
               box,
@@ -915,7 +1002,7 @@
           choices.append(
             button("＋ 添加else if", () => {
               capture();
-              d.cases.push({ kind: "allyHealthBelow", threshold: 20, skillId: "" });
+              d.cases.push({ kind: "statusChecks", logic: "all", checks: [newStatusCheck()], skillId: "" });
               renderSubgroups();
               changed = true;
             }),
@@ -1015,6 +1102,12 @@
     draft.subgroups = draft.subgroups.filter((g) => g.id !== groupId);
     draft.subgroups.forEach((g) => {
       if (g.nextGroup === groupId) g.nextGroup = "";
+      for (const node of g.skills) {
+        const decision = node.decision;
+        if (!decision) continue;
+        if (decision.elseNextGroup === groupId) delete decision.elseNextGroup;
+        for (const c of decision.cases) if (c.nextGroup === groupId) delete c.nextGroup;
+      }
     });
     repairRemoved(new Set(group.skills.map((n) => n.id)));
   }
@@ -1112,38 +1205,36 @@
             node.decision.cases.some((c) => !available.has(c.skillId))
           )
             throw Error("请为每个if / else if和else选择有效技能");
-          for (const c of node.decision.cases)
-            if (c.kind === "memberStatus") {
-              for (const key of ["recognitionDelay", "operationDelay"]) {
-                const value = c[key] ?? 0;
-                if (
-                  !Number.isFinite(value) ||
-                  value < 0 ||
-                  value > 3600 ||
-                  Math.abs(value * 10 - Math.round(value * 10)) > 1e-8
-                )
-                  throw Error("延迟时间请按0.1秒填写，范围0到3600秒");
+          for (const c of node.decision.cases) {
+            for (const check of c.checks) {
+              if (check.metric !== "health" && !check.name) throw Error("请填写每项判断的状态名称");
+              if (check.subject === "job" && !check.job) throw Error("请选择队友职业");
+              if (c.sameMember && check.subject === "boss") throw Error("同一成员匹配只能检查己方");
+              if (!["exists", "absent"].includes(check.comparison)) {
+                const bounds = { health: 100, layers: 999, remaining: 3600 };
+                if (!Number.isFinite(check.value) || check.value < 0 || check.value > bounds[check.metric])
+                  throw Error("请按所选项目填写有效的比较值");
+                if (check.metric === "layers" && !Number.isInteger(check.value))
+                  throw Error("比较层数必须是整数");
+                if (check.metric === "remaining" && Math.abs(check.value * 10 - Math.round(check.value * 10)) > 1e-8)
+                  throw Error("剩余时间请按0.1秒填写");
               }
-              if (c.recognitionDelay && !c.requiredDebuff)
-                throw Error("状态识别延迟需要选择指定负面");
-              if (c.operationDelay && c.targetSelection !== "matchedMember")
-                throw Error("操作耗时需要对条件命中的成员释放单体回复技能");
-              if (!c.requiredDebuff && !c.absentBuff) throw Error("请选择至少一个状态条件");
-              if (c.requiredDebuff && g.scope?.kind !== "boss")
-                throw Error("负面来源条件需要先选择特定场景和Boss");
-              if (
-                c.targetSelection === "matchedMember" &&
-                (skills.find((s) => s.id === c.skillId)?.damageType !== "none" ||
-                  skills.find((s) => s.id === c.skillId)?.healingRecipient === "allAllies")
-              )
-                throw Error("对条件命中的成员释放需要选择单体回复技能");
             }
-          if (
-            node.decision.cases.some(
-              (c) => !Number.isFinite(c.threshold) || c.threshold < 0 || c.threshold > 100,
-            )
-          )
-            throw Error("请设置0到100之间的血量阈值");
+            for (const key of ["recognitionDelay", "operationDelay"]) {
+              const value = c[key] ?? 0;
+              if (!Number.isFinite(value) || value < 0 || value > 3600 ||
+                  Math.abs(value * 10 - Math.round(value * 10)) > 1e-8)
+                throw Error("延迟时间请按0.1秒填写，范围0到3600秒");
+            }
+            if (c.recognitionDelay && !c.checks.some((check) => check.effect === "debuff" && check.subject !== "boss"))
+              throw Error("状态识别延迟需要至少一个己方负面判断");
+            if (c.operationDelay && c.targetSelection !== "matchedMember")
+              throw Error("操作耗时需要对条件命中的成员释放单体回复技能");
+            if (c.targetSelection === "matchedMember" &&
+                (skills.find((s) => s.id === c.skillId)?.damageType !== "none" ||
+                 skills.find((s) => s.id === c.skillId)?.healingRecipient === "allAllies"))
+              throw Error("对条件命中的成员释放需要选择单体回复技能");
+          }
         }
         if (
           conditionControls.some(

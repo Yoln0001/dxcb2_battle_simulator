@@ -64,9 +64,16 @@
   head.append(title, controls);
   let exportResult = null,
     exportConfig = null,
+    exportJobId = null,
     recordConfigName = "";
-  saveRecord.addEventListener("click", () => {
-    if (exportResult) window.BattleRecords?.save(exportResult, exportConfig, recordConfigName);
+  saveRecord.addEventListener("click", async () => {
+    if (!exportResult) return;
+    saveRecord.disabled = true;
+    try {
+      await window.BattleRecords?.save(exportResult, exportConfig, recordConfigName, exportJobId);
+    } finally {
+      saveRecord.disabled = false;
+    }
   });
   exportButton.addEventListener("click", async () => {
     if (!exportResult) return;
@@ -147,7 +154,11 @@
   };
   const row = () => E("div", undefined, "batch-stat-row");
   const dataMode = (data) => (data.boss_attacks ? "包含Boss攻击 · " : "");
-  function killTimeChart({ kills, deadline, undefeated, details }, onSelect) {
+  const theoreticalGroupRate = (rate, groupSize) =>
+    -Math.expm1(groupSize * Math.log1p(-rate)) * 100;
+
+  function killTimeChart(distribution, total, group, onSelect) {
+    const { kills, deadline, undefeated, details, group_kills: groupKills } = distribution;
     const chart = E("details", undefined, "kill-time-chart");
     chart.append(E("summary", "查看击杀时间分布"));
     chart.addEventListener("toggle", () => {
@@ -160,6 +171,34 @@
       const axis = E("div", undefined, "kill-time-axis");
       const scroll = E("div", undefined, "kill-time-scroll");
       const bars = E("div", undefined, "kill-time-bars");
+      const modes = [
+        ["counts", "场次柱状图", "悬停查看场次"],
+        ["single", "累计单场通过率", "截至该时刻击败 Boss 的场次 ÷ 总场次"],
+      ];
+      if (group && Array.isArray(groupKills))
+        modes.push(["groups", "累计实测组通过率", "截至该时刻至少通过一场的组数 ÷ 总组数"]);
+      if (group)
+        modes.push(["theory", "累计理论组通过率", "按单场累计通过率和每组场次推算，假定各场独立"]);
+      const modePicker = E("select");
+      for (const [value, label] of modes) {
+        const option = E("option", label);
+        option.value = value;
+        modePicker.append(option);
+      }
+      modePicker.value = "counts";
+      const modeLabel = E("label", "显示方式 ");
+      modeLabel.append(modePicker);
+      const createSvg = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
+      const curve = createSvg("svg");
+      curve.setAttribute("class", "kill-time-curve");
+      curve.setAttribute("viewBox", "0 0 " + Math.max(times.length, 1) + " 200");
+      curve.setAttribute("preserveAspectRatio", "none");
+      curve.setAttribute("aria-hidden", "true");
+      const path = createSvg("path");
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+      curve.append(path);
+      const note = E("p", undefined, "batch-help");
+      const help = E("p", undefined, "batch-help");
       const scalePicker = E("select");
       for (const [value, text] of [["linear", "线性刻度"], ["log", "对数刻度"]]) {
         const option = E("option", text);
@@ -174,8 +213,10 @@
       const cumulativeLabel = E("label");
       cumulativeLabel.append(cumulativePicker, E("span", "累计场次"));
       const controls = E("div", undefined, "kill-time-controls");
-      controls.append(scaleLabel, cumulativeLabel);
+      controls.append(modeLabel, scaleLabel, cumulativeLabel);
       const columns = [];
+      const winsByGroupTime = Array.isArray(groupKills) ? new Map(groupKills) : null;
+      let cumulativeGroups = 0;
       const byTime = new Map((details || []).map((bucket) => [bucket.time, bucket]));
       let cumulativeWins = 0;
       let cumulativeCount = 0;
@@ -185,10 +226,11 @@
         const misses = time === deadline ? undefeated : 0;
         cumulativeWins += wins;
         cumulativeCount += wins + misses;
-        const summary = byTime.get(time) ?? {
+        cumulativeGroups += winsByGroupTime?.get(time) ?? 0;
+        const summary = { ...(byTime.get(time) ?? {
           time, count: wins + misses,
           cumulative_wins: cumulativeWins, cumulative_count: cumulativeCount,
-        };
+        }), cumulative_groups: winsByGroupTime ? cumulativeGroups : null };
         const column = E("button", undefined, "kill-time-column");
         column.type = "button";
         const bar = E("span", undefined, "kill-time-bar");
@@ -207,13 +249,45 @@
         if (cumulativeCount > cumulativeWins) bar.append(missed);
         columns.push({
           column, timeLabel, wins, misses, won, missed,
-          cumulativeWins, cumulativeMisses: cumulativeCount - cumulativeWins,
+          bar, cumulativeWins, cumulativeGroups, cumulativeMisses: cumulativeCount - cumulativeWins,
         });
         const label = index === 0 || (index % labelEvery === 0 && index <= times.length - 3) || index === times.length - 1;
         column.append(bar, E("span", label ? timeLabel : "", "kill-time-tick"));
         bars.append(column);
       });
+      bars.append(curve);
       function updatePlot() {
+        const mode = modePicker.value;
+        const rates = mode !== "counts";
+        scaleLabel.hidden = cumulativeLabel.hidden = rates;
+        curve.setAttribute("style", rates ? "" : "display:none");
+        note.textContent = "纵轴：" + (rates ? "通过率（%）" : "场次") +
+          " · 横轴：战斗时间（秒，按有记录的时点排列）";
+        help.textContent = rates
+          ? modes.find(([key]) => key === mode)[2] + "。悬停查看通过率，点击时点查看累计统计。"
+          : "蓝色：击败 Boss · 灰色：未击败，统一计入设定结束时间。悬停查看场次，点击柱子查看截至该时刻的统计，再点一次取消。";
+        if (rates) {
+          const [, label] = modes.find(([key]) => key === mode);
+          const steps = ["M 0 200"];
+          axis.replaceChildren();
+          for (let tick = 0; tick <= 100; tick += 25) {
+            const tickLabel = E("span", tick + "%");
+            tickLabel.setAttribute("style", "bottom:" + tick * 2 + "px");
+            axis.append(tickLabel);
+          }
+          columns.forEach(({ column, bar, timeLabel, cumulativeWins, cumulativeGroups }, index) => {
+            const single = cumulativeWins / total;
+            const rate = mode === "groups" ? cumulativeGroups / group.total * 100
+              : mode === "theory" ? theoreticalGroupRate(single, group.size) : single * 100;
+            steps.push("H " + (index + 0.5) + " V " + (200 - rate * 2));
+            column.title = timeLabel + " 秒 · " + label + " " + format(rate) + "%";
+            column.setAttribute("aria-label", column.title);
+            bar.setAttribute("style", "visibility:hidden");
+          });
+          steps.push("H " + times.length);
+          path.setAttribute("d", steps.join(" "));
+          return;
+        }
         const cumulative = cumulativePicker.checked;
         const maximum = cumulative ? Math.max(cumulativeCount, 1) : maximumPerTime;
         const logarithmic = scalePicker.value === "log";
@@ -234,7 +308,8 @@
           axis.append(label);
         }
         for (const entry of columns) {
-          const { column, timeLabel, won, missed } = entry;
+          const { column, bar, timeLabel, won, missed } = entry;
+          bar.setAttribute("style", "");
           const wins = cumulative ? entry.cumulativeWins : entry.wins;
           const misses = cumulative ? entry.cumulativeMisses : entry.misses;
           const winsHeight = scale(wins);
@@ -245,6 +320,7 @@
           column.setAttribute("aria-label", column.title);
         }
       }
+      modePicker.addEventListener("change", updatePlot);
       scalePicker.addEventListener("change", updatePlot);
       cumulativePicker.addEventListener("change", updatePlot);
       updatePlot();
@@ -253,9 +329,9 @@
       plot.append(axis, scroll);
       chart.append(
         controls,
-        E("p", "纵轴：场次 · 横轴：战斗时间（秒，按有记录的时点排列）", "batch-help"),
+        note,
         plot,
-        E("p", "蓝色：击败 Boss · 灰色：未击败，统一计入设定结束时间。悬停查看场次，点击柱子查看截至该时刻的统计，再点一次取消。", "batch-help"),
+        help,
       );
     });
     return chart;
@@ -263,6 +339,7 @@
   function render(data, config, jobId) {
     exportResult = data;
     exportConfig = config;
+    exportJobId = jobId;
     exportButton.hidden = false;
     xlsxButton.hidden = false;
     saveRecord.hidden = !window.BattleRecords;
@@ -271,7 +348,7 @@
     if (group) {
       const grouped = row();
       const singlePassRate = data.passed_battles / data.total_battles;
-      const theoreticalRate = -Math.expm1(group.size * Math.log1p(-singlePassRate)) * 100;
+      const theoreticalRate = theoreticalGroupRate(singlePassRate, group.size);
       grouped.append(
         metric("总组数", format(group.total)),
         metric("通过组数", format(group.passed)),
@@ -296,6 +373,18 @@
       metric("模拟用时", format(data.elapsed_seconds) + " 秒"),
     );
     content.append(counts);
+    const failures = data.failure_breakdown;
+    if (failures) {
+      const summary = row();
+      const countAndRate = (count) =>
+        format(count) + " 场（" + format(count / data.total_battles * 100) + "%）";
+      summary.append(
+        metric("到时未击败（伤害不足）", countAndRate(failures.timeout)),
+        metric("其中被 Boss 全体定时击杀", countAndRate(failures.timed_wipe)),
+        metric("提前团灭", countAndRate(failures.early_defeat)),
+      );
+      content.append(summary);
+    }
     const timeSummary = E("div");
     timeSummary.setAttribute("aria-live", "polite");
     const comparisons = [];
@@ -312,7 +401,7 @@
     }
     if (data.kill_time_distribution) {
       content.append(
-        killTimeChart(data.kill_time_distribution, (bucket) => {
+        killTimeChart(data.kill_time_distribution, data.total_battles, group, (bucket) => {
           selectedTime = bucket;
           timeSummary.replaceChildren();
           if (bucket) {
@@ -324,7 +413,11 @@
               metric("累计样本场次", format(bucket.cumulative_count)),
             );
             if (group) {
-              const theory = -Math.expm1(group.size * Math.log1p(-rate)) * 100;
+              if (bucket.cumulative_groups != null)
+                stats.append(metric("截至该时刻的实测组通过率",
+                  format(bucket.cumulative_groups / group.total * 100) + "%" +
+                  "（" + format(bucket.cumulative_groups) + " / " + format(group.total) + " 组）"));
+              const theory = theoreticalGroupRate(rate, group.size);
               stats.append(metric("截至该时刻的理论组通过率", format(theory) + "%"));
             }
             timeSummary.append(
@@ -568,29 +661,29 @@
     });
     button.addEventListener("click", async () => {
       if (menu) menu.open = false;
-      if (activeTask) return;
-      const sourceConfig = window.getTeamConfiguration();
-      if (!sourceConfig) return;
-      const groupCount = sourceConfig.battle?.groupCount ?? 1;
-      const grouped = groupCount > 1;
-      const config = JSON.parse(JSON.stringify(sourceConfig));
-      recordConfigName = window.ConfigurationLibrary?.currentName?.();
-      exportResult = null;
-      exportConfig = null;
-      exportButton.hidden = true;
-      xlsxButton.hidden = true;
-      saveRecord.hidden = true;
+      if (activeTask || button.disabled) return;
       button.disabled = true;
-      title.textContent = grouped ? "分组通关模拟结果" : "批量模拟结果";
       const current = { id: null, cancelled: false };
-      activeTask = current;
-      minimized = false;
-      restore.hidden = true;
-      restore.textContent = "查看模拟进度";
-      content.replaceChildren();
-      progress.textContent = "正在准备批量计算内核，首次运行需要加载或编译…";
-      dialog.showModal();
       try {
+        const prepared = await window.prepareTeamSimulation();
+        if (!prepared) return;
+        const { config, configurationName } = prepared;
+        const groupCount = config.battle?.groupCount ?? 1;
+        const grouped = groupCount > 1;
+        recordConfigName = configurationName;
+        exportResult = null;
+        exportConfig = null;
+        exportButton.hidden = true;
+        xlsxButton.hidden = true;
+        saveRecord.hidden = true;
+        title.textContent = grouped ? "分组通关模拟结果" : "批量模拟结果";
+        activeTask = current;
+        minimized = false;
+        restore.hidden = true;
+        restore.textContent = "查看模拟进度";
+        content.replaceChildren();
+        progress.textContent = "正在准备批量计算内核，首次运行需要加载或编译…";
+        dialog.showModal();
         const url = grouped ? "/api/battle/simulate-group-pass" : "/api/battle/simulate-batch";
         const response = await (window.AppRequests?.fetch || fetch)(url, {
           method: "POST",

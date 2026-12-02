@@ -307,6 +307,7 @@
   const openingTypes = new Set([
     "ring_equipped",
     "contract_negative",
+    "contract_positive",
     "starting_life_deprivation",
     "starting_regeneration",
     "starting_buff",
@@ -705,6 +706,8 @@
           format(event.amount) +
           " 点生命值。"
         );
+      case "contract_positive":
+        return "角色" + event.character + "激活「" + event.name + "」，契约增益生效。";
       case "contract_negative":
         return "角色" + event.target_character + "获得契约负面「" + event.name + "」。";
       case "starting_regeneration":
@@ -723,9 +726,13 @@
           event.target_character +
           "的「" +
           event.name +
-          "」回春回复 " +
+          "」" +
+          (event.stacks ? "（" + format(event.stacks) + " 层）" : "") +
+          "本跳回春 " +
+          format(event.amount ?? event.effective_amount) +
+          " 点，实际回血 " +
           format(event.effective_amount) +
-          " 点生命值。"
+          " 点。"
         );
       case "starting_buff":
         return (
@@ -1208,12 +1215,14 @@
   if (button) {
     const title = button.textContent;
     button.addEventListener("click", async () => {
-      const config = window.getTeamConfiguration();
-      if (!config) return;
-      battleTarget = config.target || {};
+      if (button.disabled) return;
       button.disabled = true;
       button.textContent = "模拟中…";
       try {
+        const prepared = await window.prepareTeamSimulation();
+        if (!prepared) return;
+        const { config } = prepared;
+        battleTarget = config.target || {};
         const response = await (window.AppRequests?.fetch || fetch)("/api/battle/simulate-single", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

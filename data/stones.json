@@ -117,6 +117,19 @@
         "constitution": 21,
         "hitRate": 15
       }
+    },
+    {
+      "id": "9e7cc7fb-39a4-4042-84af-d8b2f3949444",
+      "name": "星界原石",
+      "kind": "唯一魔石",
+      "attributes": {
+        "strength": 60,
+        "magic": 60,
+        "technique": 60,
+        "speed": 60,
+        "constitution": 60,
+        "hitRate": 10
+      }
     }
   ]
 }

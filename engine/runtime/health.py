@@ -75,10 +75,23 @@ def reduce_ally_recovery(state, amount, *, kind="healing", recipient=None):
         * (
             recipient.stats.get("contractRecoveryMultiplier", 1)
             * recipient.stats.get("ringRecoveryMultiplier", 1)
+            * recipient.stats.get("receivedRecoveryMultiplier", 1)
             if recipient is not None
             else 1
         )
     )
+
+
+def apply_ally_healing(state, recipient, amount):
+    from .contracts import on_constitution_heal
+
+    reduced = reduce_ally_recovery(state, amount, recipient=recipient)
+    before = recipient.current_hp
+    recipient.current_hp = min(recipient.maximum_hp, before + reduced)
+    recipient.stats["hitPoint"] = recipient.current_hp
+    if state.constitution_contract:
+        on_constitution_heal(state, recipient, reduced)
+    return reduced, recipient.current_hp - before
 
 
 def is_negative_immune(character, kind):

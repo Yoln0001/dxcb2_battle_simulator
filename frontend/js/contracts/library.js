@@ -41,11 +41,18 @@
     rules[name] = [0, ["群体脆化", "群体盲目", "群体污秽", "群体痴愚"]];
     types[name] = "constitution";
   }
+  const levelFactors = [1, 1.2, 1.4, 1.6];
+  const skillCoefficient = (archetype, level) =>
+    Number((rules[archetype][0] * levelFactors[level - 1]).toFixed(2));
   const normalize = (item) => {
     if (!item) return null;
-    const result = { ...item, multiplier: item.multiplier * (item.level === 2 ? 1.2 : 1) };
-    delete result.level;
-    return result;
+    const base = rules[item.archetype][0];
+    const multiplier = item.multiplier ?? base;
+    const inferred = base > 0
+      ? levelFactors.findIndex((_, i) => Math.abs(skillCoefficient(item.archetype, i + 1) - multiplier) < 1e-9) + 1
+      : 0;
+    const level = item.level ?? (inferred || null);
+    return { ...item, level, multiplier: level ? skillCoefficient(item.archetype, level) : multiplier };
   };
   const activation = (item) =>
     item.archetype.replace(/（魔力）|（速度）/g, "") +
@@ -63,6 +70,7 @@
   };
   let library = [],
     editing = null,
+    previousMultiplier = 0,
     loaded = false;
   const useAPI = ["http:", "https:"].includes(location.protocol),
     key = "dungeon2-contract-library-v1";
@@ -73,6 +81,7 @@
       category: types[name],
       archetype: name,
       baseBonus: 12,
+      level: 1,
       multiplier,
       negativeEffect: neg[0],
     }));
@@ -160,11 +169,15 @@
   field("category", "分类", Object.entries(labels));
   field("archetype", "种类", []);
   field("baseBonus", "基础属性加成");
-  const multiplierRow = field("multiplier", "技能系数");
+  field("level", "契约等级", [
+    ["", "待确认"],
+    ...levelFactors.map((_, index) => [String(index + 1), (index + 1) + "级"]),
+  ]);
   field("negativeEffect", "负面效果", []);
   const explanation = E("p", undefined, "skill-help contract-description"),
     negativeHelp = E("p", undefined, "skill-help contract-description");
-  content.append(explanation, negativeHelp);
+  const coefficient = E("p", undefined, "skill-help contract-description");
+  content.append(coefficient, explanation, negativeHelp);
   const footer = E("div", undefined, "contract-library-footer"),
     save = E("button", "保存契约", "primary"),
     duplicate = E("button", "另存为副本"),
@@ -188,7 +201,12 @@
       category = types[n],
       attr = labels[category];
     fields.category.value = category;
-    multiplierRow.hidden = category === "constitution";
+    const level = Number(fields.level.value);
+    coefficient.textContent = category === "constitution"
+      ? (level ? "" : "契约等级待确认，战斗暂按 1 级结算。")
+      : level
+        ? "技能系数 " + skillCoefficient(n, level)
+        : "契约等级待确认，当前保留原技能系数 " + previousMultiplier + "。";
     const interval = { strength: 28, magic: 14, technique: 14, speed: 7 }[category];
     const team = n.startsWith("旧日支配者"),
       drinker = n.startsWith("饮命者") || n === "饮魂者";
@@ -201,10 +219,17 @@
           (team ? "对敌方群体造成存活队伍" + attr + "总和" : "对敌方单体造成佩戴者" + attr) +
           "×系数的真实伤害。") +
       (drinker ? "敌方每损失25%生命，额外增加30%伤害。" : team ? "" : "首次伤害为4倍。") +
-      " 所有契约从0.1秒开始计时。基础属性加成和实际技能系数均按填写数值生效。佩戴即有属性加成；激活后技能和所选负面生效，同队仅可激活一个。";
-    if (category === "constitution")
-      explanation.textContent =
-        "佩戴即按填写比例增加体质，自动计入角色面板与战斗初始属性。当前仅接入佩戴属性加成，激活后的治疗、吸血、回春及减伤效果尚未接入。";
+      " 所有契约从0.1秒开始计时。基础属性加成按填写数值生效，技能系数按契约种类和等级计算。佩戴即有属性加成；激活后技能和所选负面生效，同队仅可激活一个。";
+    if (category === "constitution") {
+      const factor = levelFactors[(level || 1) - 1];
+      const pct = (base) => Number((base * factor).toFixed(2)) + "%";
+      const effect = {
+        安详女神: "全队受到回复效果提高 " + pct(10) + "。佩戴者每次受到直接治疗，持续伤害减免增加 " + pct(1) + "，最多 10 层。",
+        吸血伯爵: "全队最大生命值和生命值提高 " + pct(10) + "。佩戴者吸血率增加 " + pct(5) + "。",
+        月之宗主: "全队每次受到直接治疗，获得每秒回复最大生命值 " + pct(0.5) + " 的独立回春，最多 10 层。佩戴者受到的物理和魔法伤害减少 " + pct(10) + "。",
+      };
+      explanation.textContent = "佩戴提供体质加成。激活后，" + effect[n];
+    }
     const descriptions = {
       群体脆化: "友方全体受到物理、魔法、持续伤害增加20%。",
       群体污秽: "友方全体治疗、回春、吸血降低20%。",
@@ -225,16 +250,20 @@
   function load(item) {
     item = normalize(item);
     editing = item.id ? structuredClone(item) : null;
-    for (const k of ["name", "category", "archetype", "baseBonus", "multiplier"])
+    previousMultiplier = item.multiplier;
+    for (const k of ["name", "category", "archetype", "baseBonus"])
       fields[k].value = item[k];
+    fields.level.value = item.level ? String(item.level) : "";
+    fields.level.options[0].disabled = Boolean(item.level);
     archetypes(item.archetype);
     negatives();
     fields.negativeEffect.value = item.negativeEffect;
     describe();
   }
-  fields.negativeEffect.onchange = describe;
+  fields.level.onchange = fields.negativeEffect.onchange = describe;
   fields.archetype.onchange = () => {
-    fields.multiplier.value = rules[fields.archetype.value][0];
+    if (!fields.level.value) fields.level.value = "1";
+    fields.level.options[0].disabled = true;
     negatives();
     describe();
   };
@@ -254,7 +283,8 @@
     for (const item of library.filter(
       (i) => (!filter.value || i.category === filter.value) && i.name.includes(search.value.trim()),
     )) {
-      const b = E("button", item.name + " · " + labels[item.category]);
+      const b = E("button", item.name + " · " + labels[item.category] +
+        (item.level ? " · " + item.level + "级" : " · 等级待确认"));
       b.type = "button";
       b.onclick = () => load(item);
       list.append(b);
@@ -289,9 +319,11 @@
     const item = Object.fromEntries(
       Object.entries(fields).map(([k, n]) => [
         k,
-        ["baseBonus", "multiplier"].includes(k) ? Number(n.value) : n.value,
+        k === "baseBonus" ? Number(n.value) : n.value,
       ]),
     );
+    item.level = Number(item.level) || null;
+    if (item.level === null) item.multiplier = previousMultiplier;
     if (editing) item.id = editing.id;
     save.disabled = true;
     try {
@@ -302,7 +334,7 @@
       } else {
         item.id = item.id || "contract_" + crypto.randomUUID();
         library = library.filter((i) => i.id !== item.id);
-        library.push(item);
+        library.push(normalize(item));
         localStorage.setItem(key, JSON.stringify(library));
         load(item);
       }
@@ -382,7 +414,7 @@
           const legacy = c.contract && c.contract !== "不激活" ? c.contract : "旧日支配者-魔";
           active.append(option(legacy, legacy + "（原配置）"));
         }
-        if (chosen && chosen.category !== "constitution")
+        if (chosen)
           active.append(option(activation(chosen), "激活 " + chosen.name));
         active.value = [...active.options].some((i) => i.value === was) ? was : "不激活";
         const old = negative.value;
@@ -431,7 +463,7 @@
         options();
         if (changed) {
           active.value =
-            wasActive && latest && latest.category !== "constitution"
+            wasActive && latest
               ? activation(latest)
               : "不激活";
           negative.value = latest?.negativeEffect || "无";

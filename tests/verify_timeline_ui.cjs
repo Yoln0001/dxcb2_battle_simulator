@@ -128,9 +128,11 @@ const context = {
     querySelector: (selector) => (selector === "#simulate-single" ? button : null),
   },
   window: {
-    getTeamConfiguration: () => ({
-      target: { name: "测试Boss", hitPoint: 1000, armor: 20 },
-      battle: { duration: 20 },
+    prepareTeamSimulation: async () => ({
+      config: {
+        target: { name: "测试Boss", hitPoint: 1000, armor: 20 },
+        battle: { duration: 20 },
+      },
     }),
     showToast: () => {},
   },
@@ -610,6 +612,18 @@ const text = (n) => [n.textContent || "", ...n.children.map(text)].join(" ");
   assert.equal(skillWrap.hidden, false);
   assert(skillInputs().every((input) => !input.checked));
   assert(dots().every((n) => !n.classes.has("skill-highlighted")));
+  data.timeline = [
+    frame(0, [], [{ type: "battle_started" }]),
+    frame(6.5, [], [{
+      type: "regeneration", character: 3, target_character: 2,
+      name: "月之宗主回春", stacks: 2, amount: 751.3728, effective_amount: 0,
+    }]),
+  ];
+  type.value = "all";
+  await button.handlers.click();
+  dots().find((n) => n.dataset.time === "6.5").handlers.click();
+  assert(text(detail).includes("月之宗主回春」（2 层）本跳回春 751.37 点，实际回血 0 点"));
+
   console.log(
     "PASS: single simulation endpoint; vertical ticks, adjustable spacing, colored action/other dots, chronological events, actor/Boss and action filters, selected related-character/Boss snapshots",
   );

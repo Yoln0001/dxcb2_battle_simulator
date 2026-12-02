@@ -23,6 +23,15 @@ def nonnegative(value, label):
     return float(value)
 
 
+def apply_contract_blindness(stats, negative):
+    penalty = {"盲目": 5, "群体盲目": 3}.get(negative)
+    if penalty is None:
+        return
+    before = stats.get("hitRate", 0)
+    stats["hitRate"] = max(0, before - penalty)
+    stats["contractHitPenalty"] = max(0, penalty - before)
+
+
 def initialize_battle(config, equipment_library, ally_targets=None):
     """Library is keyed by equipment ID. ally_targets maps (source_index, slot) to target index.
 
@@ -464,7 +473,8 @@ def initialize_battle(config, equipment_library, ally_targets=None):
     state.target["equipmentDotDebuffs"] = list(opening_dots.values())
     state.target["equipmentVulnerabilityDebuffs"] = list(opening_debuffs.values())
     # All equipment effects finish before contract debuffs are attached.
-    from .contracts import set_health, attach_group_sacrifice
+    from .contracts import set_health, attach_group_sacrifice, apply_constitution_contract
+    from backend.contracts.store import RULES, CONSTITUTION_EFFECTS, validate_item
 
     active_contracts = [
         (i, c)
@@ -499,23 +509,27 @@ def initialize_battle(config, equipment_library, ally_targets=None):
                 "饮命者-速",
                 "旧日支配者-速",
             ]
-            if name not in valid:
+            is_constitution = name in CONSTITUTION_EFFECTS
+            if name not in valid and not is_constitution:
                 raise BattleConfigurationError("契约种类尚未定义")
-            interval = 7 if name.endswith("-速") else 14 if name.endswith(("-魔", "-技")) else 28
             legacy = name == "旧日支配者-魔" and not row.get("selectedContract")
-            state.contract = ContractState(
-                name,
-                source_index,
-                nonnegative(row.get("skillMultiplier", 1), "契约技能倍率"),
-                interval=interval,
-                clock_start_at=0.1,
-                next_tick_at=float(interval) + 0.1,
-            )
+            if is_constitution:
+                worn_contract = row.get("selectedContract")
+                if not worn_contract or validate_item(worn_contract)["archetype"] != name:
+                    raise BattleConfigurationError("激活的体质契约与佩戴契约不一致")
+            else:
+                interval = 7 if name.endswith("-速") else 14 if name.endswith(("-魔", "-技")) else 28
+                state.contract = ContractState(
+                    name,
+                    source_index,
+                    nonnegative(row.get("skillMultiplier", 1), "契约技能倍率"),
+                    interval=interval,
+                    clock_start_at=0.1,
+                    next_tick_at=float(interval) + 0.1,
+                )
             negative = row.get("negativeEffect", "无")
             if not legacy:
-                from backend.contracts.store import RULES
-
-                archetype = {
+                archetype = name if is_constitution else {
                     "饮命者-魔": "饮命者（魔力）",
                     "旧日支配者-魔": "旧日支配者（魔力）",
                     "饮命者-速": "饮命者（速度）",
@@ -541,11 +555,7 @@ def initialize_battle(config, equipment_library, ally_targets=None):
                         target.stats[attr] = 1.3 if negative == "脆化" else 1.2
                 if negative in ("污秽", "群体污秽"):
                     target.stats["contractRecoveryMultiplier"] = 0.7 if negative == "污秽" else 0.8
-                if negative in ("盲目", "群体盲目"):
-                    penalty = 5 if negative == "盲目" else 3
-                    before = target.stats.get("hitRate", 0)
-                    target.stats["hitRate"] = max(0, before - penalty)
-                    target.stats["contractHitPenalty"] = max(0, penalty - before)
+                apply_contract_blindness(target.stats, negative)
                 if negative in ("痴愚", "群体痴愚"):
                     target.stats["contractCooldown"] = 0.3 if negative == "痴愚" else 0.1
                 if negative not in ("无", "群体献祭"):
@@ -558,6 +568,8 @@ def initialize_battle(config, equipment_library, ally_targets=None):
                             "name": negative,
                         }
                     )
+            if is_constitution:
+                apply_constitution_contract(state, owner, name, worn_contract.get("level"))
     from .rings import refresh_rings
 
     for character in characters:

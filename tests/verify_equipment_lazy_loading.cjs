@@ -79,7 +79,7 @@ const context = {
   },
   window: {
     PlayerLibraries: {
-      current: {},
+      current: { equipment: "deleted-library" },
       mount(host, kind, label, onSwitch, options) {
         picker = { onSwitch, options };
         const select = new Node("select");
@@ -104,6 +104,8 @@ const calls = [];
 context.location.protocol = "http:";
 context.fetch = async (url) => {
   calls.push(url);
+  if (url.includes("library=deleted-library"))
+    return { ok: false, json: async () => ({ error: "所选库不存在" }) };
   return { ok: true, json: async () => ({ schemaVersion: 1, equipment: [] }) };
 };
 vm.createContext(context);
@@ -112,6 +114,11 @@ for (const file of ["wiki-details.js", "editor.js", "wiki-editor.js"])
 (async () => {
   await new Promise(setImmediate);
   assert.equal(calls.filter((u) => u.startsWith("/api/wiki-equipment")).length, 0);
+  assert(calls.includes("/api/equipment?library=deleted-library"));
+  context.window.PlayerLibraries.current.equipment = "";
+  await picker.onSwitch();
+  assert(calls.includes("/api/equipment"));
+  assert(calls.includes("/api/equipment/team"));
   const before = calls.filter((u) => u.startsWith("/api/equipment/team")).length;
   context.window.customEquipmentEditor.render();
   context.window.customEquipmentEditor.render();

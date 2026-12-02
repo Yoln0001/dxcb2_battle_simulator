@@ -643,6 +643,188 @@
         "multiplier": 0.2
       },
       "effect": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "skill_09e145cd-3ec0-49b6-9ba1-4f1d0985ce09",
+      "name": "鹰落斩Lv.8★",
+      "job": "剑豪",
+      "damageType": "physical",
+      "ignoreTaunt": false,
+      "targeting": "single",
+      "healingRecipient": "self",
+      "cooldown": 0.8,
+      "lifesteal": 0.0,
+      "hitRate": 50.0,
+      "criticalRate": 3.0,
+      "coefficients": {
+        "strength": 6.6,
+        "magic": 0.0,
+        "technique": 3.3,
+        "speed": 0.0,
+        "constitution": 0.0,
+        "hitPoint": 0.0,
+        "weaponPower": 1.0
+      },
+      "raceBonus": {
+        "race": "none",
+        "multiplier": 0
+      },
+      "effect": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "skill_18712ffe-d8d6-4280-aee0-35841d68b0ba",
+      "name": "杀机暴起Lv.8★",
+      "job": "剑豪",
+      "damageType": "physical",
+      "ignoreTaunt": false,
+      "targeting": "single",
+      "healingRecipient": "self",
+      "cooldown": 2.2,
+      "lifesteal": 0.0,
+      "hitRate": 35.0,
+      "criticalRate": 25.0,
+      "coefficients": {
+        "strength": 9.5,
+        "magic": 0.0,
+        "technique": 0.0,
+        "speed": 0.0,
+        "constitution": 0.0,
+        "hitPoint": 0.0,
+        "weaponPower": 1.0
+      },
+      "raceBonus": {
+        "race": "none",
+        "multiplier": 0
+      },
+      "effect": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "skill_c108e899-f6a9-4eb1-830c-a7dedd386564",
+      "name": "裁决之雷Lv.8",
+      "job": "圣光贤者",
+      "damageType": "magic",
+      "ignoreTaunt": false,
+      "targeting": "single",
+      "healingRecipient": "self",
+      "cooldown": 0.2,
+      "lifesteal": 0.0,
+      "hitRate": 50.0,
+      "criticalRate": 20.0,
+      "coefficients": {
+        "strength": 0.0,
+        "magic": 2.5,
+        "technique": 0.0,
+        "speed": 0.0,
+        "constitution": 0.0,
+        "hitPoint": 0.0,
+        "weaponPower": 1.0
+      },
+      "raceBonus": {
+        "race": "none",
+        "multiplier": 0
+      },
+      "effect": {
+        "kind": "debuff",
+        "baseValue": 3,
+        "duration": 15,
+        "type": "resistanceDecay",
+        "applicationRate": 203,
+        "coefficients": {
+          "strength": 0,
+          "magic": 0,
+          "technique": 0.25,
+          "speed": 0
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+      "name": "凝神静气Lv.7",
+      "job": "寒霜法师",
+      "damageType": "none",
+      "ignoreTaunt": false,
+      "targeting": "single",
+      "healingRecipient": "allAllies",
+      "cooldown": 3.0,
+      "lifesteal": 0.0,
+      "hitRate": 0.0,
+      "criticalRate": 0.0,
+      "coefficients": {
+        "strength": 0.0,
+        "magic": 0.6,
+        "technique": 0.0,
+        "speed": 0.0,
+        "constitution": 0.0,
+        "hitPoint": 0.0,
+        "weaponPower": 1.0
+      },
+      "raceBonus": {
+        "race": "none",
+        "multiplier": 0
+      },
+      "effect": {
+        "kind": "buff",
+        "baseValue": 5,
+        "duration": 15,
+        "type": "technique",
+        "triggerRate": 100,
+        "recipient": "allAllies",
+        "skillType": "support",
+        "conversions": [
+          {
+            "target": "strength",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "magic",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "technique",
+            "enabled": true,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0.25,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "speed",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          }
+        ]
+      }
     }
   ]
 }

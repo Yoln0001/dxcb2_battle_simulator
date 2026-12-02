@@ -28,8 +28,8 @@ class BatchJobs:
         count, _ = batch_parameters(config)
         group_size = None
         if group_count is not None:
-            if type(group_count) is not int or not 2 <= group_count <= 10_000:
-                raise BattleConfigurationError("分组数量应为2到10000的整数")
+            if type(group_count) is not int or group_count < 2:
+                raise BattleConfigurationError("分组数量必须为至少2的整数")
             group_size = count
             count = group_count * group_size
             config = {
@@ -65,6 +65,12 @@ class BatchJobs:
 
         def work():
             try:
+                profile = None
+
+                def keep_rank_profile(value):
+                    nonlocal profile
+                    profile = value
+
                 result = simulate_batch(
                     config,
                     equipment,
@@ -74,6 +80,7 @@ class BatchJobs:
                     cancel_event=self.jobs[key]["cancel_event"],
                     boss_attacks=boss_attacks,
                     group_size=group_size,
+                    on_rank_profile=keep_rank_profile,
                 )
                 with self.lock:
                     if self.jobs[key]["cancel_event"].is_set():
@@ -86,6 +93,7 @@ class BatchJobs:
                             status="complete",
                             result=result,
                             elapsed_seconds=result["elapsed_seconds"],
+                            rank_profile=(profile, config, equipment, skills, groups) if profile is not None else None,
                         )
             except SimulationCancelled:
                 with self.lock:
@@ -109,7 +117,7 @@ class BatchJobs:
             job = self.jobs.get(key)
             if not job:
                 raise BattleConfigurationError("批量任务不存在，服务重启会清除任务记录")
-            value = {k: v for k, v in job.items() if k not in ("started", "cancel_event")}
+            value = {k: v for k, v in job.items() if k not in ("started", "cancel_event", "rank_profile")}
             value["elapsed_seconds"] = job.get("elapsed_seconds", perf_counter() - job["started"])
             result = value.get("result")
             if result and len(result.get("sorted_damage", ())) > SORTED_DAMAGE_LIMIT:
@@ -117,6 +125,21 @@ class BatchJobs:
                 value["result"] = {k: v for k, v in result.items() if k != "sorted_damage"}
                 value["result"]["sorted_damage_omitted"] = True
             return value
+
+    def save_rank_profile(self, key, path):
+        with self.lock:
+            job = self.jobs.get(key)
+            captured = job.get("rank_profile") if job else None
+        if captured is None:
+            raise BattleConfigurationError("本次模拟没有分位等价属性统计")
+        profile, config, equipment, skills, groups = captured
+        equipped = {item for character in config["characters"] for item in character["equipment"].values()}
+        profile.save(path, {
+            "config": config,
+            "equipment": {key: equipment[key] for key in equipped if key in equipment},
+            "skills": skills,
+            "groups": groups,
+        })
 
     def percentile(self, key, percent):
         """用任务保存的完整伤害列表计算分位数，与结果中各分位数的算法相同。"""

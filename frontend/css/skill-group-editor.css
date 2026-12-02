@@ -436,3 +436,32 @@
   grid-column: 2;
   grid-row: 1;
 }
+
+.group-decision-case > .group-status-checks {
+  grid-column: 2 / -1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.group-status-check {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #d9e3e8;
+  border-radius: 4px;
+}
+
+.group-status-check > [hidden] {
+  display: none;
+}
+
+.group-status-check > button,
+.group-status-checks > button {
+  justify-self: start;
+}
+
+@media (max-width: 700px) {
+  .group-decision-case > .group-status-checks { grid-column: 1 / -1; }
+}

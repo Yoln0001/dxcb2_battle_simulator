@@ -55,6 +55,8 @@ IMMUNITIES = (
     "immuneWeakness",
     "immuneFear",
     "immuneLifeLoss",
+    "immuneArmorDecay",
+    "immuneResistanceDecay",
     "immunePhysicalVulnerability",
     "immuneMagicVulnerability",
     "immuneNegativeEffects",

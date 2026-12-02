@@ -7,6 +7,7 @@
       "category": "speed",
       "archetype": "旧日支配者（速度）",
       "baseBonus": 38.7,
+      "level": 4,
       "multiplier": 5.6,
       "negativeEffect": "群体献祭"
     },
@@ -16,6 +17,7 @@
       "category": "magic",
       "archetype": "至高妖精",
       "baseBonus": 39.3,
+      "level": 4,
       "multiplier": 3.68,
       "negativeEffect": "痴愚"
     },
@@ -25,6 +27,7 @@
       "category": "strength",
       "archetype": "饮命者",
       "baseBonus": 39.2,
+      "level": 4,
       "multiplier": 11.04,
       "negativeEffect": "群体献祭"
     },
@@ -34,6 +37,7 @@
       "category": "strength",
       "archetype": "旧日支配者",
       "baseBonus": 39.3,
+      "level": 4,
       "multiplier": 11.2,
       "negativeEffect": "群体献祭"
     },
@@ -43,6 +47,7 @@
       "category": "magic",
       "archetype": "饮命者（魔力）",
       "baseBonus": 38.7,
+      "level": 4,
       "multiplier": 5.44,
       "negativeEffect": "群体献祭"
     },
@@ -52,6 +57,7 @@
       "category": "magic",
       "archetype": "饮命者（魔力）",
       "baseBonus": 37.8,
+      "level": 4,
       "multiplier": 5.44,
       "negativeEffect": "群体盲目"
     },
@@ -61,8 +67,29 @@
       "category": "magic",
       "archetype": "旧日支配者（魔力）",
       "baseBonus": 37.2,
+      "level": 4,
       "multiplier": 5.6,
       "negativeEffect": "群体献祭"
+    },
+    {
+      "id": "contract_bbf4739f-304e-4408-ae3f-f50b3449983e",
+      "name": "39.8力痴愚饮命",
+      "category": "strength",
+      "archetype": "饮命者",
+      "baseBonus": 39.8,
+      "level": 4,
+      "multiplier": 11.04,
+      "negativeEffect": "群体痴愚"
+    },
+    {
+      "id": "contract_f199b332-4d7c-4252-b1bf-26d9e2f41ba1",
+      "name": "39力盲目饮命",
+      "category": "strength",
+      "archetype": "饮命者",
+      "baseBonus": 39,
+      "level": 4,
+      "multiplier": 11.04,
+      "negativeEffect": "群体盲目"
     }
   ]
 }

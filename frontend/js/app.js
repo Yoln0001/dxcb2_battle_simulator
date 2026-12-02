@@ -29,6 +29,11 @@ const fields = [
 ];
 let configurationType = "regular";
 const modeDrafts = {};
+window.replaceDeletedLibraryInDrafts = (kind, id) => {
+  for (const draft of Object.values(modeDrafts)) {
+    if (draft.librarySelections?.[kind] === id) draft.librarySelections[kind] = "";
+  }
+};
 const slots = [
   ["weapon", "武器"],
   ["armor", "防具"],
@@ -67,6 +72,8 @@ const targetImmunities = [
   ["immuneWeakness", "虚弱"],
   ["immuneFear", "恐惧"],
   ["immuneLifeLoss", "生命流失"],
+  ["immuneArmorDecay", "护甲衰减"],
+  ["immuneResistanceDecay", "抗性衰减"],
   ["immunePhysicalVulnerability", "物理易伤"],
   ["immuneMagicVulnerability", "魔法易伤"],
   ["immuneNegativeEffects", "全部负面"],
@@ -723,10 +730,7 @@ function render(characters) {
     identity.append(first);
     const stats = document.createElement("div");
     stats.className = "stats";
-    (configurationType === "special"
-      ? fields
-      : [...fields, ...(window.SpecialConfiguration?.extras || [])]
-    ).forEach(([k, l, v = 0]) => {
+    [...fields, ...(window.SpecialConfiguration?.extras || [])].forEach(([k, l, v = 0]) => {
       const field = makeField(k, l, c.stats[k] ?? v);
       if (k === "physicalDamage") field.style.gridColumn = "1";
       stats.append(field);
@@ -785,13 +789,16 @@ function render(characters) {
           "黑雾潜者-速",
           "饮命者-速",
           "旧日支配者-速",
+          "安详女神",
+          "吸血伯爵",
+          "月之宗主",
         ],
         c.contract,
       ),
       contractSelect(
         "negativeEffect",
         "负面效果",
-        ["无", "群体献祭", "脆化", "污秽", "盲目", "痴愚", "群体盲目", "群体痴愚"],
+        ["无", "群体献祭", "脆化", "污秽", "盲目", "痴愚", "群体盲目", "群体痴愚", "群体脆化", "群体污秽"],
         c.negativeEffect,
       ),
       makeField("skillMultiplier", "技能倍率", c.skillMultiplier),
@@ -896,14 +903,11 @@ function collect() {
           ? { specialSources: structuredClone(card.specialSources) }
           : {}),
         stats: Object.fromEntries(
-          [...fields, ...(window.SpecialConfiguration?.extras || [])].map(([k]) => [
-            k,
-            configurationType === "special"
-              ? Number(
-                  card.querySelector('.stats [name="' + k + '"]').dataset.calculatedValue ?? val(k),
-                )
-              : Number(val(k)),
-          ]),
+          [...fields, ...(window.SpecialConfiguration?.extras || [])].map(([key, , defaultValue = 0]) => {
+            const input = card.querySelector(`.stats [name="${key}"]`);
+            const value = configurationType === "special" ? input?.dataset.calculatedValue : undefined;
+            return [key, Number(value ?? input?.value ?? defaultValue)];
+          }),
         ),
         equipment: Object.fromEntries(
           slots.map(([k]) => [k, card.querySelector('.equipment select[name="' + k + '"]').value]),
@@ -938,7 +942,7 @@ function normalize(data) {
   validateNumber(data.battle?.simulations, "每组场次", 1, 1000000);
   if (!Number.isInteger(data.battle.simulations)) throw new Error("每组场次必须是整数");
   const groupCount = data.battle.groupCount ?? 100;
-  validateNumber(groupCount, "模拟组数", 1, 10000);
+  validateNumber(groupCount, "模拟组数", 1);
   if (!Number.isInteger(groupCount)) throw Error("模拟组数必须是整数");
   const characters = data.characters.map((c, i) => {
     if (!c || typeof c !== "object") throw new Error("角色格式无效");
@@ -1195,15 +1199,34 @@ new MutationObserver(refreshDefaultStyles).observe($("#team-form"), {
 });
 refreshDefaultStyles();
 
-window.getTeamConfiguration = () => {
+function simulationRoster(data) {
+  if (!data || data.characters.length === 4) return data;
+  const characters = data.characters.filter((c) => c.enabled);
+  while (characters.length < 4)
+    characters.push({ ...blank(characters.length), enabled: false });
+  return { ...data, characters };
+}
+window.getTeamConfiguration = () => simulationRoster(getValid());
+window.prepareTeamSimulation = async () => {
   const data = getValid();
   if (!data) return null;
-  if (data.characters.length !== 4) {
-    data.characters = data.characters.filter((c) => c.enabled);
-    while (data.characters.length < 4)
-      data.characters.push({ ...blank(data.characters.length), enabled: false });
+  const library = window.ConfigurationLibrary;
+  let configurationName = library.currentName();
+  const snapshot = JSON.stringify(data);
+  try {
+    const saved = await library.autoSave(data, () => {
+      if (configurationLoading) return false;
+      try {
+        return JSON.stringify(normalize(collect())) === snapshot;
+      } catch {
+        return false;
+      }
+    });
+    configurationName = saved.name;
+  } catch (error) {
+    toast("配置自动保存失败，本次仍会模拟：" + error.message);
   }
-  return data;
+  return { config: simulationRoster(data), configurationName };
 };
 window.getTeamConfigurationForSave = getForSave;
 window.getPartyPanelsForExport = () => {
@@ -1214,11 +1237,9 @@ window.getPartyPanelsForExport = () => {
   const attributes = [...fields, ...(window.SpecialConfiguration?.extras || [])]
     .map(([key, label]) => [key, label]);
   const people = [];
-  document.querySelectorAll(".character").forEach((card, index) => {
+  document.querySelectorAll(".character").forEach((card) => {
     if (!card.querySelector("[name=enabled]").checked) return;
-    const person = card.specialSources?.selectedPerson?.name;
-    const job = card.querySelector('[name="job"]').value;
-    const name = ["角色 " + (index + 1), person, job].filter(Boolean).join(" · ");
+    const name = card.querySelector('[name="job"]').value || "未选职业";
     const stats = Object.fromEntries(attributes.map(([key]) => {
       const input = card.querySelector('.stats [name="' + key + '"]');
       const value = input?.value;

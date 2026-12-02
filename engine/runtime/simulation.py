@@ -12,7 +12,7 @@ from .cooldowns import (
     action_ready_now,
     current_action_deadline,
 )
-from .batch_stats import ALL_COUNTERS, ATTACKS, CHAR_DAMAGE, EFFECTS, SURVIVAL
+from .batch_stats import ALL_COUNTERS, ATTACKS, CHAR_DAMAGE, EARLY_DEFEAT, EFFECTS, SURVIVAL, TIMED_WIPE
 from .buffs import apply_named_buff, _remove
 from .amplification import attack_snapshot
 from .contracts import process_sacrifice_ticks, resolve_contract_tick
@@ -23,10 +23,12 @@ from .damage import (
     calculate_equipment_damage,
     calculate_hit_chance,
 )
-from .health import mark_deaths, reduce_ally_recovery
+from .health import apply_ally_healing, mark_deaths, reduce_ally_recovery
 from .targeting import select_target
 from .boss_rules import party_wipe_time, periodic_kill_strategy
 from .debuffs import check_skill_debuff_application
+from .status_checks import status_checks_match
+from backend.skill_groups.validation import status_sources
 
 IMMUNITIES = {
     "burn": "immuneBurn",
@@ -37,6 +39,8 @@ IMMUNITIES = {
     "weakness": "immuneWeakness",
     "fear": "immuneFear",
     "lifeLoss": "immuneLifeLoss",
+    "armorDecay": "immuneArmorDecay",
+    "resistanceDecay": "immuneResistanceDecay",
 }
 DEBUFF_NAMES = {
     "burn": "灼烧",
@@ -47,7 +51,16 @@ DEBUFF_NAMES = {
     "weakness": "虚弱",
     "fear": "恐惧",
     "lifeLoss": "生命流失",
+    "armorDecay": "护甲衰减",
+    "resistanceDecay": "抗性衰减",
 }
+TARGET_STAT_DEBUFFS = {
+    "weakness": "strength",
+    "fear": "technique",
+    "armorDecay": "armor",
+    "resistanceDecay": "resistance",
+}
+TARGET_DEFENSES = ("armor", "resistance")
 
 
 def add_time(a, b):
@@ -57,15 +70,13 @@ def add_time(a, b):
 def expand_decisions(group):
     """Compile one logical decision slot into priority candidates, keeping graph targets stable."""
     group = deepcopy(group)
+    entries = {sub["id"]: sub["skills"][0]["id"] for sub in group["subgroups"]}
     for sub in group["subgroups"]:
         if not sub.get("conditionsEnabled") or not sub["skills"][0].get("decision"):
             continue
         anchor = sub["skills"][0]
         decision = anchor["decision"]
-        destination = next(
-            (g["skills"][0]["id"] for g in group["subgroups"] if g["id"] == sub.get("nextGroup")),
-            "",
-        )
+        destination = entries.get(sub.get("nextGroup"), "")
         candidates = decision["cases"] + [
             {
                 "kind": "always",
@@ -73,6 +84,7 @@ def expand_decisions(group):
                 "skillId": decision["elseSkillId"],
                 "waitDuration": decision.get("elseWaitDuration", 1),
                 "targetSelection": decision.get("elseTargetSelection", "lowestHp"),
+                "nextGroup": decision.get("elseNextGroup"),
             }
         ]
         sub["skills"] = []
@@ -94,13 +106,16 @@ def expand_decisions(group):
                         "absentBuff",
                         "recognitionDelay",
                         "operationDelay",
+                        "checks",
+                        "logic",
+                        "sameMember",
                     )
                 },
                 _decisionFallback=destination,
             )
             node["waitDuration"] = case.get("waitDuration", 1)
             node["targetSelection"] = case.get("targetSelection", "lowestHp")
-            node["next"] = anchor.get("next") or destination
+            node["next"] = entries.get(case.get("nextGroup")) or anchor.get("next") or destination
             sub["skills"].append(node)
     return group
 
@@ -185,6 +200,15 @@ class SkillSequence:
             for node in candidates:
                 condition = node.get("releaseCondition") or {"kind": "always", "threshold": 20}
                 kind = condition["kind"]
+                if kind == "statusChecks":
+                    matched, members = status_checks_match(battle, actor, condition) if battle is not None else (False, [])
+                    if matched:
+                        if members:
+                            self.matched_members = members
+                            self.matched_member = min(members, key=lambda c: c.current_hp)
+                        self.current = node["id"]
+                        return True
+                    continue
                 if kind == "memberStatus":
                     matches = (
                         battle.matching_members(condition, actor) if battle is not None else []
@@ -308,9 +332,7 @@ class SingleBattle:
             for sub in group["subgroups"]:
                 for node in sub["skills"]:
                     for case in node.get("decision", {}).get("cases", []):
-                        negative = case.get("requiredDebuff")
-                        positive = case.get("absentBuff")
-                        if negative:
+                        for negative in status_sources(case, "debuff"):
                             boss_skills = (
                                 (config.get("target", {}).get("selectedBoss") or {})
                                 .get("skillGroup", {})
@@ -325,7 +347,7 @@ class SingleBattle:
                                 raise BattleConfigurationError(
                                     "指定Boss负面来源已变更，请重新选择状态条件"
                                 )
-                        if positive:
+                        for positive in status_sources(case, "buff"):
                             definition = skills.get(positive["skillId"], {})
                             if (
                                 definition.get("name") != positive["skillName"]
@@ -354,6 +376,8 @@ class SingleBattle:
         self.target_base_attributes = deepcopy(self.state.target.get("attributes", {}))
         for attribute in ("strength", "technique"):
             self.target_base_attributes.setdefault(attribute, self.state.target.get(attribute, 0))
+        for attribute in TARGET_DEFENSES:
+            self.target_base_attributes[attribute] = self.state.target.get(attribute, 0)
         self.frames = []
         self.total_damage = sum(
             e["damage"] for e in self.state.events if e["type"] == "starting_life_deprivation"
@@ -382,9 +406,10 @@ class SingleBattle:
         for buff in self.boss_debuffs.values():
             attribute = buff.get("attribute")
             if attribute:
-                attributes[attribute] = max(1, attributes.get(attribute, 0) - buff["amount"])
+                minimum = 0 if attribute in TARGET_DEFENSES else 1
+                attributes[attribute] = max(minimum, attributes.get(attribute, 0) - buff["amount"])
         self.state.target["attributes"] = attributes
-        for attribute in ("strength", "technique"):
+        for attribute in ("strength", "technique", *TARGET_DEFENSES):
             self.state.target[attribute] = attributes.get(attribute, 0)
 
     def buff_refs(self, character):
@@ -576,13 +601,13 @@ class SingleBattle:
             "next_tick_at": add_time(self.state.time, 1),
             "applied_at": self.state.time,
         }
-        if kind in ("weakness", "fear"):
-            value["attribute"] = "strength" if kind == "weakness" else "technique"
+        if kind in TARGET_STAT_DEBUFFS:
+            value["attribute"] = TARGET_STAT_DEBUFFS[kind]
             value["amount"] = effect.get("baseValue", 0) + sum(
                 stats.get(k, 0) * v for k, v in effect.get("coefficients", {}).items()
             )
         self.boss_debuffs[name] = value
-        if kind in ("weakness", "fear"):
+        if kind in TARGET_STAT_DEBUFFS:
             self.refresh_target_attributes()
         self.emit(
             "target_debuff_applied",
@@ -843,20 +868,14 @@ class SingleBattle:
                     if not recipient.enabled or not recipient.alive:
                         continue
                     healing_targets.append(recipient.index)
-                    before = recipient.current_hp
-                    recipient.current_hp = min(
-                        recipient.maximum_hp,
-                        recipient.current_hp
-                        + reduce_ally_recovery(self.state, amount, recipient=recipient),
-                    )
-                    recipient.stats["hitPoint"] = recipient.current_hp
+                    healed, effective = apply_ally_healing(self.state, recipient, amount)
                     self.emit(
                         "healing",
                         character=index,
                         target_character=recipient.index,
                         skill_name=skill["name"],
-                        amount=reduce_ally_recovery(self.state, amount, recipient=recipient),
-                        effective_amount=recipient.current_hp - before,
+                        amount=healed,
+                        effective_amount=effective,
                     )
             else:
                 self.warnings.add("回复技能的回血公式待确认，当前执行其buff和装备触发，暂不回血。")
@@ -922,19 +941,14 @@ class SingleBattle:
                     recipient = self.state.characters[recipient_index - 1]
                     if not recipient.alive:
                         continue
-                    before = recipient.current_hp
-                    recipient.current_hp = min(
-                        recipient.maximum_hp,
-                        before + reduce_ally_recovery(self.state, amount, recipient=recipient),
-                    )
-                    recipient.stats["hitPoint"] = recipient.current_hp
+                    healed, effective = apply_ally_healing(self.state, recipient, amount)
                     self.emit(
                         "healing",
                         character=index,
                         target_character=recipient.index,
                         skill_name=row["name"] or item["name"],
-                        amount=reduce_ally_recovery(self.state, amount, recipient=recipient),
-                        effective_amount=recipient.current_hp - before,
+                        amount=healed,
+                        effective_amount=effective,
                     )
             elif effect["kind"] == "debuff" and hit:
                 self.apply_debuff(
@@ -980,6 +994,11 @@ class SingleBattle:
             times.extend(b.expires_at for b in c.buffs if b.expires_at is not None)
             if c.enabled and c.alive:
                 times.extend(d.next_tick_at for d in c.debuffs if d.name == "群体献祭")
+                if self.state.constitution_contract is not None:
+                    times.extend(
+                        buff["next_tick_at"] for buff in c.regeneration_buffs
+                        if buff.get("constitution_contract")
+                    )
                 sequence = self.sequences.get(c.index)
                 if sequence and sequence.current:
                     if c.index in self.operating:
@@ -1048,6 +1067,7 @@ class SingleBattle:
         self.record(0)
         yield {"kind": "tick"}
         last_step = int(Decimal(str(self.duration)) * 10)
+        failure_kind = 0
         if self.state.target_current_hp is not None and self.state.target_current_hp <= 0:
             self.end_reason = "target_defeated"
             last_step = 0
@@ -1128,6 +1148,8 @@ class SingleBattle:
                     strategy=self.kill_strategy,
                     target_characters=[c.index for c in candidates],
                 )
+                if self.kill_strategy == "all" and candidates:
+                    failure_kind = TIMED_WIPE
                 for c in candidates:
                     c.current_hp = 0.0
                     c.stats["hitPoint"] = 0.0
@@ -1170,6 +1192,7 @@ class SingleBattle:
                             character=buff["source_character"],
                             target_character=c.index,
                             name=buff["name"],
+                            stacks=c.contract_heal_stacks if buff.get("constitution_contract") else None,
                             amount=amount,
                             effective_amount=c.current_hp - before,
                         )
@@ -1330,8 +1353,11 @@ class SingleBattle:
                 break
             yield {"kind": "tick"}
             step = step + 1 if self.record_timeline else self.next_event_step(step, last_step)
+        if not failure_kind and self.end_reason == "party_defeated" and step < last_step:
+            failure_kind = EARLY_DEFEAT
         return {
             "seed": self.seed,
+            "failure_kind": failure_kind,
             "step": 0.1,
             "duration": self.state.time,
             "end_reason": self.end_reason,

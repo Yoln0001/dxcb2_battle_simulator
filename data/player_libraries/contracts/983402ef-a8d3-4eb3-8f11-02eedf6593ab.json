@@ -7,6 +7,7 @@
       "category": "magic",
       "archetype": "饮命者（魔力）",
       "baseBonus": 27,
+      "level": 3,
       "multiplier": 4.76,
       "negativeEffect": "群体盲目"
     },
@@ -16,6 +17,7 @@
       "category": "speed",
       "archetype": "饮命者（速度）",
       "baseBonus": 27,
+      "level": 3,
       "multiplier": 2.38,
       "negativeEffect": "群体盲目"
     },
@@ -25,6 +27,7 @@
       "category": "constitution",
       "archetype": "安详女神",
       "baseBonus": 27,
+      "level": null,
       "multiplier": 0,
       "negativeEffect": "群体脆化"
     },
@@ -34,6 +37,7 @@
       "category": "constitution",
       "archetype": "安详女神",
       "baseBonus": 39,
+      "level": null,
       "multiplier": 0,
       "negativeEffect": "群体脆化"
     },
@@ -43,6 +47,7 @@
       "category": "magic",
       "archetype": "饮命者（魔力）",
       "baseBonus": 39,
+      "level": 4,
       "multiplier": 5.44,
       "negativeEffect": "群体盲目"
     },
@@ -52,7 +57,8 @@
       "category": "speed",
       "archetype": "饮命者（速度）",
       "baseBonus": 39,
-      "multiplier": 0,
+      "level": 4,
+      "multiplier": 2.72,
       "negativeEffect": "群体盲目"
     },
     {
@@ -61,6 +67,7 @@
       "category": "magic",
       "archetype": "饮命者（魔力）",
       "baseBonus": 40.5,
+      "level": 4,
       "multiplier": 5.44,
       "negativeEffect": "群体盲目"
     },
@@ -70,6 +77,7 @@
       "category": "speed",
       "archetype": "旧日支配者（速度）",
       "baseBonus": 40.5,
+      "level": 4,
       "multiplier": 5.6,
       "negativeEffect": "群体献祭"
     },
@@ -79,7 +87,38 @@
       "category": "strength",
       "archetype": "饮命者",
       "baseBonus": 40.5,
+      "level": 4,
       "multiplier": 11.04,
+      "negativeEffect": "群体盲目"
+    },
+    {
+      "id": "contract_3e37b8d6-c2e8-491d-a8be-12b3a61c67b2",
+      "name": "36魔盲目饮命",
+      "category": "magic",
+      "archetype": "饮命者（魔力）",
+      "baseBonus": 36,
+      "level": 4,
+      "multiplier": 5.44,
+      "negativeEffect": "群体盲目"
+    },
+    {
+      "id": "contract_14723aef-aa44-4ffd-a967-6ff070041f40",
+      "name": "36速盲目饮命",
+      "category": "speed",
+      "archetype": "饮命者（速度）",
+      "baseBonus": 36,
+      "level": 4,
+      "multiplier": 2.72,
+      "negativeEffect": "群体盲目"
+    },
+    {
+      "id": "contract_bbac32c5-4a0e-4db6-b27f-71914a6f086b",
+      "name": "36盲目月宗",
+      "category": "constitution",
+      "archetype": "月之宗主",
+      "baseBonus": 36,
+      "level": 4,
+      "multiplier": 0.0,
       "negativeEffect": "群体盲目"
     }
   ]

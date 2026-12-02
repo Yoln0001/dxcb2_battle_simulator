@@ -30,7 +30,8 @@ def list_configurations(request: Request):
 
 @router.post("", status_code=201)
 def create_configuration(payload: dict, request: Request):
-    return request.app.state.configuration_store.save(calculated_payload(payload, request))
+    with request.app.state.library_sets.lock:
+        return request.app.state.configuration_store.save(calculated_payload(payload, request))
 
 
 @router.post("/libraries", status_code=201)
@@ -55,7 +56,10 @@ def rename_configuration(item_id: str, payload: dict, request: Request):
 
 @router.put("/{item_id}")
 def update_configuration(item_id: str, payload: dict, request: Request):
-    return request.app.state.configuration_store.save(calculated_payload(payload, request), item_id)
+    with request.app.state.library_sets.lock:
+        return request.app.state.configuration_store.save(
+            calculated_payload(payload, request), item_id
+        )
 
 
 @router.post("/{item_id}/activate")
@@ -70,6 +74,11 @@ def delete_configuration(item_id: str, request: Request):
 
 @router.post("/{item_id}/copy-regular", status_code=201)
 def copy_regular(item_id: str, payload: dict, request: Request):
+    with request.app.state.library_sets.lock:
+        return _copy_regular(item_id, payload, request)
+
+
+def _copy_regular(item_id, payload, request):
     store = request.app.state.configuration_store
     source = next((i for i in store.read()["configurations"] if i["id"] == item_id), None)
     if source is None:

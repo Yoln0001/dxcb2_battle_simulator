@@ -47,7 +47,9 @@ class CharacterState:
     ring_gain_amount: float = 0.0
     ring_next_tick: float = 1.0
     regeneration_buffs: list = field(default_factory=list)
+    contract_heal_stacks: int = 0
     negative_immunities: dict = field(default_factory=dict)
+    stat_reductions: dict[str, tuple[float, float]] = field(default_factory=dict)
     buffs: list[BuffInstance] = field(default_factory=list)
     alive: bool = True
     next_action_at: float = 1.5
@@ -79,6 +81,7 @@ class BattleState:
     time: float = 0.0
     events: list[dict] = field(default_factory=list)
     contract: ContractState | None = None
+    constitution_contract: tuple[str, int, float] | None = None
     target_current_hp: float | None = None
     discarded_event_count: int = 0
 
@@ -98,6 +101,7 @@ def clone_for_resolution(state):
         character = copy(original)
         character.stats = original.stats.copy()
         character.negative_immunities = original.negative_immunities.copy()
+        character.stat_reductions = original.stat_reductions.copy()
         character.regeneration_buffs = deepcopy(original.regeneration_buffs)
         character.buffs = list(original.buffs)
         character.debuffs = [copy(debuff) for debuff in original.debuffs]

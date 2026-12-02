@@ -77,6 +77,17 @@
     row("战斗场次", cell(data.total_battles, 2));
     row("达标场次", cell(data.passed_battles, 2));
     row("通过率", cell(data.pass_rate, percentStyle(data.pass_rate)));
+    if (data.failure_breakdown) {
+      const { timeout, timed_wipe, early_defeat } = data.failure_breakdown;
+      for (const [label, count] of [
+        ["到时未击败（伤害不足）", timeout],
+        ["其中被 Boss 全体定时击杀", timed_wipe],
+        ["提前团灭", early_defeat],
+      ]) {
+        const percent = count / data.total_battles * 100;
+        row(label, cell(count, 2), cell(percent, percentStyle(percent)));
+      }
+    }
     row(
       "全员存活场次",
       typeof data.all_alive_rate === "number" ? cell(data.all_alive_battles, 2) : "未统计",
@@ -267,18 +278,23 @@
     saveWorkbook(buildRecords(headers, samples, sheetName), "战斗记录-" + sheetName + ".xlsx");
   }
 
-  function downloadPeople(headers, samples, percentColumns) {
-    const percentages = new Set(percentColumns);
+  function downloadPeople(people, attributes) {
+    const names = people.map(({ name }) => name);
     const rows = [
-      headers.map((value) => ({ value, style: 1 })),
-      ...samples.map((row) => row.map((value, index) => {
-        if (value === null) return null;
-        return percentages.has(index) ? { value: value / 100, style: 7 } : { value, style: 0 };
-      })),
+      ["属性", ...names].map((value) => ({ value, style: 1 })),
+      ...attributes.map(({ key, title, percent }) => [
+        { value: title, style: 0 },
+        ...people.map(({ stats }) => {
+          const value = stats[key];
+          if (value == null) return null;
+          return percent ? { value: value / 100, style: 7 } : { value, style: 0 };
+        }),
+      ]),
     ];
     const blob = workbook(rows, {
-      name: "人物信息", frozenRows: 1,
-      widths: headers.map((title, index) => index === 0 ? 34 : Math.max(14, title.length * 2 + 4)),
+      name: "人物信息",
+      frozenRows: 1,
+      widths: [20, ...names.map((name) => Math.max(24, name.length * 2 + 4))],
     });
     saveWorkbook(blob, "人物信息.xlsx");
   }

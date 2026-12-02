@@ -193,6 +193,7 @@ def initial_state(data):
         np.zeros((len(meta), len(source))),
         np.column_stack((np.full(len(meta), -1.0), np.zeros(len(meta)))),
         np.zeros((4, len(KINDS), 7)),
+        np.zeros((4, len(source), 2)),  # Nominal and applied stat reductions by member/attribute.
     )
 
 
@@ -207,7 +208,7 @@ def cooldown(source, skill):
 
 @njit(cache=True)
 def deadline(runtime, target_debuffs=None):
-    source, clock, deltas, expires, status = runtime
+    source, clock, deltas, expires, status, reductions = runtime
     effective = source.copy()
     if target_debuffs is not None:
         for k, a in ((3, 3), (5, 0), (6, 2)):
@@ -217,8 +218,19 @@ def deadline(runtime, target_debuffs=None):
 
 
 @njit(cache=True)
+def change_stat(stats, reductions, member, attribute, stat_delta, reduction_delta=0.0):
+    nominal, applied = reductions[member, attribute]
+    raw = stats[member, attribute] + applied + stat_delta
+    nominal = max(0.0, nominal + reduction_delta)
+    applied = min(nominal, max(0.0, raw - 1.0))
+    reductions[member, attribute, 0] = nominal
+    reductions[member, attribute, 1] = applied
+    stats[member, attribute] = max(0.0, raw - applied)
+
+
+@njit(cache=True)
 def periodic(time, stats, hp, maximum, alive, runtime):
-    source, clock, deltas, expires, status = runtime
+    source, clock, deltas, expires, status, reductions = runtime
     damage = np.zeros(4)
     for s in range(len(expires)):
         if expires[s, 0] >= 0 and expires[s, 0] <= time:
@@ -248,7 +260,7 @@ def periodic(time, stats, hp, maximum, alive, runtime):
                 row[2] = round(row[2] + 1, 12)
             if row[1] <= time and not (k in (0, 7) and row[2] <= row[1]):
                 if row[4] >= 0:
-                    stats[c, int(row[4])] += row[3]
+                    change_stat(stats, reductions, c, int(row[4]), 0.0, -row[3])
                 row[0] = 0
             if hp[c] <= 0:
                 alive[c] = 0
@@ -275,7 +287,7 @@ def act(
     rng,
     received=None,
 ):
-    source, clock, deltas, expires, status = runtime
+    source, clock, deltas, expires, status, reductions = runtime
     _, meta, coefs, con, linear, nodes, choices, immunity, taunt, entry = data
     # Fixed output: released skill, selected skill node, target hit flags and incoming damage.
     hits = np.zeros(4, np.int64)
@@ -438,7 +450,7 @@ def act(
             ):
                 old = status[c, k]
                 if old[0] and old[4] >= 0:
-                    stats[c, int(old[4])] += old[3]
+                    change_stat(stats, reductions, c, int(old[4]), 0.0, -old[3])
                 stacks = min(row[17], old[0] + 1)
                 next_tick = old[2] if old[0] and row[17] > 1 else round(time + 1, 12)
                 value = row[8] + dot(attack, linear[skill])
@@ -461,8 +473,8 @@ def act(
                         if k in (6, 10)
                         else 1
                     )
-                    value = min(max(0.0, stats[c, attribute] - 1.0), value * stacks)
-                    stats[c, attribute] -= value
+                    value *= stacks
+                    change_stat(stats, reductions, c, attribute, 0.0, value)
                 first_applied = old[6] if old[0] and old[5] == skill else time
                 status[c, k] = np.array(
                     [

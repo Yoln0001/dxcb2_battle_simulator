@@ -4,7 +4,8 @@ const fs = require("fs"),
   path = require("path"),
   os = require("os");
 let clicked = false,
-  revoked = false;
+  revoked = false,
+  downloaded;
 const context = {
   window: {},
   TextEncoder,
@@ -22,7 +23,10 @@ const context = {
     },
   },
   URL: {
-    createObjectURL: () => "blob:test",
+    createObjectURL: (blob) => {
+      downloaded = blob;
+      return "blob:test";
+    },
     revokeObjectURL: () => {
       revoked = true;
     },
@@ -61,6 +65,7 @@ const result = {
   pass_rate: 12.3,
   all_alive_battles: 456,
   all_alive_rate: 45.6,
+  failure_breakdown: { timeout: 500, timed_wipe: 456, early_defeat: 377 },
   expected_damage: 10000000.7,
   characters: Array.from({ length: 4 }, (_, i) => ({
     index: i + 1,
@@ -78,6 +83,8 @@ const result = {
   assert.equal(bytes.readUInt32LE(), 0x04034b50);
   assert(bytes.includes(Buffer.from("角色存活率")));
   assert(bytes.includes(Buffer.from("角色存活场次")));
+  for (const label of ["到时未击败（伤害不足）", "其中被 Boss 全体定时击杀", "提前团灭"])
+    assert(bytes.includes(Buffer.from(label)));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "battle-xlsx-test-"));
   fs.writeFileSync(path.join(dir, "boss.xlsx"), bytes);
   fs.writeFileSync(
@@ -91,6 +98,28 @@ const result = {
   );
   await context.window.BatchResultXlsx.download(result, config);
   assert(clicked && revoked);
+  context.window.BatchResultXlsx.downloadPeople(
+    [
+      { name: "血法师", stats: { strength: 247, hitRate: 44.5 } },
+      { name: "寒霜法师", stats: { strength: 204, physicalDamage: 0 } },
+    ],
+    [
+      { key: "strength", title: "力量", percent: false },
+      { key: "hitRate", title: "命中", percent: true },
+      { key: "physicalDamage", title: "物理伤害", percent: true },
+    ],
+  );
+  const people = Buffer.from(await downloaded.arrayBuffer());
+  const xlsx = people.toString("utf8");
+  assert.match(xlsx, /r="A1"[^>]*><is><t[^>]*>属性<\/t>/);
+  assert.match(xlsx, /r="B1"[^>]*><is><t[^>]*>血法师<\/t>/);
+  assert.match(xlsx, /r="C1"[^>]*><is><t[^>]*>寒霜法师<\/t>/);
+  assert.match(xlsx, /r="A2"[^>]*><is><t[^>]*>力量<\/t>/);
+  assert(xlsx.includes('<c r="B2" s="0"><v>247</v></c><c r="C2" s="0"><v>204</v></c>'));
+  assert(xlsx.includes('<c r="B3" s="7"><v>0.445</v></c>'));
+  assert(!xlsx.includes('r="C3"'));
+  assert(xlsx.includes('<c r="C4" s="7"><v>0</v></c>'));
+  fs.writeFileSync(path.join(dir, "people.xlsx"), people);
   console.log(dir);
 })().catch((e) => {
   console.error(e);

@@ -114,10 +114,10 @@
     if (!response.ok) throw Error(value.error || "配置接口失败");
     return value;
   }
-  function unique(base) {
+  function unique(base, owner = libraryId) {
     let value = base,
       i = 2;
-    while (items.some((x) => itemLibrary(x) === libraryId && x.name === value))
+    while (items.some((x) => itemLibrary(x) === owner && x.name === value))
       value = base + " " + i++;
     return value;
   }
@@ -198,12 +198,12 @@
       confirm("当前配置有未保存的修改，是否放弃？")
     );
   }
-  async function persist(configuration, id = "", label = name.value, activate = true) {
+  async function persist(configuration, id = "", label = name.value, activate = true, stillCurrent) {
     configuration = window.normalizeTeamConfiguration(configuration);
     const kind = configuration.configurationType || "regular";
     const owner = id
       ? itemLibrary(items.find((x) => x.id === id))
-      : category.value === kind
+      : !stillCurrent && category.value === kind
         ? libraryId
         : "default_" + kind;
     const result = await request(id ? "/" + encodeURIComponent(id) : "", id ? "PUT" : "POST", {
@@ -213,6 +213,15 @@
       libraryId: owner,
     });
     absorb(result);
+    if (stillCurrent) {
+      activeByType[kind] = result.item.id;
+      if ((window.getConfigurationType?.() || category.value) === kind) {
+        active = result.item.id;
+        if (stillCurrent())
+          document.querySelector("#save-state").textContent = "已自动保存：" + result.item.name;
+      }
+      return result.item;
+    }
     libraryId = itemLibrary(result.item);
     category.value = result.item.configuration.configurationType || "regular";
     selected = result.item.id;
@@ -531,6 +540,12 @@
     }),
   );
   window.ConfigurationLibrary = {
+    replaceDeletedLibrary(kind, id) {
+      for (const config of [...items.map((item) => item.configuration), pending]) {
+        if (config?.librarySelections?.[kind] === id) config.librarySelections[kind] = "";
+      }
+      window.replaceDeletedLibraryInDrafts?.(kind, id);
+    },
     currentName: () => items.find((item) => item.id === active)?.name,
     selectType(type) {
       category.value = type;
@@ -541,6 +556,22 @@
         : "default_" + type;
       pending = null;
       render();
+    },
+    async autoSave(configuration, stillCurrent = () => true) {
+      if (busy) throw Error("配置库正在处理其他操作");
+      busy = true;
+      try {
+        await ready;
+        const kind = configuration.configurationType || "regular";
+        const current = items.find((item) => item.id === activeByType[kind]);
+        const label = current?.name || unique(
+          kind === "special" ? "自动保存的特殊配置" : "自动保存的常规配置",
+          "default_" + kind,
+        );
+        return await persist(configuration, current?.id || "", label, true, stillCurrent);
+      } finally {
+        busy = false;
+      }
     },
     save: (configuration) =>
       run(async () => {

@@ -13,7 +13,7 @@ cfg, eq, skills, groups = fixture()
 cfg["battle"].update(duration=1.5, simulations=64)
 
 
-def verify(config, expected=None, boss_attacks=True):
+def verify(config, expected=None, boss_attacks=True, failures=None):
     rng = random.Random(config["seed"])
     alive = passed = 0
     members = [0] * 4
@@ -51,6 +51,11 @@ def verify(config, expected=None, boss_attacks=True):
         assert out["all_alive_battles"] == alive, (engine, out["all_alive_battles"], alive)
         assert out["all_alive_rate"] == alive / config["battle"]["simulations"] * 100
         assert out["passed_battles"] == passed
+        breakdown = out["failure_breakdown"]
+        assert breakdown["timeout"] + breakdown["early_defeat"] + passed == out["total_battles"]
+        assert breakdown["timed_wipe"] <= breakdown["timeout"]
+        if failures is not None:
+            assert breakdown == dict(zip(("timeout", "early_defeat", "timed_wipe"), failures)), breakdown
         for i, c in enumerate(out["characters"]):
             assert c["survived_battles"] == members[i]
             assert c["survival_rate"] == (
@@ -59,7 +64,7 @@ def verify(config, expected=None, boss_attacks=True):
     return alive
 
 
-verify(cfg, 64)  # Survive timeout without defeating the Boss.
+verify(cfg, 64, failures=(64, 0, 0))
 mixed = copy.deepcopy(cfg)
 mixed["target"]["selectedBoss"]["skillGroup"]["skills"][0].update(
     baseValue=100000, hitRate=50, targeting="all"
@@ -73,7 +78,7 @@ disabled["characters"][0]["enabled"] = False
 verify(disabled, 0)
 win = copy.deepcopy(cfg)
 win["target"]["hitPoint"] = 1
-verify(win, 64)
+verify(win, 64, failures=(0, 0, 0))
 # Full-party execution is a deadline, but earlier deaths and targeted kills count.
 execution = copy.deepcopy(cfg)
 execution["target"]["partyWipe"] = {"enabled": True, "time": 1.5, "strategy": "all"}
@@ -81,7 +86,7 @@ b = BossBattle(execution, eq, skills, groups, seed=1)
 b.run()
 assert not any(c.alive for c in b.state.characters)
 assert all(b.survival_at_all_kill)
-verify(execution, 64)
+verify(execution, 64, failures=(64, 0, 64))
 earlier = copy.deepcopy(mixed)
 earlier["battle"]["duration"] = 3
 earlier["target"]["partyWipe"] = {"enabled": True, "time": 3, "strategy": "all"}
@@ -92,12 +97,21 @@ verify(targeted, 0)
 early_wipe = copy.deepcopy(wipe)
 early_wipe["battle"]["duration"] = 3
 early_wipe["target"]["partyWipe"] = {"enabled": True, "time": 3, "strategy": "all"}
-verify(early_wipe, 0)
+verify(early_wipe, 0, failures=(0, 64, 0))
 verify(cfg, 64, boss_attacks=False)
 verify(disabled, 0, boss_attacks=False)
-verify(execution, 64, boss_attacks=False)
+verify(execution, 64, boss_attacks=False, failures=(64, 0, 64))
 verify(targeted, 0, boss_attacks=False)
 from backend.rings.store import presets
+from engine.runtime.batch_stats import DEFAULTS
+
+grouped = copy.deepcopy(execution)
+grouped["battle"]["statistics"] = dict.fromkeys(DEFAULTS, False)
+for engine in ("python", "numba"):
+    result = simulate_batch(grouped, eq, skills, groups, group_size=4, engine=engine, parallel=False)
+    assert result["group_pass"]["total"] == 16
+    assert "all_alive_battles" not in result and "kill_time_distribution" not in result
+    assert result["failure_breakdown"] == {"timeout": 64, "early_defeat": 0, "timed_wipe": 64}
 
 sacrifice = copy.deepcopy(cfg)
 sacrifice["battle"]["duration"] = 20
