@@ -229,6 +229,8 @@
         "immuneWeakness": true,
         "immuneFear": true,
         "immuneLifeLoss": true,
+        "immuneArmorDecay": true,
+        "immuneResistanceDecay": true,
         "immunePhysicalVulnerability": true,
         "immuneMagicVulnerability": true,
         "immuneNegativeEffects": true

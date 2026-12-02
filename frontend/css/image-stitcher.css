@@ -1,0 +1,19 @@
+.image-stitcher-dialog { width:min(1300px,96vw); max-height:94vh; }
+.image-stitcher-toolbar,.image-stitcher-inspector { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+.image-stitcher-toolbar label,.image-stitcher-inspector label { display:inline-flex; align-items:center; gap:6px; }
+.image-stitcher-toolbar select { width:auto; }
+.image-stitcher-inspector input { width:90px; }
+.image-stitcher-inspector > span { max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.image-stitcher-help { color:var(--muted,#76909b); font-size:13px; }
+.image-stitcher-viewport { height:55vh; min-height:260px; overflow:auto; border:1px solid var(--line,#dce6eb); background:#e6edef; border-radius:6px; }
+.image-stitcher-viewport.is-dragging { outline:2px dashed #009688; outline-offset:-3px; }
+.image-stitcher-spacer { position:relative; }
+.image-stitcher-board { position:absolute; left:0; top:0; transform-origin:top left; background:white; }
+.image-stitcher-board.is-transparent { background:repeating-conic-gradient(#e4e8e9 0% 25%,#fff 0% 50%) 0 / 24px 24px; }
+.image-stitcher-board.is-empty::after { content:"将图片拖到这里"; position:absolute; left:80px; top:80px; font-size:32px; color:#76909b; pointer-events:none; }
+.image-stitcher-item { position:absolute; cursor:move; touch-action:none; user-select:none; }
+.image-stitcher-item img { display:block; width:100%; height:100%; pointer-events:none; }
+.image-stitcher-item.is-selected { outline:var(--selection-width,2px) solid #009688; }
+.image-stitcher-resize { display:none; position:absolute; right:0; bottom:0; width:var(--handle-size,14px); height:var(--handle-size,14px); background:#009688; border:1px solid white; cursor:nwse-resize; box-sizing:border-box; }
+.image-stitcher-item.is-selected .image-stitcher-resize { display:block; }
+@media(max-width:700px) { .image-stitcher-viewport { height:45vh; } }

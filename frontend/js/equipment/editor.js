@@ -1279,14 +1279,14 @@ window.createEquipmentLibraryEditor = (options = {}) => {
   }
   if (options.wiki)
     actions.append(
-      button("加入自定义装备库（同名替换）", async () => {
+      button("加入所有装备库", async () => {
         try {
           if (dirty) throw Error("请先保存装备修改，再加入自定义装备库");
           if (!editingId) throw Error("请选择已保存的百科装备");
           const selected = items.find((i) => i.id === editingId);
           if (
             !confirm(
-              "确认将“" + selected.name + "”加入自定义装备库？如果已有同名装备，将替换该装备。",
+              "确认将“" + selected.name + "”加入我的装备库及其他所有装备库？已有装备会更新定义，其他库的个人数值保留。",
             )
           )
             return;
@@ -1296,7 +1296,8 @@ window.createEquipmentLibraryEditor = (options = {}) => {
             {},
           );
           await window.customEquipmentEditor?.refresh();
-          notify(result.replaced ? "已替换自定义库中的同名装备" : "已加入自定义装备库");
+          await window.refreshPlayerEquipment?.();
+          notify("已保存到 " + (result.savedLibraryCount || 1) + " 个装备库（其他库的个人数值已保留）");
         } catch (e) {
           notify(e.message);
         }

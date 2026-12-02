@@ -80,6 +80,16 @@
       "id": "06d344e4-b4a2-4198-8555-0d3b974539c9",
       "kind": "equipment",
       "name": "85-50-50"
+    },
+    {
+      "id": "adf4a7e1-a399-454d-acaa-d536fc0b5c94",
+      "kind": "equipment",
+      "name": "85-50"
+    },
+    {
+      "id": "e768543e-d502-4b93-ab60-4f2fbcee8cd2",
+      "kind": "imprints",
+      "name": "图42白龙"
     }
   ],
   "displayNames": {

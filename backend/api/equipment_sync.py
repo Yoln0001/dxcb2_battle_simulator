@@ -157,3 +157,69 @@ def save_synced(request, source, value, update_id=None):
             "item": item,
             "syncedEquipmentCount": synced,
         }
+
+
+def promote_to_libraries(request, item_id):
+    """Copy an encyclopedia item into every player equipment library atomically."""
+    from .equipment_identity import identity_resolver
+    import json
+
+    registry = request.app.state.library_sets
+    master = request.app.state.wiki_equipment_store
+    base = request.app.state.equipment_store
+    with registry.lock, ExitStack() as locks:
+        stores = [base] + [
+            store_for(request, "equipment", row["id"])
+            for row in registry.read()["libraries"] if row["kind"] == "equipment"
+        ]
+        for store in sorted([master, *stores], key=lambda store: str(store.path.resolve())):
+            locks.enter_context(store.lock)
+        wiki = master.read()["equipment"]
+        source = next((row for row in wiki if row["id"] == item_id), None)
+        if source is None:
+            raise SkillError("百科装备不存在", 404)
+        resolve = identity_resolver(wiki)
+        plans = []
+        base_result = None
+        for store in stores:
+            data = store.read()
+            existing = next(
+                (row for row in data["equipment"] if resolve(row) == item_id
+                 or row["name"].strip() == source["name"].strip()), None,
+            )
+            if existing is None and len(data["equipment"]) >= 5000:
+                raise SkillError("装备库最多5000条，所有装备库均未更改")
+            if existing is not None and store is not base:
+                item = merged_definition(source, existing)
+            else:
+                item = deepcopy(source)
+                item["id"] = existing["id"] if existing else item_id
+            item["wikiId"] = item_id
+            item = validate_equipment(item)
+            if existing:
+                data["equipment"] = [item if row["id"] == existing["id"] else row for row in data["equipment"]]
+            else:
+                if any(row["id"] == item["id"] for row in data["equipment"]):
+                    raise SkillError("装备ID冲突，所有装备库均未更改", 409)
+                data["equipment"].append(item)
+            plans.append((store, data))
+            if store is base:
+                base_result = {**data, "item": item, "replaced": existing is not None}
+        originals = {
+            str(store.path): store.path.read_bytes() if store.path.exists() else None
+            for store, _ in plans
+        }
+        written = []
+        try:
+            for store, data in plans:
+                written.append(store)
+                store._write(data)
+        except Exception:
+            for store in reversed(written):
+                previous = originals[str(store.path)]
+                if previous is None:
+                    store.path.unlink(missing_ok=True)
+                else:
+                    store._write(json.loads(previous))
+            raise
+        return {**base_result, "savedLibraryCount": len(plans)}

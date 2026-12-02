@@ -66,10 +66,15 @@ class BatchJobs:
         def work():
             try:
                 profile = None
+                order_profile = None
 
                 def keep_rank_profile(value):
                     nonlocal profile
                     profile = value
+
+                def keep_order_profile(value):
+                    nonlocal order_profile
+                    order_profile = value
 
                 result = simulate_batch(
                     config,
@@ -81,6 +86,7 @@ class BatchJobs:
                     boss_attacks=boss_attacks,
                     group_size=group_size,
                     on_rank_profile=keep_rank_profile,
+                    on_order_profile=keep_order_profile,
                 )
                 with self.lock:
                     if self.jobs[key]["cancel_event"].is_set():
@@ -93,6 +99,7 @@ class BatchJobs:
                             status="complete",
                             result=result,
                             elapsed_seconds=result["elapsed_seconds"],
+                            order_profile=(order_profile, config, equipment, skills, groups) if order_profile is not None else None,
                             rank_profile=(profile, config, equipment, skills, groups) if profile is not None else None,
                         )
             except SimulationCancelled:
@@ -117,7 +124,7 @@ class BatchJobs:
             job = self.jobs.get(key)
             if not job:
                 raise BattleConfigurationError("批量任务不存在，服务重启会清除任务记录")
-            value = {k: v for k, v in job.items() if k not in ("started", "cancel_event", "rank_profile")}
+            value = {k: v for k, v in job.items() if k not in ("started", "cancel_event", "rank_profile", "order_profile")}
             value["elapsed_seconds"] = job.get("elapsed_seconds", perf_counter() - job["started"])
             result = value.get("result")
             if result and len(result.get("sorted_damage", ())) > SORTED_DAMAGE_LIMIT:
@@ -141,7 +148,43 @@ class BatchJobs:
             "groups": groups,
         })
 
-    def percentile(self, key, percent):
+    def filter_order(self, key, order):
+        from engine.runtime.swallow_profile import validate_order
+        validate_order(order)
+        with self.lock:
+            job = self.jobs.get(key)
+            if not job or job["status"] != "complete":
+                raise BattleConfigurationError("批量任务不存在或尚未完成")
+            captured = job.get("order_profile")
+            original = job["result"]
+        if captured is None:
+            raise BattleConfigurationError("本次模拟未启用吞人顺序统计，请勾选后重新模拟")
+        if all(value is None for value in order):
+            return self.get(key)["result"]
+        profile, config, equipment, skills, groups = captured
+        indices = profile.matching(order)
+        count = len(indices)
+        context = {
+            "swallow_order": {"available": True},
+            "swallow_filter": {"order": order, "total_battles": original["total_battles"]},
+        }
+        if not count:
+            return {**context, "total_battles": 0, "passed_battles": 0, "pass_rate": 0}
+        settings = {**config["battle"].get("statistics", {}), "rankEquivalence": False}
+        selected = {**config, "battle": {**config["battle"], "simulations": count, "statistics": settings}}
+        result = simulate_batch(
+            selected, equipment, skills, groups, engine="python", parallel=False,
+            boss_attacks=original["boss_attacks"], results_source=profile.results(indices),
+        )
+        for field in ("engine", "worker_count", "compilation_seconds", "elapsed_seconds", "seed"):
+            result[field] = original[field]
+        result.update(context)
+        if len(result.get("sorted_damage", ())) > SORTED_DAMAGE_LIMIT:
+            result.pop("sorted_damage")
+            result["sorted_damage_omitted"] = True
+        return result
+
+    def percentile(self, key, percent, order=None):
         """用任务保存的完整伤害列表计算分位数，与结果中各分位数的算法相同。"""
         with self.lock:
             job = self.jobs.get(key)
@@ -152,6 +195,15 @@ class BatchJobs:
             damage = job["result"].get("sorted_damage")
             if damage is None:
                 raise BattleConfigurationError("本次模拟未统计伤害分位数")
+        if order is not None:
+            captured = job.get("order_profile")
+            if captured is None:
+                raise BattleConfigurationError("本次模拟未启用吞人顺序统计")
+            profile = captured[0]
+            indices = profile.matching(order)
+            if not len(indices):
+                raise BattleConfigurationError("没有符合筛选的战斗")
+            damage = sorted(profile.columns["total_damage"][indices].tolist())
         return {"percent": percent, "damage": percentile(damage, percent)}
 
     def cancel(self, key):

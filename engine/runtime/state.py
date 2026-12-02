@@ -21,6 +21,8 @@ class BuffInstance:
     stacks: int = 1
     max_stacks: int = 1
     expires_at: float | None = None
+    source_refinement_layers: int | None = None
+    source_buff_layers: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass

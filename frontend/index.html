@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地下城堡2 · 队伍配置</title><link rel="stylesheet" href="css/styles.css?v=a15af5fc5b97"><link rel="stylesheet" href="css/skill-editor.css?v=1f8062c6f36b"><link rel="stylesheet" href="css/equipment-editor.css?v=d0f6daa00805"><link rel="stylesheet" href="css/skill-group-editor.css?v=a3f0c0fa8218">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地下城堡2 · 队伍配置</title><link rel="stylesheet" href="css/styles.css?v=911b0981e93e"><link rel="stylesheet" href="css/skill-editor.css?v=1f8062c6f36b"><link rel="stylesheet" href="css/equipment-editor.css?v=d0f6daa00805"><link rel="stylesheet" href="css/skill-group-editor.css?v=a3f0c0fa8218">
 <link rel="stylesheet" href="css/configuration-library.css?v=638a4b2d4b13">
 <link rel="stylesheet" href="css/unclassified-equipment.css?v=9cb4a824fbd2">
 <link rel="stylesheet" href="css/wiki-equipment.css?v=d9e7ffb7117f">
 <style>.contract-library-dialog{width:min(1050px,94vw);max-height:92vh}.contract-library-workspace{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}.contract-library-workspace aside{display:flex;flex-direction:column;gap:10px}.contract-library-workspace aside button{display:block;width:100%;margin-bottom:5px}.contract-library-workspace form{max-height:68vh;overflow:auto;padding-right:8px}.contract-library-workspace .field{margin-bottom:10px;min-height:40px}.contract-library-footer{position:sticky;bottom:0;background:white;padding:14px 0;display:flex;gap:8px;justify-content:flex-end}@media(max-width:700px){.contract-library-workspace{grid-template-columns:1fr}.contract-library-workspace form{max-height:55vh}}</style><link rel="stylesheet" href="css/tas.css?v=78ae3cecc61f">
 <link rel="stylesheet" href="css/trophy-ratings.css?v=46a9b6a2b18d">
 <link rel="stylesheet" href="css/battle-records.css?v=fa852dabf488">
+<link rel="stylesheet" href="css/image-stitcher.css?v=72a643bb31cf">
 </head>
 <body>
 <header><div class="brand"><span class="mark">Ⅱ</span><h1>地下城堡2模拟器</h1></div></header>
 <main>
 <form id="team-form">
-<section class="toolbar"><div class="settings"><label>战斗时长 <div class="unit-input"><input id="duration" type="number" value="200" min="0.1" step="any" required><span>秒</span></div></label><label>模拟组数 <div class="unit-input"><input id="simulation-groups" name="simulationGroups" type="number" value="100" min="1" step="1" required><span>组</span></div></label><label>每组场次 <div class="unit-input"><input id="simulations" type="number" value="100" min="1" max="1000000" step="1" required><span>场</span></div></label></div><div class="actions"><div class="configuration-mode-tabs" role="group" aria-label="配置类型"><button type="button" id="mode-regular" aria-pressed="true">常规配置</button><button type="button" id="mode-special" aria-pressed="false">特殊配置</button></div><div class="simulate-split"><button type="button" id="simulate-single" class="primary">开始单次模拟</button><details class="simulate-menu"><summary aria-label="选择其他模拟方式" title="选择其他模拟方式"></summary><div class="simulate-options"><button type="button" id="simulate-batch">开始批量模拟</button></div></details></div><button type="button" id="open-tas" hidden>TAS 战斗</button><button type="button" id="open-bosses-library">Boss库</button><details class="toolbar-library-menu"><summary>己方库</summary><div class="toolbar-library-options"><button type="button" id="open-unclassified-equipment" hidden>未分类装备库</button><button type="button" id="open-equipment-editor">装备库</button><button type="button" id="open-skill-editor">技能库</button><button type="button" id="open-skill-group-editor">技能组</button><button type="button" id="open-stones-library">魔石库</button><button type="button" id="open-people-library">人物库</button><button type="button" id="open-trophy-library">战利品库</button><button type="button" id="open-contract-library">契约库</button><button type="button" id="open-ring-library">域之环库</button><button type="button" id="open-holies-library">圣迹库</button><button type="button" id="open-imprints-library">辉印库</button></div></details><button type="button" id="open-configuration-library">配置库</button><details class="toolbar-library-menu" id="other-features"><summary>其他功能</summary><div class="toolbar-library-options"><button type="button" id="open-trophy-ratings">战利品评价</button><button type="button" id="open-battle-records">战斗记录</button><button type="button" id="open-people-export">导出人物信息</button><button type="button" id="open-attribute-equivalence">均值等价属性</button></div></details><button type="button" id="import" hidden>导入配置</button><button type="button" id="export" hidden>导出配置</button><button type="submit" class="primary" formnovalidate>保存配置</button></div></section>
+<section class="toolbar"><div class="settings"><label>战斗时长 <div class="unit-input"><input id="duration" type="number" value="200" min="0.1" step="any" required><span>秒</span></div></label><label>模拟组数 <div class="unit-input"><input id="simulation-groups" name="simulationGroups" type="number" value="100" min="1" step="1" required><span>组</span></div></label><label>每组场次 <div class="unit-input"><input id="simulations" type="number" value="100" min="1" max="1000000" step="1" required><span>场</span></div></label></div><div class="actions"><div class="configuration-mode-tabs" role="group" aria-label="配置类型"><button type="button" id="mode-regular" aria-pressed="true">常规配置</button><button type="button" id="mode-special" aria-pressed="false">特殊配置</button></div><div class="simulate-split"><button type="button" id="simulate-single" class="primary">开始单次模拟</button><details class="simulate-menu"><summary aria-label="选择其他模拟方式" title="选择其他模拟方式"></summary><div class="simulate-options"><button type="button" id="simulate-batch">开始批量模拟</button></div></details></div><button type="button" id="open-tas" hidden>TAS 战斗</button><button type="button" id="open-bosses-library">Boss库</button><details class="toolbar-library-menu"><summary>己方库</summary><div class="toolbar-library-options"><button type="button" id="open-unclassified-equipment" hidden>未分类装备库</button><button type="button" id="open-equipment-editor">装备库</button><button type="button" id="open-skill-editor">技能库</button><button type="button" id="open-skill-group-editor">技能组</button><button type="button" id="open-stones-library">魔石库</button><button type="button" id="open-people-library">人物库</button><button type="button" id="open-trophy-library">战利品库</button><button type="button" id="open-contract-library">契约库</button><button type="button" id="open-ring-library">域之环库</button><button type="button" id="open-holies-library">圣迹库</button><button type="button" id="open-imprints-library">辉印库</button></div></details><button type="button" id="open-configuration-library">配置库</button><details class="toolbar-library-menu" id="other-features"><summary>其他功能</summary><div class="toolbar-library-options"><button type="button" id="open-trophy-ratings">战利品评价</button><button type="button" id="open-battle-records">战斗记录</button><button type="button" id="open-people-export">导出人物信息</button><button type="button" id="open-image-stitcher">图片拼接</button><button type="button" id="open-attribute-equivalence">均值等价属性</button></div></details><button type="button" id="import" hidden>导入配置</button><button type="button" id="export" hidden>导出配置</button><button type="submit" class="primary" formnovalidate>保存配置</button></div></section>
 <details class="batch-statistics-options">
   <summary>批量统计选项</summary>
   <div class="batch-statistics-grid">
@@ -26,6 +27,7 @@
     <label><input type="checkbox" data-batch-stat="timeComparison" checked> 点击时间柱的角色对照</label>
     <label><input type="checkbox" data-batch-stat="buffCoverage"> 持续装备 Buff 覆盖</label>
     <label><input type="checkbox" data-batch-stat="rankEquivalence"> 分位等价属性</label>
+    <label><input type="checkbox" data-batch-stat="swallowOrder"> 吞人顺序统计（按出战位次筛选）</label>
   </div>
   <p class="batch-help">关闭后跳过对应统计。场次、通过率和耗时始终显示。持续 Buff 只统计参战角色所佩戴、能施加限时增益的装备。</p>
 </details>
@@ -90,23 +92,24 @@
 <script src="js/imprints/library.js?v=c84ebd58caac"></script>
 <script src="js/rings/library.js?v=652436d5ba29"></script>
 <script src="js/contracts/library.js?v=d84e60289324"></script>
-<script src="js/app.js?v=9a9a01a6e80f"></script>
+<script src="js/app.js?v=37883b1775b1"></script>
 <script src="js/bosses/library.js?v=d66efa7995d7"></script>
 <script src="js/configurations/library.js?v=46d3d71d4270"></script>
 <script src="js/skills/editor.js?v=4cb6acff6489"></script>
 <script src="js/equipment/model.js?v=29b1237be9f1"></script>
 <script src="js/equipment/wiki-details.js?v=8c4709ca2d82"></script>
-<script src="js/equipment/editor.js?v=828c45a0afc8"></script>
+<script src="js/equipment/editor.js?v=c8b27b24d523"></script>
 <script src="js/equipment/wiki-editor.js?v=aa7723277bf1"></script>
-<script src="js/skill-groups/editor.js?v=a4cabdd39e3f"></script>
+<script src="js/skill-groups/editor.js?v=8c8a5533b865"></script>
 <script src="js/battle/timeline.js?v=031f6e8d79c7"></script>
 <script src="js/ui/character-drag.js?v=cab546ed0cff"></script>
 <script src="js/battle/result-export.js?v=5b602f79b7f9"></script>
-<script src="js/battle/result-xlsx.js?v=98748f614cdb"></script>
-<script src="js/people/export.js?v=40f313a4d0e9"></script>
+<script src="js/battle/result-xlsx.js?v=43e178cc63b4"></script>
+<script src="js/people/export.js?v=94b21aede8f5"></script>
 <script src="js/battle/attribute-equivalence.js?v=0ab42e93af23"></script>
 <script src="js/battle/records.js?v=aa4b854609f2"></script>
-<script src="js/battle/batch.js?v=595707d2ae6e"></script>
+<script src="js/battle/batch.js?v=c0c286ab89e3"></script>
 <script src="js/unclassified-equipment/library.js?v=bc18a01ef640"></script>
 <script src="js/battle/tas.js?v=86e611a6c7f3"></script>
+<script src="js/ui/image-stitcher.js?v=25a256ee7a29"></script>
 </body></html>

@@ -120,6 +120,16 @@
       "level": 4,
       "multiplier": 0.0,
       "negativeEffect": "群体盲目"
+    },
+    {
+      "id": "contract_19a31c66-407c-403a-acd1-fa59cfc2d24b",
+      "name": "36减疗月宗",
+      "category": "constitution",
+      "archetype": "月之宗主",
+      "baseBonus": 36,
+      "level": 4,
+      "multiplier": 0.0,
+      "negativeEffect": "群体污秽"
     }
   ]
 }

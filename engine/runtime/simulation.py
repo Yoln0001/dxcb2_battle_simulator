@@ -12,7 +12,7 @@ from .cooldowns import (
     action_ready_now,
     current_action_deadline,
 )
-from .batch_stats import ALL_COUNTERS, ATTACKS, CHAR_DAMAGE, EARLY_DEFEAT, EFFECTS, SURVIVAL, TIMED_WIPE
+from .batch_stats import ALL_COUNTERS, ATTACKS, CHAR_DAMAGE, EARLY_DEFEAT, EFFECTS, SURVIVAL, SWALLOW_ORDER, TIMED_WIPE
 from .buffs import apply_named_buff, _remove
 from .amplification import attack_snapshot
 from .contracts import process_sacrifice_ticks, resolve_contract_tick
@@ -85,6 +85,7 @@ def expand_decisions(group):
                 "waitDuration": decision.get("elseWaitDuration", 1),
                 "targetSelection": decision.get("elseTargetSelection", "lowestHp"),
                 "nextGroup": decision.get("elseNextGroup"),
+                "jumpCondition": decision.get("elseJumpCondition", anchor.get("jumpCondition")),
             }
         ]
         sub["skills"] = []
@@ -111,7 +112,11 @@ def expand_decisions(group):
                         "sameMember",
                     )
                 },
-                _decisionFallback=destination,
+                jumpCondition=case.get("jumpCondition", anchor.get("jumpCondition")),
+                _decisionFallback=(
+                    destination or anchor["id"] if case.get("jumpCondition", anchor.get("jumpCondition"))
+                    else destination
+                ),
             )
             node["waitDuration"] = case.get("waitDuration", 1)
             node["targetSelection"] = case.get("targetSelection", "lowestHp")
@@ -122,7 +127,7 @@ def expand_decisions(group):
 
 def resolve_equipment_conditions(group, equipped, equipment):
     """Use equipment names across player libraries; resolve legacy ID-only conditions."""
-    group = deepcopy(group)
+    group = expand_decisions(group)
     for sub in group["subgroups"]:
         for node in sub["skills"]:
             condition = node.get("jumpCondition")
@@ -390,6 +395,7 @@ class SingleBattle:
         self.kill_strategy = periodic_kill_strategy(config["target"])
         self.survival_at_all_kill = None
         self.end_reason = "duration"
+        self.swallow_order = []
         self.character_damage = [
             sum(
                 e["damage"]
@@ -1150,6 +1156,8 @@ class SingleBattle:
                 )
                 if self.kill_strategy == "all" and candidates:
                     failure_kind = TIMED_WIPE
+                if self.counters & SWALLOW_ORDER and self.kill_strategy != "all":
+                    self.swallow_order.extend(c.index for c in candidates)
                 for c in candidates:
                     c.current_hp = 0.0
                     c.stats["hitPoint"] = 0.0
@@ -1358,6 +1366,7 @@ class SingleBattle:
         return {
             "seed": self.seed,
             "failure_kind": failure_kind,
+            **({"swallow_order": self.swallow_order} if self.counters & SWALLOW_ORDER else {}),
             "step": 0.1,
             "duration": self.state.time,
             "end_reason": self.end_reason,

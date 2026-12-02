@@ -95,6 +95,19 @@ const context = {
   console,
 };
 
+context.window.getSkillGroupContext = () => ({
+  configuration: {
+    characters: [{ enabled: true, skillGroup: "legacy", equipment: { weapon: "chosen" }, contract: "月之宗主" }],
+  },
+  equipment: [
+    { id: "chosen", triggerEnabled: true, triggerEffects: [
+      { name: "当前装备增益", effect: { kind: "buff" } },
+    ] },
+    { id: "unused", triggerEnabled: true, triggerEffects: [
+      { name: "未装备的无关增益", effect: { kind: "buff" } },
+    ] },
+  ],
+});
 context.location.protocol = "http:";
 const defs = JSON.parse(storage["dungeon2-skill-library-v1"]).skills;
 defs.find((s) => s.id === "heal").effect = { kind: "buff", type: "regeneration" };
@@ -163,6 +176,11 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert.equal(byLabel("子技能组1条件1类型"), undefined);
   assert.equal(byLabel("子技能组1条件1判断1的对象").value, "anyMember");
+  assert.deepEqual(
+    byLabel("子技能组1条件1判断1的对象").options.filter((item) => !item.disabled).map((item) => item.value),
+    ["boss", "self", "anyMember", "position"],
+  );
+  assert(byLabel("子技能组1条件1判断1的范围匹配").options.some((item) => item.value === "all"));
   assert.equal(byLabel("子技能组1条件1判断1的状态名称").value, "生命萃取");
   const metric = byLabel("子技能组1条件1判断2的状态指标");
   const comparison = byLabel("子技能组1条件1判断2的比较方式");
@@ -188,8 +206,14 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   assert.equal(byLabel("子技能组1条件1技能释放对象").value, "matchedMember");
   byLabel("子技能组1条件1状态识别延迟").value = "0.3";
   byLabel("子技能组1条件1操作耗时").value = "0.5";
-  const jump = byLabel("子技能组1结束后跳转到");
+  assert(!context.document.body.querySelectorAll("*").some((node) =>
+    node.attributes["aria-label"] === "子技能组1结束后跳转到",
+  ));
+  const jump = byLabel("子技能组1条件1释放后跳转");
   jump.value = jump.options[1].value;
+  const failureJump = byLabel("子技能组1未触发指定特效时跳转到");
+  assert(failureJump);
+  failureJump.value = failureJump.options[1].value;
   const form = nodes.find((n) => n.tag === "form");
   await form.handlers.submit[0]({ preventDefault() {} });
   assert.equal(savedGroups.length, 1, alerts.join(";"));
@@ -216,6 +240,30 @@ vm.runInContext(fs.readFileSync(root + "/frontend/js/skill-groups/editor.js", "u
   assert.equal(byLabel("适用Boss").value, "phantom");
   assert.equal(byLabel("子技能组1条件1技能释放对象").value, "matchedMember");
   assert(byLabel("已保存的技能组").options.some((o) => o.textContent.includes("圣者的幻影专用")));
+  const candidates = nodes.filter((node) => node.tag === "datalist").at(-1).children.map((node) => node.value);
+  assert(candidates.includes("当前装备增益"));
+  assert(candidates.includes("月之宗主回春"));
+  assert(candidates.includes("生命萃取"));
+  assert(!candidates.includes("未装备的无关增益"));
+  assert(!candidates.includes("灼烧"));
+  await change(byLabel("子技能组1条件1判断2的状态指标"), "sourceLayers");
+  byLabel("子技能组1条件1判断2的施加者增益名称").value = "当前装备增益";
+  byLabel("子技能组1条件1判断2的比较值").value = "2";
+  await form.handlers.submit[0]({ preventDefault() {} });
+  const sourceCheck = savedGroups[0].subgroups[0].skills[0].decision.cases[0].checks[1];
+  assert.equal(sourceCheck.metric, "sourceLayers");
+  assert.equal(sourceCheck.sourceState, "当前装备增益");
+  assert.equal(byLabel("子技能组1条件1判断2的施加者增益名称").value, "当前装备增益");
+  await change(byLabel("子技能组1条件1是否需要触发装备特效"), "yes");
+  const branchEffect = byLabel("子技能组1条件1跳转装备特效");
+  branchEffect.value = branchEffect.options.find((item) => item.textContent.includes("回复增幅")).value;
+  await form.handlers.submit[0]({ preventDefault() {} });
+  const procCase = savedGroups[0].subgroups[0].skills[0].decision.cases[0];
+  assert.equal(procCase.jumpCondition.effectName, "回复增幅");
+  assert.equal(savedGroups[0].subgroups[0].skills[0].jumpCondition, null);
+  assert.equal(savedGroups[0].subgroups[0].skills[0].decision.elseJumpCondition, null);
+  assert.equal(byLabel("子技能组1条件1是否需要触发装备特效").value, "yes");
+  assert.equal(byLabel("子技能组1else是否需要触发装备特效").value, "no");
   console.log(
     "PASS: scenario selection, Boss-derived effects, same-member condition, targeted heal and save/reload",
   );

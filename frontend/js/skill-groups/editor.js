@@ -261,6 +261,54 @@
     };
   }
   const newStatusCheck = () => healthCheck();
+  function currentStatusNames(sceneEnemy) {
+    const context = window.getSkillGroupContext?.() || {};
+    const configuration = context.configuration || {};
+    const roster = (configuration.characters || []).filter((member) => member.enabled !== false);
+    const catalog = context.equipment || equipment;
+    const names = new Set();
+    const debuffs = {
+      burn: "灼烧", bleeding: "流血", plague: "瘟疫", slow: "减速", stun: "眩晕",
+      weakness: "虚弱", fear: "恐惧", lifeLoss: "生命流失",
+      strengthDecay: "力量衰减", magicDecay: "魔力衰减", techniqueDecay: "技巧衰减",
+      speedDecay: "速度衰减", armorDecay: "护甲衰减", resistanceDecay: "抗性衰减",
+    };
+    const addEffect = (name, effect) => {
+      if (effect?.kind === "buff") names.add(name.replace(/\s*lv\.?\s*\d+\s*$/i, "").trim());
+      if (effect?.kind === "debuff") {
+        if (debuffs[effect.type]) names.add(debuffs[effect.type]);
+        names.add(name);
+      }
+    };
+    const selectedSkills = new Set();
+    const addGroup = (group) => {
+      for (const skill of [...(group?.selfBuff || []), ...(group?.opening || [])]) selectedSkills.add(skill);
+      for (const subgroup of group?.subgroups || [])
+        for (const node of subgroup.skills || []) {
+          selectedSkills.add(node.skillId);
+          for (const branch of node.decision?.cases || []) selectedSkills.add(branch.skillId);
+          selectedSkills.add(node.decision?.elseSkillId);
+        }
+    };
+    addGroup(draft);
+    for (const member of roster) {
+      for (const id of Object.values(member.equipment || {})) {
+        const item = catalog.find((entry) => entry.id === id || entry.wikiId === id || entry.identityAliases?.includes(id));
+        if (!item) continue;
+        if (item.startingBuff?.enabled) names.add(item.effectName || item.name);
+        if (item.triggerEnabled)
+          for (const row of item.triggerEffects || []) addEffect(row.name || item.name, row.effect);
+      }
+      addGroup(groups.find((group) => group.id === member.skillGroup));
+      if (member.contract === "月之宗主") names.add("月之宗主回春");
+      if (member.negativeEffect === "群体献祭") names.add("群体献祭");
+    }
+    for (const skill of skills)
+      if (selectedSkills.has(skill.id)) addEffect(skill.name, skill.effect);
+    const boss = sceneEnemy || configuration.target?.selectedBoss;
+    for (const skill of boss?.skillGroup?.skills || []) addEffect(skill.name, skill.effect);
+    return names;
+  }
   function statusCheckFields(box, caseItem, prefix) {
     if (!caseItem.checks?.length) caseItem.checks = [newStatusCheck()];
     const area = E("div", undefined, "group-status-checks");
@@ -269,19 +317,7 @@
     );
     const list = E("datalist");
     list.id = uid("status_names");
-    const names = new Set([
-      "月之宗主回春",
-      ...equipment.flatMap((item) => [
-        ...(item.startingBuff?.enabled ? [item.effectName || item.name] : []),
-        ...(item.triggerEffects || []).filter((row) => ["buff", "debuff"].includes(row.effect?.kind))
-          .map((row) => row.name || item.name),
-      ]),
-      "灼烧", "流血", "瘟疫", "减速", "眩晕", "虚弱", "恐惧", "生命流失",
-      "力量衰减", "魔力衰减", "技巧衰减", "速度衰减", "护甲衰减", "抗性衰减", "群体献祭",
-      ...skills.filter((skill) => skill.effect?.kind === "buff")
-        .map((skill) => skill.name.replace(/\s*lv\.?\s*\d+\s*$/i, "").trim()),
-      ...(enemy?.skillGroup?.skills || []).filter((skill) => skill.effect).map((skill) => skill.name),
-    ]);
+    const names = currentStatusNames(enemy);
     for (const name of names) list.append(option(name, name));
     area.append(list);
     caseItem.checks.forEach((check, index) => {
@@ -295,9 +331,16 @@
         return control;
       };
       const subject = select("对象", [
-        ["self", "自身"], ["boss", "Boss"], ["anyAlly", "任意队友"], ["anyMember", "任意己方成员（含自身）"],
-        ["position", "指定出战位次"], ["job", "指定职业队友"],
+        ["boss", "Boss"], ["self", "自身"], ["anyMember", "己方成员（含自身）"],
+        ["position", "指定位置"],
       ], check.subject);
+      if (["anyAlly", "job"].includes(check.subject)) {
+        const legacy = option(check.subject, check.subject === "anyAlly"
+          ? "旧条件：任意队友（请改选检查对象）" : "旧条件：指定职业（请改选检查对象）");
+        legacy.disabled = true;
+        subject.append(legacy);
+        subject.value = check.subject;
+      }
       const position = select("出战位次", [1, 2, 3, 4].map((n) => [String(n), "出战第" + n + "位"]), String(check.position ?? 1));
       const job = select("队友职业", [["", "请选择职业"],
         ...SkillModel.professions.flatMap((family) => family.jobs.map((name) => [name, name])),
@@ -306,11 +349,11 @@
         check.metric === "health" ? "health" : check.effect || "buff");
       const presenceMetrics = ["exists", "absent"];
       const metric = select("状态指标", [
-        ["exists", "存在"], ["absent", "不存在"], ["layers", "层数"], ["remaining", "剩余时间"],
+        ["exists", "存在"], ["absent", "不存在"], ["layers", "层数"], ["remaining", "剩余时间"], ["sourceLayers", "附加时施加者的增益层数"],
       ], presenceMetrics.includes(check.comparison) ? check.comparison
-        : check.metric === "remaining" ? "remaining" : "layers");
-      const quantifier = select("范围匹配", [["some", "至少一人符合"], ["none", "无人符合"]],
-        check.negate ? "none" : "some");
+        : ["remaining", "sourceLayers"].includes(check.metric) ? check.metric : "layers");
+      const quantifier = select("范围匹配", [["some", "至少一人符合"], ["all", "全部符合"], ["none", "无人符合"]],
+        check.match === "all" ? "all" : check.negate ? "none" : "some");
       const name = E("input");
       name.type = "text";
       name.value = check.name || "";
@@ -332,6 +375,13 @@
       const quantifierField = field("范围匹配", quantifier);
       const metricField = field("状态指标", metric);
       const nameField = field("状态名称", name);
+      const origin = E("input");
+      origin.type = "text";
+      origin.value = check.sourceState || (check.metric === "sourceLayers" ? "魔力淬炼" : "");
+      origin.placeholder = "选择施加者当时的增益";
+      origin.setAttribute("list", list.id);
+      origin.setAttribute("aria-label", labelPrefix + "施加者增益名称");
+      const originField = field("施加者增益", origin);
       const comparisonField = field("比较方式", comparison);
       const valueField = field("比较值", value);
       const sourceHint = E("small", check.source ? "原条件绑定技能： " + check.source.skillName : "", "group-status-hint");
@@ -339,22 +389,26 @@
         positionField.hidden = subject.value !== "position";
         jobField.hidden = subject.value !== "job";
         quantifierField.hidden = caseItem.sameMember || !["anyAlly", "anyMember"].includes(subject.value);
+        const sourceOption = [...metric.options].find((option) => option.value === "sourceLayers");
+        sourceOption.disabled = category.value !== "buff" || subject.value === "boss";
+        if (sourceOption.disabled && metric.value === "sourceLayers") metric.value = "layers";
         const item = category.value === "health" ? "health" : metric.value;
         metricField.hidden = nameField.hidden = item === "health";
+        originField.hidden = item !== "sourceLayers";
         sourceHint.hidden = item === "health" || !check.source || name.value.trim() !== check.name;
         const presence = presenceMetrics.includes(item);
         comparisonField.hidden = valueField.hidden = presence;
         if (!presence) {
-          valueField.children[0].textContent = { health: "血量 %", layers: "层数", remaining: "剩余时间（秒）" }[item];
-          value.max = { health: "100", layers: "999", remaining: "3600" }[item];
-          value.step = { health: "any", layers: "1", remaining: "0.1" }[item];
+          valueField.children[0].textContent = { health: "血量 %", layers: "层数", remaining: "剩余时间（秒）", sourceLayers: "来源层数" }[item];
+          value.max = { health: "100", layers: "999", remaining: "3600", sourceLayers: "999" }[item];
+          value.step = { health: "any", layers: "1", remaining: "0.1", sourceLayers: "1" }[item];
         }
       };
       for (const control of [subject, category, metric, comparison]) control.addEventListener("change", update);
       name.addEventListener("input", update);
       update();
       row.append(field("检查对象", subject), positionField, jobField, quantifierField,
-        field("检查项目", category), nameField, metricField, comparisonField, valueField, sourceHint);
+        field("检查项目", category), nameField, metricField, originField, comparisonField, valueField, sourceHint);
       if (caseItem.checks.length > 1) row.append(button("删除判断", () => {
         capture();
         caseItem.checks.splice(index, 1);
@@ -364,6 +418,9 @@
       stateControls.push(() => {
         const nextName = name.value.trim();
         if (nextName !== check.name || category.value !== check.effect || subject.value === "boss") delete check.source;
+        const sourceOption = [...metric.options].find((option) => option.value === "sourceLayers");
+        sourceOption.disabled = category.value !== "buff" || subject.value === "boss";
+        if (sourceOption.disabled && metric.value === "sourceLayers") metric.value = "layers";
         const item = category.value === "health" ? "health" : metric.value;
         const presence = presenceMetrics.includes(item);
         Object.assign(check, {
@@ -372,6 +429,8 @@
           effect: category.value, name: nextName, comparison: presence ? item : comparison.value,
           value: value.value === "" ? null : Number(value.value),
           negate: !quantifierField.hidden && quantifier.value === "none",
+          match: !quantifierField.hidden ? quantifier.value : "some",
+          ...(item === "sourceLayers" ? { sourceState: origin.value.trim() } : {}),
         });
       });
       area.append(row);
@@ -624,7 +683,14 @@
     if (!g.conditionsEnabled) return;
     const first = g.skills[0];
     if (first.decision) {
-      first.decision.cases = first.decision.cases.map(unifiedCase);
+      first.decision.cases = first.decision.cases.map((entry) => {
+        const branch = unifiedCase(entry);
+        if (!Object.hasOwn(branch, "jumpCondition")) branch.jumpCondition = first.jumpCondition || null;
+        return branch;
+      });
+      if (!Object.hasOwn(first.decision, "elseJumpCondition"))
+        first.decision.elseJumpCondition = first.jumpCondition || null;
+      first.jumpCondition = null;
       return;
     }
     const old = g.skills.slice(),
@@ -684,8 +750,8 @@
       }
     }
     for (const { node, select } of jumpControls) node.next = select.value;
-    for (const { node, required, effect } of conditionControls) {
-      node.jumpCondition =
+    for (const { node, required, effect, property = "jumpCondition" } of conditionControls) {
+      node[property] =
         required.value === "yes" && effect.value ? JSON.parse(effect.value) : null;
     }
     for (const { group, select } of groupJumpControls) group.nextGroup = select.value;
@@ -903,7 +969,7 @@
           if (required.value === "no") effect.value = "";
           toggle();
         });
-        conditionControls.push({ node, required, effect });
+        if (!g.conditionsEnabled) conditionControls.push({ node, required, effect });
         const effectField = field("装备特效", effect);
         targetField(
           conditionBox,
@@ -956,17 +1022,75 @@
               "aria-label",
               "子技能组" + (i + 1) + (isElse ? "else" : "条件" + (index + 1)) + "释放后跳转",
             );
-            after.append(option("", "沿用子技能组的默认跳转"));
+            after.append(option("", "留在当前子技能组"));
             draft.subgroups.forEach((target, index) => after.append(
               option(target.id, "子技能组" + (index + 1) + (target.id === g.id ? "（自身）" : "")),
             ));
-            after.value = (isElse ? d.elseNextGroup : caseItem.nextGroup) || "";
+            const previousTarget = draft.subgroups.find((group) =>
+              group.skills.some((entry) => entry.id === node.next),
+            )?.id;
+            after.value = (isElse ? d.elseNextGroup : caseItem.nextGroup) ||
+              previousTarget || g.nextGroup || g.id;
             box.append(field("释放后跳转", after));
+            const procRecord = isElse ? d : caseItem;
+            const procProperty = isElse ? "elseJumpCondition" : "jumpCondition";
+            const procPrefix = "子技能组" + (i + 1) + (isElse ? "else" : "条件" + (index + 1));
+            const procRequired = E("select");
+            procRequired.append(option("no", "否"), option("yes", "是"));
+            procRequired.value = procRecord[procProperty] ? "yes" : "no";
+            procRequired.setAttribute("aria-label", procPrefix + "是否需要触发装备特效");
+            const procEffect = E("select");
+            procEffect.setAttribute("aria-label", procPrefix + "跳转装备特效");
+            const procField = field("装备特效", procEffect);
+            const populateBranchEffects = () => {
+              const previous = procEffect.value || (
+                procRecord[procProperty] ? JSON.stringify(procRecord[procProperty]) : ""
+              );
+              procEffect.replaceChildren(option("", "请选择装备特效"));
+              const definition = available.find((entry) => entry.id === skill.value);
+              for (const item of equipment) {
+                if (!item.triggerEnabled) continue;
+                (item.triggerEffects || []).forEach((row, index) => {
+                  if (row.effect && row.triggerType === definition?.damageType) {
+                    const value = JSON.stringify({
+                      equipmentName: item.name, effectIndex: index, effectName: row.name || "",
+                    });
+                    procEffect.append(option(value, item.name + " · " + (row.name || "特效" + (index + 1))));
+                  }
+                });
+              }
+              let selected = "";
+              if (previous) {
+                const saved = JSON.parse(previous);
+                const item = equipment.find((entry) => saved.equipmentName
+                  ? entry.name === saved.equipmentName : entry.id === saved.equipmentId);
+                if (item) selected = JSON.stringify({
+                  equipmentName: item.name, effectIndex: saved.effectIndex, effectName: saved.effectName || "",
+                });
+              }
+              procEffect.value = [...procEffect.options].some((entry) => entry.value === selected) ? selected : "";
+              procField.hidden = procRequired.value !== "yes";
+              procEffect.disabled = !definition;
+            };
+            populateBranchEffects();
+            procRequired.addEventListener("change", () => {
+              procField.hidden = procRequired.value !== "yes";
+            });
+            skill.addEventListener("change", () => {
+              procRecord[procProperty] = null;
+              procEffect.value = "";
+              populateBranchEffects();
+            });
+            conditionControls.push({
+              node: procRecord, property: procProperty, required: procRequired,
+              effect: procEffect, skill,
+            });
+            box.append(field("跳转需要触发装备特效", procRequired), procField);
+            box.append(E("small", "未触发指定特效时，按子技能组末尾的目标跳转。", "group-status-hint"));
             stateControls.push(() => {
               const record = isElse ? d : caseItem;
               const key = isElse ? "elseNextGroup" : "nextGroup";
-              if (after.value) record[key] = after.value;
-              else delete record[key];
+              record[key] = after.value || g.id;
             });
             targetField(
               box,
@@ -1039,7 +1163,8 @@
         releaseBox.append(field("释放条件", kind), thresholdField);
         releaseBox.hidden = true;
         releaseControls.push({ node, kind, threshold });
-        row.append(releaseBox, conditionBox, field("跳转到", jump));
+        if (!g.conditionsEnabled)
+          row.append(releaseBox, conditionBox, field("跳转到", jump));
         if (g.conditionsEnabled) row.classList.add("conditional");
         if (g.skills.length > 1)
           row.append(
@@ -1060,20 +1185,23 @@
             changed = true;
           }),
         );
-      const groupJump = E("select");
-      groupJump.setAttribute("aria-label", "子技能组" + (i + 1) + "结束后跳转到");
-      groupJump.append(option("", "不跳转"));
-      draft.subgroups.forEach((target, index) => {
-        groupJump.append(
-          option(target.id, "子技能组" + (index + 1) + (target.id === g.id ? "（自身）" : "")),
-        );
-      });
-      groupJump.value = g.nextGroup || "";
-      styleJump(groupJump);
-      groupJumpControls.push({ group: g, select: groupJump });
-      const footer = field("跳转到", groupJump);
-      footer.classList.add("group-jump-footer");
-      panel.append(footer);
+      {
+        const groupJump = E("select");
+        groupJump.setAttribute("aria-label", "子技能组" + (i + 1) +
+          (g.conditionsEnabled ? "未触发指定特效时跳转到" : "结束后跳转到"));
+        groupJump.append(option("", g.conditionsEnabled ? "留在当前子技能组" : "不跳转"));
+        draft.subgroups.forEach((target, index) => {
+          groupJump.append(
+            option(target.id, "子技能组" + (index + 1) + (target.id === g.id ? "（自身）" : "")),
+          );
+        });
+        groupJump.value = g.nextGroup || "";
+        styleJump(groupJump);
+        groupJumpControls.push({ group: g, select: groupJump });
+        const footer = field(g.conditionsEnabled ? "未触发指定特效时跳转到" : "跳转到", groupJump);
+        footer.classList.add("group-jump-footer");
+        panel.append(footer);
+      }
       columns.append(panel);
     });
   }
@@ -1166,6 +1294,10 @@
   }
   function collect() {
     capture();
+    for (const control of conditionControls) {
+      if (control.required.value === "yes" && !control.effect.value)
+        throw Error("请选择该分支跳转要求触发的装备特效");
+    }
     const g = structuredClone(draft);
     g.id = id || uid("group");
     g.name = name.value.trim();
@@ -1208,13 +1340,14 @@
           for (const c of node.decision.cases) {
             for (const check of c.checks) {
               if (check.metric !== "health" && !check.name) throw Error("请填写每项判断的状态名称");
+              if (check.metric === "sourceLayers" && !check.sourceState) throw Error("请选择施加者增益名称");
               if (check.subject === "job" && !check.job) throw Error("请选择队友职业");
               if (c.sameMember && check.subject === "boss") throw Error("同一成员匹配只能检查己方");
               if (!["exists", "absent"].includes(check.comparison)) {
-                const bounds = { health: 100, layers: 999, remaining: 3600 };
+                const bounds = { health: 100, layers: 999, remaining: 3600, sourceLayers: 999 };
                 if (!Number.isFinite(check.value) || check.value < 0 || check.value > bounds[check.metric])
                   throw Error("请按所选项目填写有效的比较值");
-                if (check.metric === "layers" && !Number.isInteger(check.value))
+                if (["layers", "sourceLayers"].includes(check.metric) && !Number.isInteger(check.value))
                   throw Error("比较层数必须是整数");
                 if (check.metric === "remaining" && Math.abs(check.value * 10 - Math.round(check.value * 10)) > 1e-8)
                   throw Error("剩余时间请按0.1秒填写");

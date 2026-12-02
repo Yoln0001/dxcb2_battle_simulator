@@ -1045,12 +1045,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -1120,12 +1122,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -1206,12 +1210,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -1997,12 +2003,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2094,12 +2102,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2202,12 +2212,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2362,12 +2374,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2499,12 +2513,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2613,12 +2629,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2704,12 +2722,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -2772,12 +2792,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 20,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3032,12 +3054,14 @@
                     },
                     "recognitionDelay": 0.3,
                     "operationDelay": 0.1,
+                    "jumpCondition": null,
                     "skillId": "skill_0cdb4bc5-c7d9-4632-b563-d0183eec1517",
                     "targetSelection": "matchedMember"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859"
+                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3094,12 +3118,14 @@
                     },
                     "recognitionDelay": 0.0,
                     "operationDelay": 0.0,
+                    "jumpCondition": null,
                     "skillId": "skill_0cdb4bc5-c7d9-4632-b563-d0183eec1517",
                     "targetSelection": "matchedMember"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859"
+                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3156,12 +3182,14 @@
                     },
                     "recognitionDelay": 0.1,
                     "operationDelay": 0.1,
+                    "jumpCondition": null,
                     "skillId": "skill_0cdb4bc5-c7d9-4632-b563-d0183eec1517",
                     "targetSelection": "matchedMember"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859"
+                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3218,12 +3246,14 @@
                     },
                     "recognitionDelay": 0.2,
                     "operationDelay": 0.1,
+                    "jumpCondition": null,
                     "skillId": "skill_0cdb4bc5-c7d9-4632-b563-d0183eec1517",
                     "targetSelection": "matchedMember"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859"
+                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3280,12 +3310,14 @@
                     },
                     "recognitionDelay": 0.4,
                     "operationDelay": 0.1,
+                    "jumpCondition": null,
                     "skillId": "skill_0cdb4bc5-c7d9-4632-b563-d0183eec1517",
                     "targetSelection": "matchedMember"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859"
+                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3342,12 +3374,14 @@
                     },
                     "recognitionDelay": 0.5,
                     "operationDelay": 0.1,
+                    "jumpCondition": null,
                     "skillId": "skill_0cdb4bc5-c7d9-4632-b563-d0183eec1517",
                     "targetSelection": "matchedMember"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859"
+                "elseSkillId": "skill_764b0ce2-da9b-46cf-ab21-90ffd9ddf859",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3456,12 +3490,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 18,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3570,12 +3606,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 16,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3684,12 +3722,14 @@
                   {
                     "kind": "allyHealthBelow",
                     "threshold": 19,
+                    "jumpCondition": null,
                     "skillId": "skill_0b27db52-31b1-4b60-970f-ad61ce26c78f",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8"
+                "elseSkillId": "skill_5018b9c2-a739-4f19-921b-86b7030fb3b8",
+                "elseJumpCondition": null
               }
             }
           ],
@@ -3919,7 +3959,7 @@
             {
               "targetSelection": "lowestHp",
               "id": "node_b6bd4c64-f0c9-49c0-9b91-7bf8b8e11638",
-              "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+              "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
               "next": "",
               "jumpCondition": null,
               "releaseCondition": {
@@ -3935,48 +3975,19 @@
                       {
                         "subject": "self",
                         "metric": "layers",
-                        "comparison": "lt",
+                        "comparison": "eq",
                         "effect": "buff",
                         "name": "幽影启灵",
-                        "value": 5
+                        "value": 4
                       },
                       {
-                        "subject": "anyAlly",
+                        "subject": "anyMember",
                         "metric": "layers",
-                        "comparison": "lt",
+                        "comparison": "gte",
+                        "match": "all",
                         "effect": "buff",
                         "name": "月之宗主回春",
-                        "value": 8
-                      }
-                    ],
-                    "logic": "any",
-                    "sameMember": false,
-                    "recognitionDelay": 0.0,
-                    "operationDelay": 0.0,
-                    "nextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a",
-                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
-                    "targetSelection": "lowestHp"
-                  },
-                  {
-                    "kind": "statusChecks",
-                    "threshold": 20,
-                    "checks": [
-                      {
-                        "subject": "self",
-                        "metric": "remaining",
-                        "comparison": "gte",
-                        "effect": "buff",
-                        "name": "锻炎灵识",
-                        "value": 10.5
-                      },
-                      {
-                        "subject": "position",
-                        "metric": "layers",
-                        "comparison": "eq",
-                        "position": 4,
-                        "effect": "buff",
-                        "name": "魔力淬炼",
-                        "value": 2
+                        "value": 7
                       }
                     ],
                     "logic": "all",
@@ -3984,6 +3995,11 @@
                     "recognitionDelay": 0.0,
                     "operationDelay": 0.0,
                     "nextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
                     "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
                     "targetSelection": "lowestHp"
                   },
@@ -3993,33 +4009,35 @@
                     "checks": [
                       {
                         "subject": "self",
-                        "metric": "remaining",
-                        "comparison": "gte",
+                        "metric": "layers",
+                        "comparison": "eq",
                         "effect": "buff",
-                        "name": "锻炎灵识",
-                        "value": 10.5
+                        "name": "幽影启灵",
+                        "value": 5
                       },
                       {
-                        "subject": "position",
+                        "subject": "anyMember",
                         "metric": "layers",
-                        "comparison": "lt",
-                        "position": 4,
+                        "comparison": "gte",
+                        "match": "all",
                         "effect": "buff",
-                        "name": "魔力淬炼",
-                        "value": 2
+                        "name": "月之宗主回春",
+                        "value": 7
                       }
                     ],
                     "logic": "all",
                     "sameMember": false,
                     "recognitionDelay": 0.0,
                     "operationDelay": 0.0,
-                    "nextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a",
+                    "nextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+                    "jumpCondition": null,
                     "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
                     "targetSelection": "lowestHp"
                   }
                 ],
                 "elseTargetSelection": "lowestHp",
-                "elseSkillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+                "elseSkillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                "elseJumpCondition": null,
                 "elseNextGroup": "subgroup_ba0b76a7-5ac8-4a7e-94dd-c54a6a29413a"
               }
             }
@@ -4035,6 +4053,249 @@
               "targetSelection": "lowestHp",
               "id": "node_73775bdd-4f3e-427a-bef0-69bb1519ac62",
               "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+              "next": "node_659af901-bdd1-4418-8d0b-b16e89c553d0",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              },
+              "decision": {
+                "cases": [
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "sourceLayers",
+                        "comparison": "eq",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "sourceState": "魔力淬炼",
+                        "value": 0
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_770bbdcc-957b-465e-84f4-f3f2a3ea6f55",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  },
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "sourceLayers",
+                        "comparison": "eq",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "sourceState": "魔力淬炼",
+                        "value": 1
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_a00f13ae-2ee6-44e6-872f-c99826dffdd9",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  },
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "sourceLayers",
+                        "comparison": "eq",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "sourceState": "魔力淬炼",
+                        "value": 2
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_298d1178-21d7-45e1-8170-4cc5532abea5",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  }
+                ],
+                "elseTargetSelection": "lowestHp",
+                "elseSkillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+                "elseJumpCondition": null,
+                "elseNextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98"
+              }
+            }
+          ],
+          "nextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+          "healthBranch": null,
+          "conditionsEnabled": true
+        },
+        {
+          "id": "subgroup_770bbdcc-957b-465e-84f4-f3f2a3ea6f55",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_659af901-bdd1-4418-8d0b-b16e89c553d0",
+              "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+              "next": "node_3a84f2cb-1b24-4470-a85f-a31a62a3cbb8",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              },
+              "decision": {
+                "cases": [
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "sourceLayers",
+                        "comparison": "eq",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "sourceState": "魔力淬炼",
+                        "value": 1
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_a00f13ae-2ee6-44e6-872f-c99826dffdd9",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  },
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "sourceLayers",
+                        "comparison": "eq",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "sourceState": "魔力淬炼",
+                        "value": 2
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_298d1178-21d7-45e1-8170-4cc5532abea5",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  }
+                ],
+                "elseTargetSelection": "lowestHp",
+                "elseSkillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+                "elseJumpCondition": null,
+                "elseNextGroup": "subgroup_770bbdcc-957b-465e-84f4-f3f2a3ea6f55"
+              }
+            }
+          ],
+          "nextGroup": "subgroup_770bbdcc-957b-465e-84f4-f3f2a3ea6f55",
+          "healthBranch": null,
+          "conditionsEnabled": true
+        },
+        {
+          "id": "subgroup_a00f13ae-2ee6-44e6-872f-c99826dffdd9",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_d0fe1982-7f00-4e80-be1f-d1387867e56e",
+              "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+              "next": "",
+              "jumpCondition": null,
+              "releaseCondition": {
+                "kind": "always",
+                "threshold": 20
+              },
+              "decision": {
+                "cases": [
+                  {
+                    "kind": "statusChecks",
+                    "threshold": 20,
+                    "checks": [
+                      {
+                        "subject": "self",
+                        "metric": "sourceLayers",
+                        "comparison": "eq",
+                        "effect": "buff",
+                        "name": "锻炎灵识",
+                        "sourceState": "魔力淬炼",
+                        "value": 2
+                      }
+                    ],
+                    "logic": "all",
+                    "sameMember": false,
+                    "recognitionDelay": 0.0,
+                    "operationDelay": 0.0,
+                    "nextGroup": "subgroup_298d1178-21d7-45e1-8170-4cc5532abea5",
+                    "jumpCondition": {
+                      "effectIndex": 0,
+                      "effectName": "幽影启灵",
+                      "equipmentName": "影兽之心★"
+                    },
+                    "skillId": "skill_cb822910-7484-410f-bfc3-feb09d8418c5",
+                    "targetSelection": "lowestHp"
+                  }
+                ],
+                "elseTargetSelection": "lowestHp",
+                "elseSkillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
+                "elseJumpCondition": null,
+                "elseNextGroup": "subgroup_a00f13ae-2ee6-44e6-872f-c99826dffdd9"
+              }
+            }
+          ],
+          "nextGroup": "subgroup_a00f13ae-2ee6-44e6-872f-c99826dffdd9",
+          "healthBranch": null,
+          "conditionsEnabled": true
+        },
+        {
+          "id": "subgroup_298d1178-21d7-45e1-8170-4cc5532abea5",
+          "skills": [
+            {
+              "targetSelection": "lowestHp",
+              "id": "node_3a84f2cb-1b24-4470-a85f-a31a62a3cbb8",
+              "skillId": "skill_e923741e-9b4e-4e9d-ae1e-e7c0f7b880d0",
               "next": "",
               "jumpCondition": null,
               "releaseCondition": {
@@ -4043,7 +4304,7 @@
               }
             }
           ],
-          "nextGroup": "subgroup_e8f82fc3-0f89-4d75-9b75-b6e04f581b98",
+          "nextGroup": "subgroup_298d1178-21d7-45e1-8170-4cc5532abea5",
           "healthBranch": null,
           "conditionsEnabled": false
         }

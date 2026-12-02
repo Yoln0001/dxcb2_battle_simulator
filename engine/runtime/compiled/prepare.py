@@ -388,7 +388,9 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
                     kind, key, source = status_reference(battle, check)
                     if kind == "allyBuff":
                         value = name_id(key)
-                        if source != -1:
+                        if check.get("metric") == "sourceLayers":
+                            source = name_id(check.get("sourceState", "魔力淬炼"))
+                        elif source != -1:
                             source = -2 if source == "regeneration" else A.get(source, -3)
                     elif kind == "allyDebuff":
                         value = BOSS_KINDS.index(key) if key in BOSS_KINDS else -1
@@ -403,7 +405,7 @@ def prepare(config, equipment, skills, groups, *, boss_attacks=False, coverage=(
                         ("allyBuff", "allyDebuff", "bossBuff", "bossDebuff", "sacrifice", "health").index(kind),
                         value, source, STATUS_OPERATORS.index(check["comparison"]),
                         check.get("value", check.get("layers", 0)),
-                        int(check.get("metric") == "remaining"), int(check.get("negate", False)),
+                        (2 if check.get("metric") == "sourceLayers" else int(check.get("metric") == "remaining")), (2 if check.get("match") == "all" else int(check.get("negate", False))),
                     ))
     node_width = max((len(node) for node in nodes), default=19)
     for node in nodes:

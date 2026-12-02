@@ -226,7 +226,7 @@ def main():
         expected_state = np.array(random.Random(seed).getstate()[1], dtype=np.uint32)
         assert np.array_equal(seeded_state(seed), expected_state), seed
     by_seed = chunk_seeded(*arrays, np.arange(16, dtype=np.int64))
-    assert len(by_seed) == len(by_state) + 2
+    assert len(by_seed) == len(by_state) + 3
     for left, right in zip(by_state, by_seed):
         assert np.array_equal(left, right)
     print(

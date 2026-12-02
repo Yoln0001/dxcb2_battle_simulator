@@ -2,34 +2,6 @@
   "schemaVersion": 1,
   "people": [
     {
-      "id": "5b2805b8-52d1-411a-bb99-61cadccf0733",
-      "name": "1015",
-      "job": "毁灭者",
-      "attributes": {
-        "strength": 1015,
-        "magic": 100,
-        "technique": 600,
-        "speed": 750,
-        "constitution": 800,
-        "armor": 46,
-        "resistance": 27
-      }
-    },
-    {
-      "id": "a438e142-2ce1-4ff4-a4e3-f60b356824d3",
-      "name": "1015-850",
-      "job": "剑豪",
-      "attributes": {
-        "strength": 1015,
-        "magic": 160,
-        "technique": 630,
-        "speed": 620,
-        "constitution": 850,
-        "armor": 62,
-        "resistance": 36
-      }
-    },
-    {
       "id": "79c595ef-f272-4a40-8c98-668bc434ecee",
       "name": "1080冰法",
       "job": "寒霜法师",
@@ -100,20 +72,6 @@
       }
     },
     {
-      "id": "8e428345-ee39-480e-b93d-b613f991dee5",
-      "name": "1215-830",
-      "job": "岩浆法师",
-      "attributes": {
-        "strength": 110,
-        "magic": 1215,
-        "technique": 830,
-        "speed": 530,
-        "constitution": 560,
-        "armor": 24,
-        "resistance": 76
-      }
-    },
-    {
       "id": "1ada5353-623b-4b4b-8284-aa23e20572b9",
       "name": "1095血法",
       "job": "血法师",
@@ -167,6 +125,48 @@
         "constitution": 590,
         "armor": 25,
         "resistance": 90
+      }
+    },
+    {
+      "id": "8e428345-ee39-480e-b93d-b613f991dee5",
+      "name": "1215-830",
+      "job": "岩浆法师",
+      "attributes": {
+        "strength": 110,
+        "magic": 1215,
+        "technique": 820,
+        "speed": 530,
+        "constitution": 555,
+        "armor": 24,
+        "resistance": 76
+      }
+    },
+    {
+      "id": "5b2805b8-52d1-411a-bb99-61cadccf0733",
+      "name": "1040毁灭",
+      "job": "毁灭者",
+      "attributes": {
+        "strength": 1040,
+        "magic": 125,
+        "technique": 600,
+        "speed": 705,
+        "constitution": 790,
+        "armor": 46,
+        "resistance": 27
+      }
+    },
+    {
+      "id": "a438e142-2ce1-4ff4-a4e3-f60b356824d3",
+      "name": "1020剑豪",
+      "job": "剑豪",
+      "attributes": {
+        "strength": 1020,
+        "magic": 160,
+        "technique": 605,
+        "speed": 620,
+        "constitution": 830,
+        "armor": 62,
+        "resistance": 36
       }
     }
   ]

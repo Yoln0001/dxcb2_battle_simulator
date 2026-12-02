@@ -1229,6 +1229,7 @@ window.prepareTeamSimulation = async () => {
   return { config: simulationRoster(data), configurationName };
 };
 window.getTeamConfigurationForSave = getForSave;
+window.getSkillGroupContext = () => ({ configuration: collect(), equipment: teamEquipmentLibrary });
 window.getPartyPanelsForExport = () => {
   if (configurationLoading) {
     toast("正在加载配置，请稍后导出人物信息。");
@@ -1246,8 +1247,19 @@ window.getPartyPanelsForExport = () => {
       const numeric = value ? Number(value) : null;
       return [key, Number.isFinite(numeric) ? numeric : null];
     }));
+    stats.domainRing = card.selectedRing?.name || "未装备";
+    for (const [slot] of slots.filter(([key]) => key !== "stone")) {
+      const select = card.querySelector('.equipment select[name="' + slot + '"]');
+      const item = teamEquipmentLibrary.find((item) => item.id === select?.value);
+      stats["equipment_" + slot] = item?.name ||
+        (select?.value ? select.selectedOptions?.[0]?.textContent || "未找到装备" : "未装备");
+    }
     people.push({ name, stats });
   });
+  attributes.push(
+    ["domainRing", "域之环"],
+    ...slots.filter(([key]) => key !== "stone").map(([key, label]) => ["equipment_" + key, label]),
+  );
   return { attributes, people };
 };
 

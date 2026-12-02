@@ -14,8 +14,10 @@ DEFAULTS = {
     "timeComparison": True,
     "buffCoverage": False,
     "rankEquivalence": False,
+    "swallowOrder": False,
 }
 CHAR_DAMAGE, EFFECTS, ATTACKS, SURVIVAL = 1, 2, 4, 8
+SWALLOW_ORDER = 16
 ALL_COUNTERS = CHAR_DAMAGE | EFFECTS | ATTACKS | SURVIVAL
 EARLY_DEFEAT, TIMED_WIPE = 1, 2
 SLOTS = ("weapon", "armor", "accessory1", "accessory2", "stone")

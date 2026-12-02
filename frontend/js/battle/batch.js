@@ -336,7 +336,9 @@
     });
     return chart;
   }
-  function render(data, config, jobId) {
+  let filterRequest = 0;
+  function render(data, config, jobId, original = data) {
+    ++filterRequest;
     exportResult = data;
     exportConfig = config;
     exportJobId = jobId;
@@ -344,6 +346,75 @@
     xlsxButton.hidden = false;
     saveRecord.hidden = !window.BattleRecords;
     content.replaceChildren();
+    if (original.swallow_order?.available) {
+      const panel = E("section", undefined, "batch-swallow-filter");
+      panel.append(E("h3", "按吞人顺序筛选"));
+      const controls = row(), selects = [];
+      const current = data.swallow_filter?.order || [null, null, null, null];
+      for (let index = 0; index < 4; index++) {
+        const label = E("label", undefined, "batch-custom"), select = E("select");
+        select.setAttribute("aria-label", "第" + (index + 1) + "次吞人");
+        for (const [value, text] of [
+          ["", "不限"], ["0", "未发生"],
+          ...config.characters.map((character, i) => [String(i + 1), "出战第" + (i + 1) + "位"])
+            .filter((_, i) => config.characters[i].enabled),
+        ]) {
+          const option = E("option", text);
+          option.value = value;
+          select.append(option);
+        }
+        select.value = current[index] == null ? "" : String(current[index]);
+        label.append(E("span", "第" + (index + 1) + "次吞人"), select);
+        controls.append(label);
+        selects.push(select);
+      }
+      const status = E("p", "符合筛选：" + format(data.total_battles) + " / " +
+        format(original.total_battles) + " 场（" +
+        format(data.total_battles / original.total_battles * 100) + "%）", "batch-help");
+      const reset = E("button", "清除筛选");
+      reset.type = "button";
+      reset.addEventListener("click", () => render(original, config, jobId));
+      controls.append(reset);
+      panel.append(controls, status, E("p",
+        "按实际吞人的出战位次筛选单场战斗。战斗提前结束或尚未到吞人时间记为未发生；下方统计仅使用符合筛选的场次。",
+        "batch-help"));
+      content.append(panel);
+      for (const select of selects) select.addEventListener("change", async () => {
+        const order = selects.map((node) => node.value === "" ? null : Number(node.value));
+        if (order.every((value) => value === null)) {
+          render(original, config, jobId);
+          return;
+        }
+        const request = ++filterRequest;
+        status.textContent = "正在筛选…";
+        exportButton.disabled = xlsxButton.disabled = saveRecord.disabled = true;
+        try {
+          const response = await (window.AppRequests?.fetch || fetch)(
+            "/api/battle/batch/" + encodeURIComponent(jobId) + "/swallow-filter", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ order }),
+            });
+          const answer = await response.json();
+          if (!response.ok) throw Error(answer.error || "吞人顺序筛选失败");
+          if (request === filterRequest) render(answer, config, jobId, original);
+        } catch (error) {
+          if (request === filterRequest) {
+            selects.forEach((node, i) => { node.value = current[i] == null ? "" : String(current[i]); });
+            status.textContent = error.message;
+            window.showToast(error.message);
+          }
+        } finally {
+          if (request === filterRequest)
+            exportButton.disabled = xlsxButton.disabled = saveRecord.disabled = false;
+        }
+      });
+      if (!data.total_battles) {
+        exportButton.hidden = xlsxButton.hidden = saveRecord.hidden = true;
+        content.append(E("p", "没有符合该吞人顺序的战斗，请调整筛选。", "batch-help"));
+        return;
+      }
+    }
+    exportButton.disabled = xlsxButton.disabled = saveRecord.disabled = false;
     const group = data.group_pass;
     if (group) {
       const grouped = row();
@@ -498,7 +569,8 @@
               "/api/battle/batch/" +
                 encodeURIComponent(jobId) +
                 "/percentile?percent=" +
-                encodeURIComponent(percent),
+                encodeURIComponent(percent) +
+                (data.swallow_filter ? "&order=" + encodeURIComponent(JSON.stringify(data.swallow_filter.order)) : ""),
             );
             const answer = await response.json();
             if (!response.ok) throw Error(answer.error || "分位数计算失败");
@@ -671,6 +743,7 @@
         const groupCount = config.battle?.groupCount ?? 1;
         const grouped = groupCount > 1;
         recordConfigName = configurationName;
+        ++filterRequest;
         exportResult = null;
         exportConfig = null;
         exportButton.hidden = true;

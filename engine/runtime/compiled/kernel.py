@@ -124,6 +124,10 @@ def apply_buff(
     owners=None,
     owner_id=-1,
     reductions=None,
+    source_layers=None,
+    regeneration=None,
+    contract_stacks=None,
+    moon_id=-1,
 ):
     meta = emeta[eid]
     name = int(meta[1])
@@ -136,6 +140,13 @@ def apply_buff(
                 for a in range(stats.shape[1]):
                     change_buff_stat(stats, reductions, c, a, -delta[c, name, a])
                 active[c, name] = 0
+    snapshot = np.zeros(active.shape[1], np.int64)
+    if source_layers is not None:
+        for origin in range(active.shape[1]):
+            if active[actor, origin] and expiry[actor, origin] > time:
+                snapshot[origin] = layers[actor, origin]
+            if regeneration is not None and regeneration[actor, origin, 3] and regeneration[actor, origin, 1] <= regeneration[actor, origin, 2]:
+                snapshot[origin] = contract_stacks[actor] if origin == moon_id else 1
     source = stats[actor].copy()
     amounts = np.zeros(stats.shape[1])
     for a in range(stats.shape[1]):
@@ -147,6 +158,8 @@ def apply_buff(
                 change_buff_stat(stats, reductions, c, a, delta[c, name, a])
             counter += 1
             active[c, name] = 1
+            if source_layers is not None:
+                source_layers[c, name] = snapshot
             if owners is not None and owners.size:
                 owners[c, name] = owner_id
             order[c, name] = counter
@@ -343,7 +356,7 @@ def compare_status(layers, comparison, limit):
 @njit(cache=True)
 def check_status_rows(row, alive, active, layers, expiry, delta, regen, heal_stacks,
                       moon_id, boss, has_boss, enemy_buffs, ally_debuffs, sacrifice,
-                      hp, maximum, target_hp, target_maximum, time):
+                      hp, maximum, target_hp, target_maximum, time, source_layers):
     all_checks = row[11] != 0
     same_member = row[12] != 0
     combined = 15 if all_checks else 0
@@ -356,8 +369,10 @@ def check_status_rows(row, alive, active, layers, expiry, delta, regen, heal_sta
         source = int(row[start + 3])
         comparison = int(row[start + 4])
         limit = row[start + 5]
-        remaining = row[start + 6] != 0
-        negate = row[start + 7] != 0
+        source_metric = row[start + 6] == 2
+        remaining = row[start + 6] == 1
+        match_all = row[start + 7] == 2
+        negate = row[start + 7] == 1
         count = 0.0
         eligible = 0
         if mask == -1:
@@ -373,12 +388,16 @@ def check_status_rows(row, alive, active, layers, expiry, delta, regen, heal_sta
                 count = target_hp / target_maximum * 100
             matched = compare_status(count, comparison, limit)
         else:
+            subjects = 0
+            for ally in range(4):
+                if alive[ally] and mask & (1 << ally):
+                    subjects |= 1 << ally
             for ally in range(4):
                 if not alive[ally] or not mask & (1 << ally):
                     continue
                 count = 0.0
                 if kind == 0:
-                    if active[ally, key] and (source == -1 or source >= 0 and delta[ally, key, source] != 0):
+                    if active[ally, key] and (source_metric or source == -1 or source >= 0 and delta[ally, key, source] != 0):
                         count = max(0.0, add_time(expiry[ally, key], -time)) if remaining else layers[ally, key]
                     if (source == -1 or source == -2) and regen[ally, key, 3] and regen[ally, key, 1] <= regen[ally, key, 2]:
                         regen_value = (
@@ -396,12 +415,16 @@ def check_status_rows(row, alive, active, layers, expiry, delta, regen, heal_sta
                     if maximum[ally] <= 0:
                         continue
                     count = hp[ally] / maximum[ally] * 100
+                if source_metric:
+                    if not active[ally, key] or expiry[ally, key] <= time:
+                        continue
+                    count = source_layers[ally, key, source]
                 if compare_status(count, comparison, limit):
                     eligible |= 1 << ally
             if same_member:
                 combined = combined & eligible if all_checks else combined | eligible
                 continue
-            matched = (eligible != 0) != negate
+            matched = (subjects != 0 and eligible == subjects) if match_all else (eligible != 0) != negate
         if matched != all_checks:
             return matched, -1
     if same_member:
@@ -447,6 +470,7 @@ def battle(
         target = target.copy()
     regen = initial_regen.copy()
     rings = initial_rings.copy()
+    source_layers = np.zeros((4, initial_regen.shape[1], initial_regen.shape[1]), np.int64)
     reductions = None
     if boss_data is not None:
         boss_runtime = boss_combat.initial_state(boss_data)
@@ -496,6 +520,8 @@ def battle(
     survival_at_all_kill = np.zeros(4, np.int64)
     survival_captured = False
     failure_kind = 0
+    swallow_order = np.zeros(4 if counters & 16 else 0, np.int64)
+    swallow_count = 0
     owner = int(settings[1])
     contract_next = settings[10]
     contract_ticks = 0
@@ -571,6 +597,9 @@ def battle(
                         or (hp[c] < hp[chosen] if kill_strategy == 2 else hp[c] > hp[chosen])
                     ):
                         chosen = c
+            if counters & 16 and kill_strategy != 0 and chosen >= 0 and swallow_count < 4:
+                swallow_order[swallow_count] = chosen + 1
+                swallow_count += 1
             for c in range(4):
                 if alive[c] and (kill_strategy == 0 or c == chosen):
                     hp[c] = 0.0
@@ -814,7 +843,8 @@ def battle(
                                 counter,
                                 owners=owners,
                                 owner_id=int(proc[trigger, 3]),
-                                reductions=reductions,
+                                reductions=reductions, source_layers=source_layers, regeneration=regen,
+                                contract_stacks=heal_stacks, moon_id=int(health[0, 7]),
                             )
                         elif ek == 3 or ek == 4:
                             value = damage(
@@ -915,7 +945,7 @@ def battle(
                                     nodes[candidate], alive, active, layers, expiry, delta,
                                     regen, heal_stacks, int(health[0, 7]), boss,
                                     boss_data is not None, enemy_buffs, ally_debuffs, settings[3],
-                                    hp, maximum, target_hp, target[0], time,
+                                    hp, maximum, target_hp, target[0], time, source_layers,
                                 )
                                 if matched:
                                     matched_target = member
@@ -1101,7 +1131,8 @@ def battle(
                             counter,
                             owners=owners,
                             owner_id=int(proc[trigger, 3]),
-                            reductions=reductions,
+                            reductions=reductions, source_layers=source_layers, regeneration=regen,
+                                contract_stacks=heal_stacks, moon_id=int(health[0, 7]),
                         )
                     if eid >= 0 and emeta[eid, 0] == 8:
                         name = int(emeta[eid, 1])
@@ -1149,7 +1180,8 @@ def battle(
                                     counter,
                                     buff_target,
                                     owners,
-                                    reductions=reductions,
+                                    reductions=reductions, source_layers=source_layers, regeneration=regen,
+                                contract_stacks=heal_stacks, moon_id=int(health[0, 7]),
                                 )
                         elif emeta[skill_effect, 0] == 8:
                             if uniform(rng) < emeta[skill_effect, 6] / 100 and (
@@ -1271,7 +1303,7 @@ def battle(
         survival_at_all_kill = alive.copy()
     if not failure_kind and target_hp > 0 and step < last_step and not np.any(alive):
         failure_kind = EARLY_DEFEAT
-    return total, target_hp <= 0, totals, counts, stats, hp, alive, survival_at_all_kill, step, attacks, durations, failure_kind
+    return total, target_hp <= 0, totals, counts, stats, hp, alive, survival_at_all_kill, step, attacks, durations, failure_kind, swallow_order
 
 
 @njit(cache=True, parallel=True, nogil=True)
@@ -1310,7 +1342,7 @@ def chunk(
     end_steps = np.zeros(n, np.int64)
     attack_counts = np.zeros((n, 4, 2), np.int64)
     for i in prange(n):
-        total, success, values, procs, _, _, _, survivors, end_step, attacks, _, _ = battle(
+        total, success, values, procs, _, _, _, survivors, end_step, attacks, _, _, _ = battle(
             initial,
             enabled,
             health,
@@ -1388,8 +1420,9 @@ def chunk_seeded(
     coverage_rows = 0 if coverage is None else len(coverage)
     coverage_totals = np.zeros((n, coverage_rows, coverage_width))
     failure_kinds = np.zeros(n, np.int8)
+    swallow_orders = np.zeros((n, 4 if counters & 16 else 0), np.int64)
     for i in prange(n):
-        total, success, values, procs, _, _, _, survivors, end_step, attacks, durations, failure_kind = battle(
+        total, success, values, procs, _, _, _, survivors, end_step, attacks, durations, failure_kind, swallow_order = battle(
             initial,
             enabled,
             health,
@@ -1429,4 +1462,5 @@ def chunk_seeded(
         if coverage_rows:
             coverage_totals[i] = durations
         failure_kinds[i] = failure_kind
-    return damage_out, passed, characters, counts, all_alive, character_alive, end_steps, attack_counts, coverage_totals, failure_kinds
+        swallow_orders[i] = swallow_order
+    return damage_out, passed, characters, counts, all_alive, character_alive, end_steps, attack_counts, coverage_totals, failure_kinds, swallow_orders

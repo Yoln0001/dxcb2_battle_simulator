@@ -117,9 +117,17 @@ def validate_status_checks(case):
         effect = check.get("effect")
         comparison = check.get("comparison")
         negate = check.get("negate", False)
+        if type(negate) is not bool:
+            raise SkillError("范围匹配格式无效")
+        match = check.get("match", "none" if negate else "some")
+        if match not in ("some", "none", "all"):
+            raise SkillError("范围匹配方式无效")
+        if match != "some" and (same_member or subject not in ("anyAlly", "anyMember")):
+            raise SkillError("范围匹配仅用于己方成员且不启用同一成员匹配")
+        negate = match == "none"
         if subject not in ("self", "boss", "anyAlly", "anyMember", "position", "job"):
             raise SkillError("状态检查对象无效")
-        if metric not in ("health", "layers", "remaining") or comparison not in STATUS_OPERATORS:
+        if metric not in ("health", "layers", "remaining", "sourceLayers") or comparison not in STATUS_OPERATORS:
             raise SkillError("检查项目或比较方式无效")
         if type(negate) is not bool or (negate and (same_member or subject not in ("anyAlly", "anyMember"))):
             raise SkillError("只有任意队友或任意己方成员可选「无人符合」")
@@ -128,6 +136,8 @@ def validate_status_checks(case):
         row = {"subject": subject, "metric": metric, "comparison": comparison}
         if negate:
             row["negate"] = True
+        if match == "all":
+            row["match"] = "all"
         if subject == "position":
             position = check.get("position")
             if type(position) is not int or not 1 <= position <= 4:
@@ -147,14 +157,18 @@ def validate_status_checks(case):
                     key: text(source.get(key), "状态来源" + key)
                     for key in ("type", "skillId", "skillName")
                 }
+        if metric == "sourceLayers":
+            if subject == "boss" or effect != "buff":
+                raise SkillError("附加时的来源层数仅支持己方增益")
+            row["sourceState"] = text(check.get("sourceState", "魔力淬炼"), "施加者增益名称")
         if comparison in ("exists", "absent"):
             if metric != "layers":
                 raise SkillError("血量和剩余时间请选择数值比较")
         else:
             value = check.get("value", check.get("layers"))
-            maximum = {"health": 100, "layers": 999, "remaining": 3600}[metric]
+            maximum = {"health": 100, "layers": 999, "remaining": 3600, "sourceLayers": 999}[metric]
             value = number(value, "比较值", maximum)
-            if metric == "layers" and int(value) != value:
+            if metric in ("layers", "sourceLayers") and int(value) != value:
                 raise SkillError("比较层数应为整数")
             if metric == "remaining" and abs(value * 10 - round(value * 10)) > 1e-8:
                 raise SkillError("剩余时间请按0.1秒填写")
@@ -190,6 +204,29 @@ def wait_seconds(value):
     if value < 0.1:
         raise SkillError("等待时间至少0.1秒")
     return value
+
+
+def validate_jump_condition(condition):
+    if condition is not None:
+        if (
+            not isinstance(condition, dict)
+            or type(condition.get("effectIndex")) is not int
+            or condition["effectIndex"] < 0
+        ):
+            raise SkillError("装备特效跳转条件无效")
+        equipment_name = text(condition.get("equipmentName", ""), "条件装备名称", False)
+        equipment_id = text(condition.get("equipmentId", ""), "条件装备ID", False)
+        if not equipment_name and not equipment_id:
+            raise SkillError("请选择条件装备")
+        condition = {
+            "effectIndex": condition["effectIndex"],
+            "effectName": text(condition.get("effectName", ""), "条件特效名称", False),
+        }
+        if equipment_name:
+            condition["equipmentName"] = equipment_name
+        if equipment_id:
+            condition["equipmentId"] = equipment_id
+    return condition
 
 
 def validate_group(data, generate_id=False):
@@ -229,26 +266,7 @@ def validate_group(data, generate_id=False):
             if node_id in node_ids:
                 raise SkillError("技能节点ID重复")
             node_ids.add(node_id)
-            condition = node.get("jumpCondition")
-            if condition is not None:
-                if (
-                    not isinstance(condition, dict)
-                    or type(condition.get("effectIndex")) is not int
-                    or condition["effectIndex"] < 0
-                ):
-                    raise SkillError("装备特效跳转条件无效")
-                equipment_name = text(condition.get("equipmentName", ""), "条件装备名称", False)
-                equipment_id = text(condition.get("equipmentId", ""), "条件装备ID", False)
-                if not equipment_name and not equipment_id:
-                    raise SkillError("请选择条件装备")
-                condition = {
-                    "effectIndex": condition["effectIndex"],
-                    "effectName": text(condition.get("effectName", ""), "条件特效名称", False),
-                }
-                if equipment_name:
-                    condition["equipmentName"] = equipment_name
-                if equipment_id:
-                    condition["equipmentId"] = equipment_id
+            condition = validate_jump_condition(node.get("jumpCondition"))
             release = node.get("releaseCondition")
             if release is not None:
                 if not isinstance(release, dict) or release.get("kind") not in (
@@ -303,6 +321,7 @@ def validate_group(data, generate_id=False):
                                 {"nextGroup": text(case["nextGroup"], "分支跳转目标")}
                                 if case.get("nextGroup") else {}
                             ),
+                            "jumpCondition": validate_jump_condition(case.get("jumpCondition", condition)),
                             "skillId": text(case.get("skillId"), "分支技能"),
                             "targetSelection": selection
                             if selection == "matchedMember"
@@ -320,6 +339,7 @@ def validate_group(data, generate_id=False):
                         decision.get("elseTargetSelection", "lowestHp")
                     ),
                     "elseSkillId": text(decision.get("elseSkillId"), "else技能"),
+                    "elseJumpCondition": validate_jump_condition(decision.get("elseJumpCondition", condition)),
                     **(
                         {"elseNextGroup": text(decision["elseNextGroup"], "else跳转目标")}
                         if decision.get("elseNextGroup") else {}

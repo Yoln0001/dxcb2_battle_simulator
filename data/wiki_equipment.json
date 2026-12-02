@@ -29228,7 +29228,7 @@
           }
         }
       },
-      "triggerRate": 50.0,
+      "triggerRate": 50,
       "effect": {
         "kind": "amplify",
         "conversions": [
@@ -29325,12 +29325,12 @@
         ]
       },
       "wikiId": "wiki_509460ec75b0f0cd5656",
-      "mainAttribute": "",
+      "mainAttribute": "speed",
       "triggerEffects": [
         {
           "name": "阴影之痕",
           "triggerType": "physical",
-          "probability": 50.0,
+          "probability": 50,
           "effect": {
             "kind": "amplify",
             "conversions": [
@@ -29449,19 +29449,21 @@
       "baseAttributes": {
         "weaponPower": {
           "label": "武威",
-          "min": 396.0,
-          "max": 704.0,
+          "min": 396,
+          "max": 704,
           "value": null,
           "unit": "",
-          "source": "武威396-704"
+          "source": "武威396-704",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 374.0,
-          "max": 528.0,
+          "min": 374,
+          "max": 528,
           "value": null,
           "unit": "",
-          "source": "力量374-528"
+          "source": "力量374-528",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -29469,23 +29471,26 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 396.0,
-          "max": 550.0,
+          "min": 396,
+          "max": 550,
           "value": null,
           "unit": "",
-          "source": "技巧396-550"
+          "source": "技巧396-550",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 616.0,
-          "max": 814.0,
+          "min": 616,
+          "max": 814,
           "value": null,
           "unit": "",
-          "source": "速度616-814"
+          "source": "速度616-814",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
@@ -29493,7 +29498,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
@@ -29501,7 +29507,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
@@ -29509,7 +29516,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -29521,9 +29529,9 @@
         },
         "hitRate": {
           "label": "命中率",
-          "min": 8.0,
-          "max": 8.0,
-          "value": 8.0,
+          "min": 8,
+          "max": 8,
+          "value": 8,
           "unit": "%",
           "source": "命中率8%"
         },
@@ -29545,9 +29553,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 1200.0,
-          "max": 1200.0,
-          "value": 1200.0,
+          "min": 1200,
+          "max": 1200,
+          "value": 1200,
           "unit": "",
           "source": "无视护甲+1200"
         },
@@ -29561,9 +29569,9 @@
         },
         "criticalMultiplier": {
           "label": "暴击伤害系数",
-          "min": 50.0,
-          "max": 50.0,
-          "value": 50.0,
+          "min": 50,
+          "max": 50,
+          "value": 50,
           "unit": "%",
           "source": "暴击伤害系数50%"
         },
@@ -29606,6 +29614,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -29630,7 +29645,7 @@
           "parameters": {
             "name": "阴影之痕",
             "triggerType": "physical",
-            "probability": 50.0,
+            "probability": 50,
             "effect": {
               "kind": "amplify",
               "conversions": [
@@ -29704,7 +29719,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -78263,32 +78307,32 @@
           }
         }
       },
-      "triggerRate": 50.0,
+      "triggerRate": 50,
       "effect": {
         "kind": "physicalTrueDamage",
         "coefficients": {
           "strength": 0,
           "magic": 0,
-          "technique": 5.0,
+          "technique": 5,
           "speed": 0,
-          "weaponPower": 1.0
+          "weaponPower": 1
         }
       },
       "wikiId": "wiki_d5f122dc1da9601030b8",
-      "mainAttribute": "",
+      "mainAttribute": "technique",
       "triggerEffects": [
         {
           "name": "十字散华",
           "triggerType": "physical",
-          "probability": 50.0,
+          "probability": 50,
           "effect": {
             "kind": "physicalTrueDamage",
             "coefficients": {
               "strength": 0,
               "magic": 0,
-              "technique": 5.0,
+              "technique": 5,
               "speed": 0,
-              "weaponPower": 1.0
+              "weaponPower": 1
             }
           }
         }
@@ -78314,19 +78358,21 @@
       "baseAttributes": {
         "weaponPower": {
           "label": "武威",
-          "min": 506.0,
-          "max": 880.0,
+          "min": 506,
+          "max": 880,
           "value": null,
           "unit": "",
-          "source": "武威506-880"
+          "source": "武威506-880",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 242.0,
-          "max": 352.0,
+          "min": 242,
+          "max": 352,
           "value": null,
           "unit": "",
-          "source": "力量242-352"
+          "source": "力量242-352",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -78334,31 +78380,35 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 496.0,
-          "max": 748.0,
+          "min": 496,
+          "max": 748,
           "value": null,
           "unit": "",
-          "source": "技巧496-748"
+          "source": "技巧496-748",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 352.0,
-          "max": 440.0,
+          "min": 352,
+          "max": 440,
           "value": null,
           "unit": "",
-          "source": "速度352-440"
+          "source": "速度352-440",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 330.0,
-          "max": 440.0,
+          "min": 330,
+          "max": 440,
           "value": null,
           "unit": "",
-          "source": "体质330-440"
+          "source": "体质330-440",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
@@ -78366,7 +78416,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
@@ -78374,21 +78425,22 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
-          "min": 30.0,
-          "max": 30.0,
-          "value": 30.0,
+          "min": 30,
+          "max": 30,
+          "value": 30,
           "unit": "%",
           "source": "暴击率30%"
         },
         "hitRate": {
           "label": "命中率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "命中率15%"
         },
@@ -78410,9 +78462,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 1400.0,
-          "max": 1400.0,
-          "value": 1400.0,
+          "min": 1400,
+          "max": 1400,
+          "value": 1400,
           "unit": "",
           "source": "无视护甲+1400"
         },
@@ -78426,9 +78478,9 @@
         },
         "criticalMultiplier": {
           "label": "暴击伤害系数",
-          "min": 6.0,
-          "max": 6.0,
-          "value": 6.0,
+          "min": 6,
+          "max": 6,
+          "value": 6,
           "unit": "%",
           "source": "暴击伤害系数6%"
         },
@@ -78442,17 +78494,17 @@
         },
         "abnormalBonus": {
           "label": "异常附加率",
-          "min": 40.0,
-          "max": 40.0,
-          "value": 40.0,
+          "min": 40,
+          "max": 40,
+          "value": 40,
           "unit": "%",
           "source": "异常附加率40%"
         },
         "unload": {
           "label": "卸负",
-          "min": 3000.0,
-          "max": 3000.0,
-          "value": 3000.0,
+          "min": 3000,
+          "max": 3000,
+          "value": 3000,
           "unit": "",
           "source": "卸负3000"
         },
@@ -78471,6 +78523,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -78534,15 +78593,15 @@
           "parameters": {
             "name": "十字散华",
             "triggerType": "physical",
-            "probability": 50.0,
+            "probability": 50,
             "effect": {
               "kind": "physicalTrueDamage",
               "coefficients": {
                 "strength": 0,
                 "magic": 0,
-                "technique": 5.0,
+                "technique": 5,
                 "speed": 0,
-                "weaponPower": 1.0
+                "weaponPower": 1
               }
             }
           }
@@ -89545,7 +89604,7 @@
           }
         }
       },
-      "triggerRate": 50.0,
+      "triggerRate": 50,
       "effect": {
         "kind": "amplify",
         "conversions": [
@@ -89553,10 +89612,10 @@
             "target": "strength",
             "enabled": true,
             "coefficients": {
-              "strength": 1.0,
+              "strength": 1,
               "magic": 0,
               "technique": 0,
-              "speed": 0.7000000000000001,
+              "speed": 0.7,
               "constitution": 0,
               "hitPoint": 0,
               "lostHitPoint": 0,
@@ -89642,12 +89701,12 @@
         ]
       },
       "wikiId": "wiki_bf09dd221265e8188c47",
-      "mainAttribute": "",
+      "mainAttribute": "strength",
       "triggerEffects": [
         {
           "name": "冥焰增幅",
           "triggerType": "physical",
-          "probability": 50.0,
+          "probability": 50,
           "effect": {
             "kind": "amplify",
             "conversions": [
@@ -89655,10 +89714,10 @@
                 "target": "strength",
                 "enabled": true,
                 "coefficients": {
-                  "strength": 1.0,
+                  "strength": 1,
                   "magic": 0,
                   "technique": 0,
-                  "speed": 0.7000000000000001,
+                  "speed": 0.7,
                   "constitution": 0,
                   "hitPoint": 0,
                   "lostHitPoint": 0,
@@ -89766,19 +89825,21 @@
       "baseAttributes": {
         "weaponPower": {
           "label": "武威",
-          "min": 616.0,
-          "max": 783.0,
+          "min": 616,
+          "max": 783,
           "value": null,
           "unit": "",
-          "source": "武威616-783"
+          "source": "武威616-783",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 616.0,
-          "max": 752.0,
+          "min": 616,
+          "max": 752,
           "value": null,
           "unit": "",
-          "source": "力量616-752"
+          "source": "力量616-752",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -89786,7 +89847,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
@@ -89794,15 +89856,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 302.0,
-          "max": 404.0,
+          "min": 302,
+          "max": 404,
           "value": null,
           "unit": "",
-          "source": "速度302-404"
+          "source": "速度302-404",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
@@ -89810,7 +89874,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
@@ -89818,7 +89883,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
@@ -89826,21 +89892,22 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "暴击率15%"
         },
         "hitRate": {
           "label": "命中率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "命中率15%"
         },
@@ -89862,9 +89929,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 1400.0,
-          "max": 1400.0,
-          "value": 1400.0,
+          "min": 1400,
+          "max": 1400,
+          "value": 1400,
           "unit": "",
           "source": "无视护甲+1400"
         },
@@ -89923,6 +89990,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -89961,7 +90035,7 @@
           "parameters": {
             "name": "冥焰增幅",
             "triggerType": "physical",
-            "probability": 50.0,
+            "probability": 50,
             "effect": {
               "kind": "amplify",
               "conversions": [
@@ -89969,7 +90043,7 @@
                   "target": "strength",
                   "enabled": true,
                   "coefficients": {
-                    "strength": 1.0,
+                    "strength": 1,
                     "magic": 0,
                     "technique": 0,
                     "speed": 0.7000000000000001,
@@ -112810,10 +112884,10 @@
       "name": "万魔甲★",
       "category": "armor",
       "weaponJob": "",
-      "attackType": "physical",
+      "attackType": "receivedPhysical",
       "effectName": "",
-      "triggerEffectName": "",
-      "triggerEnabled": false,
+      "triggerEffectName": "万魔盾",
+      "triggerEnabled": true,
       "startingBuff": {
         "enabled": false,
         "recipient": "self",
@@ -112837,11 +112911,306 @@
           }
         }
       },
-      "triggerRate": 0,
-      "effect": null,
+      "triggerRate": 100,
+      "effect": {
+        "kind": "amplify",
+        "conversions": [
+          {
+            "target": "strength",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "magic",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "technique",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "speed",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "armor",
+            "enabled": true,
+            "coefficients": {
+              "strength": 0.09,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "resistance",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          }
+        ]
+      },
       "wikiId": "wiki_faf42986c6e2112abc70",
-      "mainAttribute": "",
-      "triggerEffects": [],
+      "mainAttribute": "strength",
+      "triggerEffects": [
+        {
+          "name": "万魔盾",
+          "triggerType": "receivedPhysical",
+          "probability": 100,
+          "effect": {
+            "kind": "amplify",
+            "conversions": [
+              {
+                "target": "strength",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "magic",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "technique",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "speed",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "armor",
+                "enabled": true,
+                "coefficients": {
+                  "strength": 0.09,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "resistance",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "万魔盾",
+          "triggerType": "receivedMagic",
+          "probability": 100,
+          "effect": {
+            "kind": "amplify",
+            "conversions": [
+              {
+                "target": "strength",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "magic",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "technique",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "speed",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "armor",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "resistance",
+                "enabled": true,
+                "coefficients": {
+                  "strength": 0.09,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              }
+            ]
+          }
+        }
+      ],
       "startingDebuffs": {
         "enabled": false,
         "entries": []
@@ -112867,15 +113236,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 308.0,
-          "max": 484.0,
+          "min": 308,
+          "max": 484,
           "value": null,
           "unit": "",
-          "source": "力量308-484"
+          "source": "力量308-484",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -112883,47 +113254,53 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 206.0,
-          "max": 294.0,
+          "min": 206,
+          "max": 294,
           "value": null,
           "unit": "",
-          "source": "技巧206-294"
+          "source": "技巧206-294",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 206.0,
-          "max": 294.0,
+          "min": 206,
+          "max": 294,
           "value": null,
           "unit": "",
-          "source": "速度206-294"
+          "source": "速度206-294",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 386.0,
-          "max": 518.0,
+          "min": 386,
+          "max": 518,
           "value": null,
           "unit": "",
-          "source": "体质386-518"
+          "source": "体质386-518",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 442.0,
-          "max": 578.0,
+          "min": 442,
+          "max": 578,
           "value": null,
           "unit": "",
-          "source": "护甲442-578"
+          "source": "护甲442-578",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 374.0,
-          "max": 510.0,
+          "min": 374,
+          "max": 510,
           "value": null,
           "unit": "",
-          "source": "抗性374-510"
+          "source": "抗性374-510",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -112959,9 +113336,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 250.0,
-          "max": 250.0,
-          "value": 250.0,
+          "min": 250,
+          "max": 250,
+          "value": 250,
           "unit": "",
           "source": "无视护甲+250"
         },
@@ -112975,9 +113352,9 @@
         },
         "criticalMultiplier": {
           "label": "暴击伤害系数",
-          "min": 6.0,
-          "max": 6.0,
-          "value": 6.0,
+          "min": 6,
+          "max": 6,
+          "value": 6,
           "unit": "%",
           "source": "暴击伤害系数6%"
         },
@@ -113020,6 +113397,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -113041,7 +113425,7 @@
           "timing": "receivePhysical",
           "supported": false,
           "parameters": {
-            "probability": 100.0,
+            "probability": 100,
             "duration": null,
             "maxStacks": 1,
             "recipient": null,
@@ -113058,7 +113442,7 @@
           "timing": "receiveMagic",
           "supported": false,
           "parameters": {
-            "probability": 100.0,
+            "probability": 100,
             "duration": null,
             "maxStacks": 1,
             "recipient": null,
@@ -113086,7 +113470,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -160715,7 +161128,7 @@
           }
         }
       },
-      "triggerRate": 50.0,
+      "triggerRate": 50,
       "effect": {
         "kind": "amplify",
         "conversions": [
@@ -160812,12 +161225,12 @@
         ]
       },
       "wikiId": "wiki_8474250be260e822b23a",
-      "mainAttribute": "",
+      "mainAttribute": "technique",
       "triggerEffects": [
         {
           "name": "奇术",
           "triggerType": "physical",
-          "probability": 50.0,
+          "probability": 50,
           "effect": {
             "kind": "amplify",
             "conversions": [
@@ -160940,7 +161353,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
@@ -160948,7 +161362,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -160956,15 +161371,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 462.0,
-          "max": 702.0,
+          "min": 462,
+          "max": 702,
           "value": null,
           "unit": "",
-          "source": "技巧462-702"
+          "source": "技巧462-702",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
@@ -160972,31 +161389,35 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 308.0,
-          "max": 418.0,
+          "min": 308,
+          "max": 418,
           "value": null,
           "unit": "",
-          "source": "体质308-418"
+          "source": "体质308-418",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 275.0,
-          "max": 380.0,
+          "min": 275,
+          "max": 380,
           "value": null,
           "unit": "",
-          "source": "护甲275-380"
+          "source": "护甲275-380",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 275.0,
-          "max": 380.0,
+          "min": 275,
+          "max": 380,
           "value": null,
           "unit": "",
-          "source": "抗性275-380"
+          "source": "抗性275-380",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -161032,17 +161453,17 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 200.0,
-          "max": 200.0,
-          "value": 200.0,
+          "min": 200,
+          "max": 200,
+          "value": 200,
           "unit": "",
           "source": "无视护甲+200"
         },
         "ignoreResistance": {
           "label": "无视抗性",
-          "min": 200.0,
-          "max": 200.0,
-          "value": 200.0,
+          "min": 200,
+          "max": 200,
+          "value": 200,
           "unit": "",
           "source": "无视抗性+200"
         },
@@ -161064,17 +161485,17 @@
         },
         "abnormalBonus": {
           "label": "异常附加率",
-          "min": 20.0,
-          "max": 20.0,
-          "value": 20.0,
+          "min": 20,
+          "max": 20,
+          "value": 20,
           "unit": "%",
           "source": "异常附加率20%"
         },
         "unload": {
           "label": "卸负",
-          "min": 500.0,
-          "max": 500.0,
-          "value": 500.0,
+          "min": 500,
+          "max": 500,
+          "value": 500,
           "unit": "",
           "source": "卸负500"
         },
@@ -161093,6 +161514,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -161117,7 +161545,7 @@
           "parameters": {
             "name": "奇术",
             "triggerType": "physical",
-            "probability": 50.0,
+            "probability": 50,
             "effect": {
               "kind": "amplify",
               "conversions": [
@@ -161191,7 +161619,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -164848,7 +165305,7 @@
       "triggerRate": 0,
       "effect": null,
       "wikiId": "wiki_8ef821713760687b78bc",
-      "mainAttribute": "",
+      "mainAttribute": "speed",
       "triggerEffects": [],
       "startingDebuffs": {
         "enabled": false,
@@ -164875,15 +165332,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 352.0,
-          "max": 632.0,
+          "min": 352,
+          "max": 632,
           "value": null,
           "unit": "",
-          "source": "力量352-632"
+          "source": "力量352-632",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -164891,23 +165350,26 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 352.0,
-          "max": 632.0,
+          "min": 352,
+          "max": 632,
           "value": null,
           "unit": "",
-          "source": "技巧352-632"
+          "source": "技巧352-632",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 352.0,
-          "max": 632.0,
+          "min": 352,
+          "max": 632,
           "value": null,
           "unit": "",
-          "source": "速度352-632"
+          "source": "速度352-632",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
@@ -164915,7 +165377,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
@@ -164923,7 +165386,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
@@ -164931,7 +165395,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -164943,17 +165408,17 @@
         },
         "hitRate": {
           "label": "命中率",
-          "min": 10.0,
-          "max": 10.0,
-          "value": 10.0,
+          "min": 10,
+          "max": 10,
+          "value": 10,
           "unit": "%",
           "source": "命中率10%"
         },
         "dodgeRate": {
           "label": "闪避率",
-          "min": 25.0,
-          "max": 25.0,
-          "value": 25.0,
+          "min": 25,
+          "max": 25,
+          "value": 25,
           "unit": "%",
           "source": "闪避率25%"
         },
@@ -164967,9 +165432,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 200.0,
-          "max": 200.0,
-          "value": 200.0,
+          "min": 200,
+          "max": 200,
+          "value": 200,
           "unit": "",
           "source": "无视护甲+200"
         },
@@ -165007,9 +165472,9 @@
         },
         "unload": {
           "label": "卸负",
-          "min": 3000.0,
-          "max": 3000.0,
-          "value": 3000.0,
+          "min": 3000,
+          "max": 3000,
+          "value": 3000,
           "unit": "",
           "source": "卸负3000"
         },
@@ -165028,6 +165493,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -165424,7 +165896,7 @@
           }
         }
       },
-      "triggerRate": 100.0,
+      "triggerRate": 100,
       "effect": {
         "kind": "amplify",
         "conversions": [
@@ -165521,12 +165993,12 @@
         ]
       },
       "wikiId": "wiki_899666bb829ee0a19eea",
-      "mainAttribute": "",
+      "mainAttribute": "strength",
       "triggerEffects": [
         {
           "name": "兽神增幅",
           "triggerType": "physical",
-          "probability": 100.0,
+          "probability": 100,
           "effect": {
             "kind": "amplify",
             "conversions": [
@@ -165635,9 +166107,9 @@
         "immuneStun": false,
         "immunePhysicalVulnerability": false,
         "immuneMagicVulnerability": false,
-        "immuneStrengthDecay": false,
+        "immuneStrengthDecay": true,
         "immuneMagicDecay": false,
-        "immuneTechniqueDecay": false,
+        "immuneTechniqueDecay": true,
         "immuneSpeedDecay": false,
         "immuneArmorDecay": false,
         "immuneResistanceDecay": false
@@ -165649,15 +166121,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 572.0,
-          "max": 792.0,
+          "min": 572,
+          "max": 792,
           "value": null,
           "unit": "",
-          "source": "力量572-792"
+          "source": "力量572-792",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -165665,7 +166139,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
@@ -165673,53 +166148,58 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 572.0,
-          "max": 704.0,
+          "min": 572,
+          "max": 704,
           "value": null,
           "unit": "",
-          "source": "速度572-704"
+          "source": "速度572-704",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 484.0,
-          "max": 704.0,
+          "min": 484,
+          "max": 704,
           "value": null,
           "unit": "",
-          "source": "体质484-704"
+          "source": "体质484-704",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 71.0,
-          "max": 122.0,
+          "min": 71,
+          "max": 122,
           "value": null,
           "unit": "",
-          "source": "护甲71-122"
+          "source": "护甲71-122",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 64.0,
-          "max": 115.0,
+          "min": 64,
+          "max": 115,
           "value": null,
           "unit": "",
-          "source": "抗性64-115"
+          "source": "抗性64-115",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
-          "min": 40.0,
-          "max": 40.0,
-          "value": 40.0,
+          "min": 40,
+          "max": 40,
+          "value": 40,
           "unit": "%",
           "source": "暴击率40%"
         },
         "hitRate": {
           "label": "命中率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "命中率15%"
         },
@@ -165741,9 +166221,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 400.0,
-          "max": 400.0,
-          "value": 400.0,
+          "min": 400,
+          "max": 400,
+          "value": 400,
           "unit": "",
           "source": "无视护甲+400"
         },
@@ -165802,6 +166282,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -165846,7 +166333,7 @@
           "parameters": {
             "name": "兽神增幅",
             "triggerType": "physical",
-            "probability": 100.0,
+            "probability": 100,
             "effect": {
               "kind": "amplify",
               "conversions": [
@@ -170002,13 +170489,13 @@
     {
       "schemaVersion": 1,
       "id": "wiki_46f06bad3513a37d832c",
-      "name": "自然守则",
+      "name": "体力速技自然守则",
       "category": "accessory",
       "weaponJob": "",
-      "attackType": "physical",
+      "attackType": "receivedPhysical",
       "effectName": "",
-      "triggerEffectName": "",
-      "triggerEnabled": false,
+      "triggerEffectName": "自然守护",
+      "triggerEnabled": true,
       "startingBuff": {
         "enabled": false,
         "recipient": "self",
@@ -170032,11 +170519,206 @@
           }
         }
       },
-      "triggerRate": 0,
-      "effect": null,
+      "triggerRate": 50,
+      "effect": {
+        "kind": "amplify",
+        "conversions": [
+          {
+            "target": "strength",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "magic",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "technique",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "speed",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "armor",
+            "enabled": true,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0.015,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "resistance",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          }
+        ]
+      },
       "wikiId": "wiki_46f06bad3513a37d832c",
-      "mainAttribute": "",
-      "triggerEffects": [],
+      "mainAttribute": "strength",
+      "triggerEffects": [
+        {
+          "name": "自然守护",
+          "triggerType": "receivedPhysical",
+          "probability": 50,
+          "effect": {
+            "kind": "amplify",
+            "conversions": [
+              {
+                "target": "strength",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "magic",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "technique",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "speed",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "armor",
+                "enabled": true,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0.015,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "resistance",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              }
+            ]
+          }
+        }
+      ],
       "startingDebuffs": {
         "enabled": false,
         "entries": []
@@ -170062,15 +170744,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 0,
-          "max": 0,
-          "value": 0,
+          "min": 204,
+          "max": 429,
+          "value": null,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -170078,93 +170762,99 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 0,
-          "max": 0,
-          "value": 0,
+          "min": 204,
+          "max": 429,
+          "value": null,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 0,
-          "max": 0,
-          "value": 0,
+          "min": 204,
+          "max": 429,
+          "value": null,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 308.0,
-          "max": 660.0,
+          "min": 512,
+          "max": 1089,
           "value": null,
           "unit": "",
-          "source": "体质308-660"
+          "source": "体质308-660",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 68.0,
-          "max": 102.0,
+          "min": 68,
+          "max": 102,
           "value": null,
           "unit": "",
-          "source": "护甲68-102"
+          "source": "护甲68-102",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 68.0,
-          "max": 102.0,
+          "min": 68,
+          "max": 102,
           "value": null,
           "unit": "",
-          "source": "抗性68-102"
+          "source": "抗性68-102",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "暴击率15%"
         },
         "hitRate": {
           "label": "命中率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "命中率15%"
         },
         "dodgeRate": {
           "label": "闪避率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "闪避率15%"
         },
         "healingBonus": {
           "label": "回复效果",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "回复效果15%"
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 300.0,
-          "max": 300.0,
-          "value": 300.0,
+          "min": 300,
+          "max": 300,
+          "value": 300,
           "unit": "",
           "source": "无视护甲+300"
         },
         "ignoreResistance": {
           "label": "无视抗性",
-          "min": 300.0,
-          "max": 300.0,
-          "value": 300.0,
+          "min": 300,
+          "max": 300,
+          "value": 300,
           "unit": "",
           "source": "无视抗性+300"
         },
@@ -170194,9 +170884,9 @@
         },
         "unload": {
           "label": "卸负",
-          "min": 3000.0,
-          "max": 3000.0,
-          "value": 3000.0,
+          "min": 3000,
+          "max": 3000,
+          "value": 3000,
           "unit": "",
           "source": "卸负3000"
         },
@@ -170215,6 +170905,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -170236,7 +170933,7 @@
           "timing": "receivePhysical",
           "supported": false,
           "parameters": {
-            "probability": 50.0,
+            "probability": 50,
             "duration": null,
             "maxStacks": 1,
             "recipient": null,
@@ -170263,7 +170960,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -173454,7 +174180,7 @@
       "category": "accessory",
       "weaponJob": "",
       "attackType": "physical",
-      "effectName": "",
+      "effectName": "疫噬",
       "triggerEffectName": "",
       "triggerEnabled": false,
       "startingBuff": {
@@ -173483,23 +174209,52 @@
       "triggerRate": 0,
       "effect": null,
       "wikiId": "wiki_8dc222896f06161bcc06",
-      "mainAttribute": "",
+      "mainAttribute": "strength",
       "triggerEffects": [],
       "startingDebuffs": {
-        "enabled": false,
-        "entries": []
+        "enabled": true,
+        "entries": [
+          {
+            "name": "罚罪之域",
+            "type": "healingReduction",
+            "dotEnabled": false,
+            "dotDamage": 0,
+            "physicalVulnerability": 0,
+            "magicVulnerability": 0,
+            "healingReduction": 50,
+            "lifeDeprivation": 0
+          },
+          {
+            "name": "疫噬",
+            "type": "dot",
+            "dotEnabled": true,
+            "dotDamage": 3000,
+            "physicalVulnerability": 0,
+            "magicVulnerability": 0,
+            "healingReduction": 0,
+            "lifeDeprivation": 0
+          }
+        ],
+        "name": "罚罪之域",
+        "type": "healingReduction",
+        "dotEnabled": false,
+        "dotDamage": 0,
+        "physicalVulnerability": 0,
+        "magicVulnerability": 0,
+        "healingReduction": 50,
+        "lifeDeprivation": 0
       },
       "negativeImmunities": {
         "immuneBleeding": false,
-        "immunePlague": false,
+        "immunePlague": true,
         "immuneBurn": false,
         "immuneStun": false,
         "immunePhysicalVulnerability": false,
         "immuneMagicVulnerability": false,
         "immuneStrengthDecay": false,
         "immuneMagicDecay": false,
-        "immuneTechniqueDecay": false,
-        "immuneSpeedDecay": false,
+        "immuneTechniqueDecay": true,
+        "immuneSpeedDecay": true,
         "immuneArmorDecay": false,
         "immuneResistanceDecay": false
       },
@@ -173510,47 +174265,53 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 418.0,
-          "max": 660.0,
+          "min": 418,
+          "max": 660,
           "value": null,
           "unit": "",
-          "source": "力量418-660"
+          "source": "力量418-660",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
-          "min": 418.0,
-          "max": 660.0,
+          "min": 418,
+          "max": 660,
           "value": null,
           "unit": "",
-          "source": "魔力418-660"
+          "source": "魔力418-660",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 418.0,
-          "max": 660.0,
+          "min": 418,
+          "max": 660,
           "value": null,
           "unit": "",
-          "source": "技巧418-660"
+          "source": "技巧418-660",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 418.0,
-          "max": 660.0,
+          "min": 418,
+          "max": 660,
           "value": null,
           "unit": "",
-          "source": "速度418-660"
+          "source": "速度418-660",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 418.0,
-          "max": 660.0,
+          "min": 418,
+          "max": 660,
           "value": null,
           "unit": "",
-          "source": "体质418-660"
+          "source": "体质418-660",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
@@ -173558,7 +174319,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
@@ -173566,21 +174328,22 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
-          "min": 50.0,
-          "max": 50.0,
-          "value": 50.0,
+          "min": 50,
+          "max": 50,
+          "value": 50,
           "unit": "%",
           "source": "暴击率50%"
         },
         "hitRate": {
           "label": "命中率",
-          "min": 10.0,
-          "max": 10.0,
-          "value": 10.0,
+          "min": 10,
+          "max": 10,
+          "value": 10,
           "unit": "%",
           "source": "命中率10%"
         },
@@ -173602,17 +174365,17 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 350.0,
-          "max": 350.0,
-          "value": 350.0,
+          "min": 350,
+          "max": 350,
+          "value": 350,
           "unit": "",
           "source": "无视护甲+350"
         },
         "ignoreResistance": {
           "label": "无视抗性",
-          "min": 350.0,
-          "max": 350.0,
-          "value": 350.0,
+          "min": 350,
+          "max": 350,
+          "value": 350,
           "unit": "",
           "source": "无视抗性+350"
         },
@@ -173642,9 +174405,9 @@
         },
         "unload": {
           "label": "卸负",
-          "min": 3500.0,
-          "max": 3500.0,
-          "value": 3500.0,
+          "min": 3500,
+          "max": 3500,
+          "value": 3500,
           "unit": "",
           "source": "卸负3500"
         },
@@ -173663,6 +174426,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -173679,11 +174449,11 @@
         {
           "key": "enemyHealingReduction",
           "label": "敌方治疗/吸血/回春效果降低",
-          "min": 50.0,
-          "max": 50.0,
+          "min": 50,
+          "max": 50,
           "unit": "%",
           "source": "敌方治疗/吸血/回春效果降低50%",
-          "value": 50.0
+          "value": 50
         }
       ],
       "startingEffects": [],
@@ -173701,7 +174471,7 @@
             "kind": "periodicDamage",
             "tickInterval": 1,
             "expiresOnIncapacitation": false,
-            "baseValue": 3000.0,
+            "baseValue": 3000,
             "coefficients": {},
             "formula": "3000"
           }
@@ -173726,8 +174496,39 @@
       },
       "reviewNotes": "",
       "battleStartEffects": {
-        "enabled": false,
-        "entries": []
+        "enabled": true,
+        "entries": [
+          {
+            "side": "enemy",
+            "name": "罚罪之域",
+            "enabled": true,
+            "debuff": {
+              "name": "罚罪之域",
+              "type": "healingReduction",
+              "dotEnabled": false,
+              "dotDamage": 0,
+              "physicalVulnerability": 0,
+              "magicVulnerability": 0,
+              "healingReduction": 50,
+              "lifeDeprivation": 0
+            }
+          },
+          {
+            "side": "enemy",
+            "name": "疫噬",
+            "enabled": true,
+            "debuff": {
+              "name": "疫噬",
+              "type": "dot",
+              "dotEnabled": true,
+              "dotDamage": 3000,
+              "physicalVulnerability": 0,
+              "magicVulnerability": 0,
+              "healingReduction": 0,
+              "lifeDeprivation": 0
+            }
+          }
+        ]
       }
     },
     {
@@ -186863,10 +187664,10 @@
       "name": "自然之心★",
       "category": "accessory",
       "weaponJob": "",
-      "attackType": "physical",
+      "attackType": "receivedPhysical",
       "effectName": "",
-      "triggerEffectName": "",
-      "triggerEnabled": false,
+      "triggerEffectName": "自然守护",
+      "triggerEnabled": true,
       "startingBuff": {
         "enabled": false,
         "recipient": "self",
@@ -186890,11 +187691,306 @@
           }
         }
       },
-      "triggerRate": 0,
-      "effect": null,
+      "triggerRate": 100,
+      "effect": {
+        "kind": "amplify",
+        "conversions": [
+          {
+            "target": "strength",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "magic",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "technique",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "speed",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "armor",
+            "enabled": true,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0.02,
+              "armor": 0,
+              "resistance": 0
+            }
+          },
+          {
+            "target": "resistance",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0,
+              "lostHitPoint": 0,
+              "armor": 0,
+              "resistance": 0
+            }
+          }
+        ]
+      },
       "wikiId": "wiki_727410ace72a3ba0a235",
-      "mainAttribute": "",
-      "triggerEffects": [],
+      "mainAttribute": "strength",
+      "triggerEffects": [
+        {
+          "name": "自然守护",
+          "triggerType": "receivedPhysical",
+          "probability": 100,
+          "effect": {
+            "kind": "amplify",
+            "conversions": [
+              {
+                "target": "strength",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "magic",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "technique",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "speed",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "armor",
+                "enabled": true,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0.02,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "resistance",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "自然守护",
+          "triggerType": "receivedMagic",
+          "probability": 100,
+          "effect": {
+            "kind": "amplify",
+            "conversions": [
+              {
+                "target": "strength",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "magic",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "technique",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "speed",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "armor",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              },
+              {
+                "target": "resistance",
+                "enabled": true,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0,
+                  "lostHitPoint": 0.02,
+                  "armor": 0,
+                  "resistance": 0
+                }
+              }
+            ]
+          }
+        }
+      ],
       "startingDebuffs": {
         "enabled": false,
         "entries": []
@@ -186903,7 +187999,7 @@
         "immuneBleeding": false,
         "immunePlague": false,
         "immuneBurn": false,
-        "immuneStun": false,
+        "immuneStun": true,
         "immunePhysicalVulnerability": false,
         "immuneMagicVulnerability": false,
         "immuneStrengthDecay": false,
@@ -186920,117 +188016,125 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 418.0,
-          "max": 682.0,
+          "min": 418,
+          "max": 682,
           "value": null,
           "unit": "",
-          "source": "力量418-682"
+          "source": "力量418-682",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
-          "min": 418.0,
-          "max": 682.0,
+          "min": 418,
+          "max": 682,
           "value": null,
           "unit": "",
-          "source": "魔力418-682"
+          "source": "魔力418-682",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 418.0,
-          "max": 682.0,
+          "min": 418,
+          "max": 682,
           "value": null,
           "unit": "",
-          "source": "技巧418-682"
+          "source": "技巧418-682",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 418.0,
-          "max": 682.0,
+          "min": 418,
+          "max": 682,
           "value": null,
           "unit": "",
-          "source": "速度418-682"
+          "source": "速度418-682",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 924.0,
-          "max": 1232.0,
+          "min": 924,
+          "max": 1232,
           "value": null,
           "unit": "",
-          "source": "体质924-1232"
+          "source": "体质924-1232",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 85.0,
-          "max": 136.0,
+          "min": 85,
+          "max": 136,
           "value": null,
           "unit": "",
-          "source": "护甲85-136"
+          "source": "护甲85-136",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 85.0,
-          "max": 136.0,
+          "min": 85,
+          "max": 136,
           "value": null,
           "unit": "",
-          "source": "抗性85-136"
+          "source": "抗性85-136",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "暴击率15%"
         },
         "hitRate": {
           "label": "命中率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "命中率15%"
         },
         "dodgeRate": {
           "label": "闪避率",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "闪避率15%"
         },
         "healingBonus": {
           "label": "回复效果",
-          "min": 15.0,
-          "max": 15.0,
-          "value": 15.0,
+          "min": 15,
+          "max": 15,
+          "value": 15,
           "unit": "%",
           "source": "回复效果15%"
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 400.0,
-          "max": 400.0,
-          "value": 400.0,
+          "min": 400,
+          "max": 400,
+          "value": 400,
           "unit": "",
           "source": "无视护甲+400"
         },
         "ignoreResistance": {
           "label": "无视抗性",
-          "min": 400.0,
-          "max": 400.0,
-          "value": 400.0,
+          "min": 400,
+          "max": 400,
+          "value": 400,
           "unit": "",
           "source": "无视抗性+400"
         },
         "criticalMultiplier": {
           "label": "暴击伤害系数",
-          "min": 6.0,
-          "max": 6.0,
-          "value": 6.0,
+          "min": 6,
+          "max": 6,
+          "value": 6,
           "unit": "%",
           "source": "暴击伤害系数6%"
         },
@@ -187052,9 +188156,9 @@
         },
         "unload": {
           "label": "卸负",
-          "min": 4000.0,
-          "max": 4000.0,
-          "value": 4000.0,
+          "min": 4000,
+          "max": 4000,
+          "value": 4000,
           "unit": "",
           "source": "卸负4000"
         },
@@ -187073,6 +188177,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -187100,7 +188211,7 @@
           "timing": "receivePhysical",
           "supported": false,
           "parameters": {
-            "probability": 100.0,
+            "probability": 100,
             "duration": null,
             "maxStacks": 1,
             "recipient": null,
@@ -187117,7 +188228,7 @@
           "timing": "receiveMagic",
           "supported": false,
           "parameters": {
-            "probability": 100.0,
+            "probability": 100,
             "duration": null,
             "maxStacks": 1,
             "recipient": null,
@@ -187150,7 +188261,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -199534,7 +200674,7 @@
           }
         }
       },
-      "triggerRate": 25.0,
+      "triggerRate": 25,
       "effect": {
         "kind": "amplify",
         "conversions": [
@@ -199631,12 +200771,12 @@
         ]
       },
       "wikiId": "wiki_ddac1428c7c1483c253b",
-      "mainAttribute": "",
+      "mainAttribute": "strength",
       "triggerEffects": [
         {
           "name": "异族猛击",
           "triggerType": "physical",
-          "probability": 25.0,
+          "probability": 25,
           "effect": {
             "kind": "amplify",
             "conversions": [
@@ -199759,15 +200899,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
-          "min": 316.0,
-          "max": 492.0,
+          "min": 316,
+          "max": 492,
           "value": null,
           "unit": "",
-          "source": "力量316-492"
+          "source": "力量316-492",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -199775,47 +200917,53 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 154.0,
-          "max": 242.0,
+          "min": 154,
+          "max": 242,
           "value": null,
           "unit": "",
-          "source": "技巧154-242"
+          "source": "技巧154-242",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 360.0,
-          "max": 484.0,
+          "min": 360,
+          "max": 484,
           "value": null,
           "unit": "",
-          "source": "速度360-484"
+          "source": "速度360-484",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 198.0,
-          "max": 286.0,
+          "min": 198,
+          "max": 286,
           "value": null,
           "unit": "",
-          "source": "体质198-286"
+          "source": "体质198-286",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 44.0,
-          "max": 78.0,
+          "min": 44,
+          "max": 78,
           "value": null,
           "unit": "",
-          "source": "护甲44-78"
+          "source": "护甲44-78",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 44.0,
-          "max": 78.0,
+          "min": 44,
+          "max": 78,
           "value": null,
           "unit": "",
-          "source": "抗性44-78"
+          "source": "抗性44-78",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -199827,9 +200975,9 @@
         },
         "hitRate": {
           "label": "命中率",
-          "min": 5.0,
-          "max": 5.0,
-          "value": 5.0,
+          "min": 5,
+          "max": 5,
+          "value": 5,
           "unit": "%",
           "source": "命中率5%"
         },
@@ -199851,9 +200999,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 200.0,
-          "max": 200.0,
-          "value": 200.0,
+          "min": 200,
+          "max": 200,
+          "value": 200,
           "unit": "",
           "source": "无视护甲+200"
         },
@@ -199912,6 +201060,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -199936,7 +201091,7 @@
           "parameters": {
             "name": "异族猛击",
             "triggerType": "physical",
-            "probability": 25.0,
+            "probability": 25,
             "effect": {
               "kind": "amplify",
               "conversions": [
@@ -200010,7 +201165,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -202407,7 +203591,7 @@
           }
         }
       },
-      "triggerRate": 100.0,
+      "triggerRate": 100,
       "effect": {
         "kind": "amplify",
         "conversions": [
@@ -202504,12 +203688,12 @@
         ]
       },
       "wikiId": "wiki_07a4e5d9f874e68d5807",
-      "mainAttribute": "",
+      "mainAttribute": "technique",
       "triggerEffects": [
         {
           "name": "巧力",
           "triggerType": "physical",
-          "probability": 100.0,
+          "probability": 100,
           "effect": {
             "kind": "amplify",
             "conversions": [
@@ -202632,7 +203816,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
@@ -202640,7 +203825,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -202648,23 +203834,26 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 320.0,
-          "max": 506.0,
+          "min": 320,
+          "max": 506,
           "value": null,
           "unit": "",
-          "source": "技巧320-506"
+          "source": "技巧320-506",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
-          "min": 320.0,
-          "max": 506.0,
+          "min": 320,
+          "max": 506,
           "value": null,
           "unit": "",
-          "source": "速度320-506"
+          "source": "速度320-506",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
@@ -202672,7 +203861,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
@@ -202680,7 +203870,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
@@ -202688,7 +203879,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -202700,9 +203892,9 @@
         },
         "hitRate": {
           "label": "命中率",
-          "min": 10.0,
-          "max": 10.0,
-          "value": 10.0,
+          "min": 10,
+          "max": 10,
+          "value": 10,
           "unit": "%",
           "source": "命中率10%"
         },
@@ -202724,9 +203916,9 @@
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 150.0,
-          "max": 150.0,
-          "value": 150.0,
+          "min": 150,
+          "max": 150,
+          "value": 150,
           "unit": "",
           "source": "无视护甲+150"
         },
@@ -202756,17 +203948,17 @@
         },
         "abnormalBonus": {
           "label": "异常附加率",
-          "min": 30.0,
-          "max": 30.0,
-          "value": 30.0,
+          "min": 30,
+          "max": 30,
+          "value": 30,
           "unit": "%",
           "source": "异常附加率30%"
         },
         "unload": {
           "label": "卸负",
-          "min": 750.0,
-          "max": 750.0,
-          "value": 750.0,
+          "min": 750,
+          "max": 750,
+          "value": 750,
           "unit": "",
           "source": "卸负750"
         },
@@ -202785,6 +203977,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -202809,7 +204008,7 @@
           "parameters": {
             "name": "巧力",
             "triggerType": "physical",
-            "probability": 100.0,
+            "probability": 100,
             "effect": {
               "kind": "amplify",
               "conversions": [
@@ -202883,7 +204082,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -216853,10 +218081,10 @@
       "name": "黄沙魔盾★",
       "category": "accessory",
       "weaponJob": "",
-      "attackType": "physical",
+      "attackType": "receivedPhysical",
       "effectName": "",
-      "triggerEffectName": "",
-      "triggerEnabled": false,
+      "triggerEffectName": "沙之涌动",
+      "triggerEnabled": true,
       "startingBuff": {
         "enabled": false,
         "recipient": "self",
@@ -216880,11 +218108,202 @@
           }
         }
       },
-      "triggerRate": 0,
-      "effect": null,
+      "triggerRate": 5,
+      "effect": {
+        "kind": "buff",
+        "type": "technique",
+        "recipient": "allAllies",
+        "duration": 15,
+        "maxStacks": 1,
+        "conversions": [
+          {
+            "target": "strength",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "magic",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "technique",
+            "enabled": true,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0.5,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "speed",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "constitution",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "armor",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          },
+          {
+            "target": "resistance",
+            "enabled": false,
+            "coefficients": {
+              "strength": 0,
+              "magic": 0,
+              "technique": 0,
+              "speed": 0,
+              "constitution": 0,
+              "hitPoint": 0
+            }
+          }
+        ]
+      },
       "wikiId": "wiki_78790f1b74ac6c4b6948",
-      "mainAttribute": "",
-      "triggerEffects": [],
+      "mainAttribute": "technique",
+      "triggerEffects": [
+        {
+          "name": "沙之涌动",
+          "triggerType": "receivedPhysical",
+          "probability": 5,
+          "effect": {
+            "kind": "buff",
+            "type": "technique",
+            "recipient": "allAllies",
+            "duration": 15,
+            "maxStacks": 1,
+            "conversions": [
+              {
+                "target": "strength",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              },
+              {
+                "target": "magic",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              },
+              {
+                "target": "technique",
+                "enabled": true,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0.5,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              },
+              {
+                "target": "speed",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              },
+              {
+                "target": "constitution",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              },
+              {
+                "target": "armor",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              },
+              {
+                "target": "resistance",
+                "enabled": false,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0,
+                  "hitPoint": 0
+                }
+              }
+            ]
+          }
+        }
+      ],
       "startingDebuffs": {
         "enabled": false,
         "entries": []
@@ -216893,7 +218312,7 @@
         "immuneBleeding": false,
         "immunePlague": false,
         "immuneBurn": false,
-        "immuneStun": false,
+        "immuneStun": true,
         "immunePhysicalVulnerability": false,
         "immuneMagicVulnerability": false,
         "immuneStrengthDecay": false,
@@ -216910,7 +218329,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "strength": {
           "label": "力量",
@@ -216918,7 +218338,8 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "magic": {
           "label": "魔力",
@@ -216926,15 +218347,17 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "technique": {
           "label": "技巧",
-          "min": 408.0,
-          "max": 572.0,
+          "min": 408,
+          "max": 572,
           "value": null,
           "unit": "",
-          "source": "技巧408-572"
+          "source": "技巧408-572",
+          "ownedValue": null
         },
         "speed": {
           "label": "速度",
@@ -216942,31 +218365,35 @@
           "max": 0,
           "value": 0,
           "unit": "",
-          "source": ""
+          "source": "",
+          "ownedValue": null
         },
         "constitution": {
           "label": "体质",
-          "min": 506.0,
-          "max": 616.0,
+          "min": 506,
+          "max": 616,
           "value": null,
           "unit": "",
-          "source": "体质506-616"
+          "source": "体质506-616",
+          "ownedValue": null
         },
         "armor": {
           "label": "护甲",
-          "min": 187.0,
-          "max": 272.0,
+          "min": 187,
+          "max": 272,
           "value": null,
           "unit": "",
-          "source": "护甲187-272"
+          "source": "护甲187-272",
+          "ownedValue": null
         },
         "resistance": {
           "label": "抗性",
-          "min": 187.0,
-          "max": 272.0,
+          "min": 187,
+          "max": 272,
           "value": null,
           "unit": "",
-          "source": "抗性187-272"
+          "source": "抗性187-272",
+          "ownedValue": null
         },
         "criticalRate": {
           "label": "暴击率",
@@ -216978,9 +218405,9 @@
         },
         "hitRate": {
           "label": "命中率",
-          "min": 5.0,
-          "max": 5.0,
-          "value": 5.0,
+          "min": 5,
+          "max": 5,
+          "value": 5,
           "unit": "%",
           "source": "命中率5%"
         },
@@ -216994,25 +218421,25 @@
         },
         "healingBonus": {
           "label": "回复效果",
-          "min": 5.0,
-          "max": 5.0,
-          "value": 5.0,
+          "min": 5,
+          "max": 5,
+          "value": 5,
           "unit": "%",
           "source": "回复效果5%"
         },
         "ignoreArmor": {
           "label": "无视护甲",
-          "min": 200.0,
-          "max": 200.0,
-          "value": 200.0,
+          "min": 200,
+          "max": 200,
+          "value": 200,
           "unit": "",
           "source": "无视护甲+200"
         },
         "ignoreResistance": {
           "label": "无视抗性",
-          "min": 200.0,
-          "max": 200.0,
-          "value": 200.0,
+          "min": 200,
+          "max": 200,
+          "value": 200,
           "unit": "",
           "source": "无视抗性+200"
         },
@@ -217063,6 +218490,13 @@
           "value": 0,
           "unit": "",
           "source": ""
+        },
+        "lifesteal": {
+          "label": "吸血",
+          "min": 0,
+          "max": 0,
+          "value": 0,
+          "unit": "%"
         }
       },
       "crystal": {
@@ -217084,8 +218518,8 @@
           "timing": "receivePhysical",
           "supported": false,
           "parameters": {
-            "probability": 5.0,
-            "duration": 15.0,
+            "probability": 5,
+            "duration": 15,
             "maxStacks": 1,
             "recipient": "allAllies",
             "kind": "buff",
@@ -217117,7 +218551,36 @@
       "reviewNotes": "",
       "battleStartEffects": {
         "enabled": false,
-        "entries": []
+        "entries": [
+          {
+            "side": "ally",
+            "name": "",
+            "enabled": true,
+            "buff": {
+              "enabled": true,
+              "recipient": "self",
+              "coefficients": {
+                "strength": 0,
+                "magic": 0,
+                "technique": 0,
+                "speed": 0
+              },
+              "target": "none",
+              "kind": "amplify",
+              "regeneration": {
+                "receivesHealingBonuses": true,
+                "baseValue": 0,
+                "coefficients": {
+                  "strength": 0,
+                  "magic": 0,
+                  "technique": 0,
+                  "speed": 0,
+                  "constitution": 0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {

@@ -163,6 +163,15 @@ def apply_named_buff(
         for buff in old:
             _remove(draft, target, buff, "buff_replaced", now)
     source_stats = draft.characters[source_index - 1].stats.copy()
+    caster = draft.characters[source_index - 1]
+    source_buff_layers = {}
+    for buff in caster.buffs:
+        if buff.expires_at is None or buff.expires_at > now:
+            source_buff_layers[buff.name] = max(source_buff_layers.get(buff.name, 0), buff.stacks)
+    for buff in caster.regeneration_buffs:
+        if buff["expires_at"] is None or buff["next_tick_at"] <= buff["expires_at"]:
+            source_buff_layers[buff["name"]] = caster.contract_heal_stacks if buff.get("constitution_contract") else 1
+    source_refinement_layers = source_buff_layers.get("魔力淬炼", 0) if name == "锻炎灵识" else None
     amounts = buff_amounts(source_stats, conversions, base_values)
     created = []
     for index in target_indices:
@@ -182,6 +191,8 @@ def apply_named_buff(
                 attribute=attribute,
                 amount=amount,
                 source_stats=source_stats.copy(),
+                source_refinement_layers=source_refinement_layers,
+                source_buff_layers=source_buff_layers.copy(),
                 applied_at=now,
                 duration=duration,
                 stacks=layers[index],
@@ -207,6 +218,7 @@ def apply_named_buff(
                     "before": before,
                     "after": after,
                     "expires_at": buff.expires_at,
+                    **({"source_refinement_layers": source_refinement_layers} if source_refinement_layers is not None else {}),
                 }
             )
     _commit(state, draft)

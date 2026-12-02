@@ -100,13 +100,14 @@ const result = {
   assert(clicked && revoked);
   context.window.BatchResultXlsx.downloadPeople(
     [
-      { name: "血法师", stats: { strength: 247, hitRate: 44.5 } },
+      { name: "血法师", stats: { strength: 247, hitRate: 44.5, domainRing: "26魔火" } },
       { name: "寒霜法师", stats: { strength: 204, physicalDamage: 0 } },
     ],
     [
       { key: "strength", title: "力量", percent: false },
       { key: "hitRate", title: "命中", percent: true },
       { key: "physicalDamage", title: "物理伤害", percent: true },
+      { key: "domainRing", title: "域之环", percent: false },
     ],
   );
   const people = Buffer.from(await downloaded.arrayBuffer());
@@ -116,9 +117,11 @@ const result = {
   assert.match(xlsx, /r="C1"[^>]*><is><t[^>]*>寒霜法师<\/t>/);
   assert.match(xlsx, /r="A2"[^>]*><is><t[^>]*>力量<\/t>/);
   assert(xlsx.includes('<c r="B2" s="0"><v>247</v></c><c r="C2" s="0"><v>204</v></c>'));
-  assert(xlsx.includes('<c r="B3" s="7"><v>0.445</v></c>'));
+  assert(xlsx.includes('<c r="B3" s="8"><v>0.445</v></c>'));
   assert(!xlsx.includes('r="C3"'));
-  assert(xlsx.includes('<c r="C4" s="7"><v>0</v></c>'));
+  assert(xlsx.includes("域之环") && xlsx.includes("26魔火"));
+  assert(xlsx.includes('numFmtId="169" formatCode="0.0%"'));
+  assert(xlsx.includes('<c r="C4" s="8"><v>0</v></c>'));
   fs.writeFileSync(path.join(dir, "people.xlsx"), people);
   console.log(dir);
 })().catch((e) => {

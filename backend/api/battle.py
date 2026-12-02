@@ -255,11 +255,23 @@ def batch_status(job_id: str, request: Request):
 
 
 @router.get("/batch/{job_id}/percentile", summary="按任务保存的完整伤害列表计算自定义分位数")
-def batch_percentile(job_id: str, percent: float, request: Request):
+def batch_percentile(job_id: str, percent: float, request: Request, order: str | None = None):
     if not 0 <= percent <= 100:
         raise SkillError("分位数应为0到100%")
     with configuration_errors(404):
-        return request.app.state.batch_jobs.percentile(job_id, percent)
+        if order is not None:
+            import json
+            try:
+                order = json.loads(order)
+            except (ValueError, TypeError):
+                raise BattleConfigurationError("吞人筛选格式无效")
+        return request.app.state.batch_jobs.percentile(job_id, percent, order)
+
+
+@router.post("/batch/{job_id}/swallow-filter", summary="按实际吞人顺序筛选批量结果")
+def filter_swallow_order(job_id: str, payload: dict, request: Request):
+    with configuration_errors():
+        return request.app.state.batch_jobs.filter_order(job_id, payload.get("order"))
 
 
 @router.post("/batch/{job_id}/cancel", summary="取消批量模拟")

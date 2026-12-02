@@ -38,23 +38,8 @@ def classify_missing(payload: dict, request: Request):
 
 @router.post("/{item_id}/promote")
 def promote(item_id: str, payload: dict, request: Request):
-    from ..skills.store import SkillError
-    from copy import deepcopy
-
-    wiki = request.app.state.wiki_equipment_store
-    custom = request.app.state.equipment_store
-    with wiki.lock, custom.lock:
-        item = next((i for i in wiki.read()["equipment"] if i["id"] == item_id), None)
-        if item is None:
-            raise SkillError("百科装备不存在", 404)
-        item = deepcopy(item)
-        existing = next(
-            (i for i in custom.read()["equipment"] if i["name"].strip() == item["name"].strip()),
-            None,
-        )
-        item["id"] = existing["id"] if existing else item["id"]
-        result = custom.save(item, item["id"] if existing else None)
-        return {**result, "replaced": existing is not None}
+    from .equipment_sync import promote_to_libraries
+    return promote_to_libraries(request, item_id)
 
 
 @router.delete("/{item_id}")

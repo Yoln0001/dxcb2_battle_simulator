@@ -203,3 +203,64 @@ rng = np.array(random.Random(seed).getstate()[1], dtype=np.uint32)
 assert np.allclose(battle(*arrays, rng)[2], report["character_damage"])
 print("PASS: finite buff countdown at exactly 0.5 seconds triggers the next action")
 
+
+
+# Provenance stays attached to each application, including genuine zero-layer sources.
+from engine.runtime.buffs import apply_named_buff, expire_buffs
+from engine.runtime.status_checks import status_checks_match
+
+snapshot_config = deepcopy(config)
+for character in snapshot_config["characters"]:
+    character["equipment"] = {}
+model = SingleBattle(snapshot_config, {}, skills, groups, seed=seed)
+state = model.state
+def add_snapshot_buff(name, target, duration=15):
+    apply_named_buff(
+        state, name=name, source_index=2, target_indices=[target],
+        conversions={"magic": {}}, base_values={"magic": 1},
+        now=state.time, duration=duration, max_stacks=2 if name == "魔力淬炼" else 1,
+    )
+def source_matches(level):
+    return status_checks_match(model, 1, {"checks": [{
+        "subject": "self", "effect": "buff", "name": "锻炎灵识",
+        "metric": "sourceLayers", "comparison": "eq", "value": level,
+    }]})[0]
+assert not source_matches(0)
+add_snapshot_buff("锻炎灵识", 1)
+assert source_matches(0)
+add_snapshot_buff("魔力淬炼", 2, 1)
+assert source_matches(0)
+add_snapshot_buff("锻炎灵识", 1)
+assert source_matches(1)
+add_snapshot_buff("魔力淬炼", 2, 1)
+assert source_matches(1)
+add_snapshot_buff("锻炎灵识", 1)
+assert source_matches(2)
+expire_buffs(state, 1)
+assert source_matches(2)
+add_snapshot_buff("锻炎灵识", 1)
+assert source_matches(0)
+expire_buffs(state, 16)
+assert not source_matches(0)
+print("PASS: forge source layers 0/1/2, later source changes, refresh, expiry and missing-state distinction")
+
+
+# "All" checks every living enabled member, including the actor.
+verify_checks(
+    [dict(condition("anyMember", "锻炎灵识"), match="all")], "all", "冰锥术",
+)
+verify_checks(
+    [dict(condition("anyMember", "未获得的状态", "eq", 0), match="all")], "all", "静气凝神",
+)
+verify_checks(
+    [dict(subject="anyMember", metric="health", comparison="gte", value=100, match="all")],
+    "all", "静气凝神", boss_attacks=True,
+)
+from engine.runtime.status_checks import status_checks_match
+empty_model = SingleBattle(config, equipment, skills, groups, seed=seed)
+for member in empty_model.state.characters:
+    member.alive = False
+assert not status_checks_match(empty_model, 1, {"checks": [
+    dict(condition("anyMember", "未获得的状态", "eq", 0), match="all"),
+]})[0]
+print("PASS: all living members, partial match rejection, disabled exclusion, empty range and Python/Numba parity")

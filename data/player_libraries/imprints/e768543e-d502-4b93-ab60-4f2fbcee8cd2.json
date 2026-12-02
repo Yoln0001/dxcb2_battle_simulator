@@ -1,0 +1,597 @@
+{
+  "schemaVersion": 2,
+  "imprints": [
+    {
+      "id": "imprints_0436e32d-1ae3-422d-b0c0-76dd986671e2",
+      "name": "战士辉印",
+      "kind": "战士",
+      "scope": "base",
+      "job": "战士",
+      "attributes": {
+        "finalPhysicalDamage": 7,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 6,
+        "finalHealingBonus": 5,
+        "hitRate": 3,
+        "criticalRate": 5,
+        "abnormalBonus": 20
+      }
+    },
+    {
+      "id": "imprints_1d82da78-de77-4f77-a99c-ae99d953b8b0",
+      "name": "法师辉印",
+      "kind": "法师",
+      "scope": "base",
+      "job": "法师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 1,
+        "finalDotDamage": 1,
+        "finalHealingBonus": 0,
+        "hitRate": 1,
+        "criticalRate": 0,
+        "abnormalBonus": 10
+      }
+    },
+    {
+      "id": "imprints_a32fa8c7-96b2-4840-b0b0-05fd29e9d05f",
+      "name": "潜行者辉印",
+      "kind": "潜行者",
+      "scope": "base",
+      "job": "潜行者",
+      "attributes": {
+        "finalPhysicalDamage": 4,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 6,
+        "finalHealingBonus": 5,
+        "hitRate": 3,
+        "criticalRate": 5,
+        "abnormalBonus": 25
+      }
+    },
+    {
+      "id": "imprints_dd31df58-356b-4378-b406-863271300a28",
+      "name": "火枪手辉印",
+      "kind": "火枪手",
+      "scope": "base",
+      "job": "火枪手",
+      "attributes": {
+        "finalPhysicalDamage": 1,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 1,
+        "finalHealingBonus": 0,
+        "hitRate": 1,
+        "criticalRate": 0,
+        "abnormalBonus": 10
+      }
+    },
+    {
+      "id": "imprints_bb995d41-ce9f-4765-aebe-956c6717a3e5",
+      "name": "圣职辉印",
+      "kind": "圣职",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 1,
+        "finalHealingBonus": 10,
+        "hitRate": 1,
+        "criticalRate": 0,
+        "abnormalBonus": 10
+      },
+      "scope": "base",
+      "job": "圣职"
+    },
+    {
+      "id": "imprints_5cece455-1b85-4ffc-b3d1-4a9a8f003542",
+      "name": "野蛮人辉印",
+      "kind": "野蛮人",
+      "scope": "base",
+      "job": "野蛮人",
+      "attributes": {
+        "finalPhysicalDamage": 7,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 2,
+        "finalHealingBonus": 5,
+        "hitRate": 5,
+        "criticalRate": 5,
+        "abnormalBonus": 20
+      }
+    },
+    {
+      "id": "imprints_12bfee23-2903-4b25-9cb5-111174fb77d8",
+      "name": "教宗额外辉印",
+      "kind": "圣职",
+      "scope": "extra",
+      "job": "教宗",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_90f3f478-2436-4797-9951-334c3eb160f6",
+      "name": "圣光贤者额外辉印",
+      "kind": "圣职",
+      "scope": "extra",
+      "job": "圣光贤者",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_6ab45d2b-eb5e-4ddc-9648-b875f9557423",
+      "name": "神官骑士额外辉印",
+      "kind": "圣职",
+      "scope": "extra",
+      "job": "神官骑士",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_58e36e2d-5661-4710-a772-0113dc937248",
+      "name": "圣殿骑士额外辉印",
+      "kind": "圣职",
+      "scope": "extra",
+      "job": "圣殿骑士",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_89942a01-73c1-4b6e-83dc-d75b21d4cf6a",
+      "name": "圣龙将军额外辉印",
+      "kind": "战士",
+      "scope": "extra",
+      "job": "圣龙将军",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_e6b77082-de4f-48c5-91c5-d37edf4ffbf6",
+      "name": "黑骑士额外辉印",
+      "kind": "战士",
+      "scope": "extra",
+      "job": "黑骑士",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_57d3e184-1ff4-4391-911c-597618c552df",
+      "name": "剑豪额外辉印",
+      "kind": "战士",
+      "scope": "extra",
+      "job": "剑豪",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_ca754d49-0cda-4c39-988a-f052834b0f2b",
+      "name": "剑宗额外辉印",
+      "kind": "战士",
+      "scope": "extra",
+      "job": "剑宗",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_1df86e30-0ee8-49e6-a2a1-614563f7b8c6",
+      "name": "剑魔额外辉印",
+      "kind": "战士",
+      "scope": "extra",
+      "job": "剑魔",
+      "attributes": {
+        "finalPhysicalDamage": 3,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_fde18661-d244-4aa4-80c3-92f7d0fe3e57",
+      "name": "传奇法师额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "传奇法师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_44537425-3262-4f08-a8a6-dce22ea1e7fb",
+      "name": "岩浆法师额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "岩浆法师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_b710c886-a1fc-453b-86da-07cf0b480065",
+      "name": "寒霜法师额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "寒霜法师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 3,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_e7c9b7fa-c79a-4507-b345-81eb1924c068",
+      "name": "血法师额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "血法师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 3,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_bfdd07f7-6114-4912-8f8f-77d26f609636",
+      "name": "幻境先知额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "幻境先知",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_b5fa921d-1a32-43c2-85d3-6189869c2b4b",
+      "name": "虚空法师额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "虚空法师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_17295efd-b2a9-47e9-b202-f01b62b68469",
+      "name": "大巫医额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "大巫医",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_32441bb5-29eb-43b2-80ef-7d1f84a75588",
+      "name": "灵魂贤者额外辉印",
+      "kind": "法师",
+      "scope": "extra",
+      "job": "灵魂贤者",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_43c37a2e-d0ce-43b2-9c9e-6c73464d7560",
+      "name": "夜莺额外辉印",
+      "kind": "潜行者",
+      "scope": "extra",
+      "job": "夜莺",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_518d3329-0e41-48da-8520-6da18142b030",
+      "name": "夜魇额外辉印",
+      "kind": "潜行者",
+      "scope": "extra",
+      "job": "夜魇",
+      "attributes": {
+        "finalPhysicalDamage": 3,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_ae5714ff-843c-45a5-84d1-bbe3b7d3e232",
+      "name": "诡术大师额外辉印",
+      "kind": "潜行者",
+      "scope": "extra",
+      "job": "诡术大师",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_46fac97d-2bdc-43b8-b202-05db9e3812b2",
+      "name": "幻术刺客额外辉印",
+      "kind": "潜行者",
+      "scope": "extra",
+      "job": "幻术刺客",
+      "attributes": {
+        "finalPhysicalDamage": 5,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_92807c8e-12ee-45f2-8d06-d1662db98dde",
+      "name": "圣枪侠额外辉印",
+      "kind": "火枪手",
+      "scope": "extra",
+      "job": "圣枪侠",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_8cacba31-5e91-4677-9e6f-c98cdc4bbcbe",
+      "name": "烈枪侠额外辉印",
+      "kind": "火枪手",
+      "scope": "extra",
+      "job": "烈枪侠",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_c2be0d28-4ef7-49ac-82a5-83dfaf53b473",
+      "name": "传奇猎人额外辉印",
+      "kind": "火枪手",
+      "scope": "extra",
+      "job": "传奇猎人",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_807b7bf3-cf41-4ffd-bbba-b5d4398f39be",
+      "name": "巨龙猎人额外辉印",
+      "kind": "火枪手",
+      "scope": "extra",
+      "job": "巨龙猎人",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_71fbd71c-f5a2-4874-8d17-0a81e9b783ff",
+      "name": "狂战神额外辉印",
+      "kind": "野蛮人",
+      "scope": "extra",
+      "job": "狂战神",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_11b4d637-d7e0-4af3-b21d-0c38982c1662",
+      "name": "蛮荒之王额外辉印",
+      "kind": "野蛮人",
+      "scope": "extra",
+      "job": "蛮荒之王",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_3774f958-3b97-40fc-b201-9911e8f81178",
+      "name": "毁灭者额外辉印",
+      "kind": "野蛮人",
+      "scope": "extra",
+      "job": "毁灭者",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 3,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_c6c7f719-b58b-4304-891e-039ce10204e3",
+      "name": "火刑官额外辉印",
+      "kind": "野蛮人",
+      "scope": "extra",
+      "job": "火刑官",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_6f1b4a18-b230-4d0a-8e86-88e0e5008205",
+      "name": "枪手额外辉印",
+      "kind": "火枪手",
+      "scope": "extra",
+      "job": "枪手",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    },
+    {
+      "id": "imprints_3556d808-028e-49b8-b4bc-f3db9d3dbd16",
+      "name": "狂战额外辉印",
+      "kind": "野蛮人",
+      "scope": "extra",
+      "job": "狂战",
+      "attributes": {
+        "finalPhysicalDamage": 0,
+        "finalMagicDamage": 0,
+        "finalDotDamage": 0,
+        "finalHealingBonus": 0,
+        "hitRate": 0,
+        "criticalRate": 0,
+        "abnormalBonus": 0
+      }
+    }
+  ]
+}

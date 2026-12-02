@@ -1690,3 +1690,15 @@ input[type="number"] {
 .batch-buff-coverage {
   margin: 8px 0;
 }
+
+
+.batch-swallow-filter {
+  padding: 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border, #dce6eb);
+  border-radius: 8px;
+  background: #f6faf9;
+}
+.batch-swallow-filter h3 { margin: 0 0 12px; }
+.batch-swallow-filter .batch-custom select { min-width: 120px; }
+.batch-swallow-filter .batch-help:last-child { margin-bottom: 0; }

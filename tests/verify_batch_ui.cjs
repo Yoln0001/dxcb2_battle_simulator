@@ -112,7 +112,16 @@ const context = {
     runningOutput = text(body);
     resolve();
   },
-  fetch: async (url) => {
+  fetch: async (url, init) => {
+    if (url.endsWith("/swallow-filter")) {
+      const order = JSON.parse(init.body).order;
+      urls.push(url);
+      const { group_pass, ...filtered } = data;
+      return { ok: true, json: async () => order[0] === 1 ? {
+        total_battles: 0, swallow_filter: { order, total_battles: 10 },
+      } : { ...filtered, total_battles: 2, passed_battles: 1, pass_rate: 50,
+        swallow_filter: { order, total_battles: 10 } } };
+    }
     urls.push(url);
     const isStatus = url === "/api/battle/batch/test";
     if (isStatus && runningJob) {
@@ -343,6 +352,32 @@ vm.runInContext(
   config.battle = { groupCount: 3, simulations: 400_000 };
   await button.handlers.click();
   assert.equal(urls.at(-2), "/api/battle/simulate-group-pass");
+  data.swallow_order = { available: true };
+  data.total_battles = 10;
+  config.characters = Array.from({ length: 4 }, () => ({ enabled: true, stats: {} }));
+  await button.handlers.click();
+  let picks = nodes.filter((n) => n.attributes?.["aria-label"]?.startsWith("第") &&
+    n.attributes["aria-label"].endsWith("次吞人")).slice(-4);
+  assert.equal(picks.length, 4);
+  assert.deepEqual(picks[0].children.map((n) => n.textContent),
+    ["不限", "未发生", "出战第1位", "出战第2位", "出战第3位", "出战第4位"]);
+  picks[0].value = "4";
+  await picks[0].handlers.change();
+  assert(text(body).includes("符合筛选：2 / 10 场"));
+  assert(!text(body).includes("总组数"));
+  await exportButton.handlers.click();
+  assert.equal(exported.result.swallow_filter.order[0], 4);
+  assert.equal(exported.result.total_battles, 2);
+  picks = nodes.filter((n) => n.attributes?.["aria-label"]?.endsWith("次吞人")).slice(-4);
+  picks[0].value = "1";
+  await picks[0].handlers.change();
+  assert(text(body).includes("没有符合该吞人顺序的战斗"));
+  assert(exportButton.hidden && xlsxButton.hidden && saveRecord.hidden);
+  const reset = nodes.filter((n) => n.textContent === "清除筛选").at(-1);
+  reset.handlers.click();
+  assert(text(body).includes("符合筛选：10 / 10 场"));
+  assert(!exportButton.disabled && !exportButton.hidden);
+  console.log("PASS: four swallow filters, deployment labels, filtered exports, empty results and reset");
   console.log(
     "PASS: single batch endpoint with backend-decided Boss mode; requested statistics layout, elapsed, four roles, effect means and live custom percentile",
   );

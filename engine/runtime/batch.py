@@ -5,7 +5,7 @@ import os
 import time
 import math
 from .simulation import SingleBattle
-from .batch_stats import ATTACKS, CHAR_DAMAGE, EARLY_DEFEAT, EFFECTS, SURVIVAL, TIMED_WIPE, coverage_entries, options
+from .batch_stats import ATTACKS, CHAR_DAMAGE, EARLY_DEFEAT, EFFECTS, SURVIVAL, SWALLOW_ORDER, TIMED_WIPE, coverage_entries, options
 from .initialization import BattleConfigurationError, nonnegative
 
 
@@ -58,6 +58,8 @@ def simulate_batch(
     boss_attacks=False,
     group_size=None,
     on_rank_profile=None,
+    on_order_profile=None,
+    results_source=None,
 ):
     started = time.perf_counter()
     settings = options(config)
@@ -73,8 +75,9 @@ def simulate_batch(
     counters = (
         CHAR_DAMAGE * character_damage_on + EFFECTS * (effects_on or rank_on)
         + ATTACKS * (attacks_on or rank_on) + SURVIVAL * survival_on
+        + SWALLOW_ORDER * settings["swallowOrder"]
     )
-    count, custom = batch_parameters(config, grouped=group_size is not None)
+    count, custom = batch_parameters(config, grouped=group_size is not None or results_source is not None)
     if group_size is not None and (
         type(group_size) is not int or group_size < 1 or count % group_size
     ):
@@ -184,7 +187,9 @@ def simulate_batch(
                 )
             yield result
 
-    if compiled is not None:
+    if results_source is not None:
+        results = results_source
+    elif compiled is not None:
         from .compiled.runner import results as compiled_results
 
         seeds = [rng.randrange(2**53) for _ in range(count)]
@@ -214,12 +219,18 @@ def simulate_batch(
         )
     else:
         results = serial_results()
+    order_profile = None
+    if settings["swallowOrder"] and on_order_profile is not None:
+        from .swallow_profile import SwallowProfile
+        order_profile = SwallowProfile(count, settings, effects, coverage)
     for run, result in enumerate(results):
         from .cancellation import check_cancelled
 
         check_cancelled(cancel_event)
         if profile is not None:
             profile.add(run, result)
+        if order_profile is not None:
+            order_profile.add(run, result)
         if percentiles_on:
             damage.append(result["total_damage"])
         elif damage_on:
@@ -398,12 +409,15 @@ def simulate_batch(
     ]
     if profile is not None:
         on_rank_profile(profile)
+    if order_profile is not None:
+        on_order_profile(order_profile)
     return {
         **grouping,
         "rank_equivalence_available": profile is not None,
         **survival,
         **({"buff_coverage": coverage_summary} if coverage_summary else {}),
         "statistics": settings,
+        **({"swallow_order": {"available": True}} if settings["swallowOrder"] else {}),
         "boss_attacks": boss_attacks,
         "engine": metadata["engine"],
         "compilation_seconds": metadata["compilation_seconds"],

@@ -75,9 +75,16 @@ def remaining_until(expires_at, now):
     return float("inf") if expires_at is None else max(0.0, round(expires_at - now, 12))
 
 
-def on_member(battle, member, kind, key, source, metric, delay):
+def on_member(battle, member, kind, key, source, metric, delay, source_state="魔力淬炼"):
     runtime = getattr(battle, "boss_runtime", None)
     now = battle.state.time
+    if metric == "sourceLayers":
+        return next(
+            (buff.source_buff_layers.get(source_state, 0) for buff in member.buffs
+             if buff.name == key
+             and (buff.expires_at is None or buff.expires_at > now)),
+            None,
+        )
     if kind == "health":
         return member.current_hp / member.maximum_hp * 100 if member.maximum_hp else None
     if kind == "allyBuff":
@@ -141,9 +148,10 @@ def status_checks_match(battle, actor, condition):
         else:
             delay = condition.get("recognitionDelay", 0)
             eligible = {}
-            for member in status_subjects(battle.state.characters, actor, check):
+            subjects = [member for member in status_subjects(battle.state.characters, actor, check) if member.alive]
+            for member in subjects:
                 if member.alive:
-                    value = on_member(battle, member, kind, key, source, metric, delay)
+                    value = on_member(battle, member, kind, key, source, metric, delay, check.get("sourceState", "魔力淬炼"))
                     if value is not None and compare(value, limit):
                         eligible[member.index] = member
             if same_member:
@@ -154,7 +162,11 @@ def status_checks_match(battle, actor, condition):
                 else:
                     combined.update(eligible)
                 continue
-            row_matched = bool(eligible) != check.get("negate", False)
+            row_matched = (
+                bool(subjects) and len(eligible) == len(subjects)
+                if check.get("match") == "all"
+                else bool(eligible) != check.get("negate", False)
+            )
         if row_matched != all_checks:
             return row_matched, []
     if same_member:
